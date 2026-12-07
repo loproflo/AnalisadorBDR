@@ -192,6 +192,7 @@
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb]" data-sort="ticker">Ação</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankFinanc">Rank<br>Financ</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankIv">Rank<br>IV</th>
+              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="score">Pontuação</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="priceBrl">Cot.</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="monthPct">Perc Oscil.</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="pl">P/L</th>
@@ -355,7 +356,6 @@
       const badge = document.getElementById("syncStatusBadge");
       const now = Date.now();
 
-      // Carregamento sob demanda com cache local de 5 minutos
       const targets = force
         ? tickersList
         : tickersList.filter(tk => {
@@ -955,6 +955,7 @@
             <td class="py-2 px-2 font-black text-amber-400" title="${a.name}">${a.ticker}</td>
             <td class="py-2 px-2 text-center font-bold text-cyan-300 bg-slate-900/50">${a.rankFinanc}</td>
             <td class="py-2 px-2 text-center font-bold text-amber-300 bg-slate-900/50">${a.rankIv}</td>
+            <td class="py-2 px-2 text-center font-extrabold text-emerald-400 bg-slate-900/50">${a.score}</td>
             <td class="py-2 px-2 text-right font-extrabold text-emerald-400">${formatBr(a.priceBrl)}</td>
             <td class="py-2 px-2 text-right font-bold ${oscilClass}">${oscilSign}${formatBr(a.monthPct, 1)}%</td>
             <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.pl)}</td>
@@ -982,7 +983,6 @@
     window.openTickerFromRanking = function(ticker) {
       switchTab("individual");
       renderAsset(BDR_DATABASE[ticker]);
-      // Carregamento sob demanda do ativo selecionado
       syncFromServerFunction([ticker], { silent: true, force: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -1047,7 +1047,6 @@
       document.getElementById("tabRanking").addEventListener("click", () => {
         switchTab("ranking");
         renderRankingTable();
-        // Sincroniza em lote sob demanda apenas ao abrir o ranking (respeitando cache de 5 min)
         syncFromServerFunction(Object.keys(BDR_DATABASE), { silent: true, force: false });
       });
 
@@ -1097,7 +1096,6 @@
 
       renderAsset(BDR_DATABASE["NVDC34"]);
       renderRankingTable();
-      // Na abertura da página, carrega sob demanda APENAS o ativo inicial (NVDC34)
       syncFromServerFunction(["NVDC34"], { silent: true, force: false });
     });
   </script>
