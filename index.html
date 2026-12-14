@@ -190,9 +190,9 @@
           <thead>
             <tr class="border-b border-slate-700 bg-[#b8ccf0] text-slate-950 font-extrabold select-none">
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb]" data-sort="ticker">Ação</th>
+              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="score" title="Score de Value Investing (IV), em escala de 0 a 100">Score<br>IV</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankFinanc">Rank<br>Financ</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankIv">Rank<br>IV</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="score">Pontuação</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="priceBrl">Cot.</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="monthPct">Perc Oscil.</th>
               <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="pl">P/L</th>
@@ -953,9 +953,9 @@
         return `
           <tr class="hover:bg-slate-800/70 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
             <td class="py-2 px-2 font-black text-amber-400" title="${a.name}">${a.ticker}</td>
+            <td class="py-2 px-2 text-center font-extrabold text-emerald-400 bg-slate-900/50" title="Score IV: ${a.score}/100">${a.score}/100</td>
             <td class="py-2 px-2 text-center font-bold text-cyan-300 bg-slate-900/50">${a.rankFinanc}</td>
             <td class="py-2 px-2 text-center font-bold text-amber-300 bg-slate-900/50">${a.rankIv}</td>
-            <td class="py-2 px-2 text-center font-extrabold text-emerald-400 bg-slate-900/50">${a.score}</td>
             <td class="py-2 px-2 text-right font-extrabold text-emerald-400">${formatBr(a.priceBrl)}</td>
             <td class="py-2 px-2 text-right font-bold ${oscilClass}">${oscilSign}${formatBr(a.monthPct, 1)}%</td>
             <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.pl)}</td>
