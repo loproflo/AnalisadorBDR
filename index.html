@@ -283,7 +283,7 @@
           <div id="opinionContainer" class="space-y-3 text-xs md:text-sm leading-relaxed"></div>
         </div>
         <div style="color: var(--text-muted); border-color: var(--border-main);" class="flex justify-between items-center text-[11px] border-t pt-2 mt-4">
-          <span>Critério: Metodologia IV Calibrada</span>
+          <span>Régua v2.2-ref • Rank IV (#) = posição relativa; Score (0–100) = ref. fixa</span>
           <span class="font-semibold">Uso Educacional</span>
         </div>
       </div>
@@ -334,7 +334,7 @@
     <section class="iv-card p-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3" style="border-color: var(--border-main);">
         <div>
-          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV Calibrada)</h2>
+          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Régua v2.2-ref • Rank IV = posição relativa | Score 0–100 = ref. fixa)</h2>
           <p style="color: var(--text-muted);" class="text-xs mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -515,13 +515,26 @@
       return Math.min(max, Math.max(min, val));
     }
 
+    const IV_RANK_CONFIG = {
+      version: "v2.2-ref",
+      refFloor: -20,
+      refBenchmark: 71.5, // Calibrado sobre o topo saudável da base (~71,2 em NVDC34; p90 saudável ~55,7)
+      curveExponent: 0.96,
+      distressedCap: 45,
+      roicCap: [ -20, 45 ],
+      roeCap: [ -25, 50 ],
+      profitLookbackCap: [ -50, 80 ]
+    };
+
     // METODOLOGIA IV (ESTILO SUPER RANKING IV):
     // 1) Rank Financ: baseado puramente na qualidade operacional e balanço da companhia (ROIC, ROE, Margens, Liquidez, Dív/Patr, Lucro 12m).
-    // 2) Rank IV (Score 0 a 100, média ~55): combina qualidade financeira + desconto de valuation (P/L, P/VPA, D/Y) e oportunidade por correção (Perc Oscil.).
+    // 2) Rank IV (Score 0 a 100, referência fixa calibrada): combina qualidade financeira + consistência de lucros/proventos + valuation/oportunidade (P/L, P/VPA, D/Y e Perc Oscil.).
     // 3) Posição ordinal (1..100) ordenada pelo Rank IV.
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
+
+      const cfg = IV_RANK_CONFIG;
 
       const rawScored = list.map(a => {
         const lucroNum = Number.isFinite(a.lucro12mNum) ? a.lucro12mNum : parseMetricNumber(a.lucro12m);
@@ -529,8 +542,8 @@
         const isNegativeEquity = patrNum < 0 || a.pvpa < 0;
         const isLoss = lucroNum < 0 || a.roe < 0 || a.roic < 0 || a.pl <= 0;
 
-        const cappedRoic = clamp(a.roic, -20, 45);
-        const cappedRoe = clamp(a.roe, -25, 50);
+        const cappedRoic = clamp(a.roic, cfg.roicCap[0], cfg.roicCap[1]);
+        const cappedRoe = clamp(a.roe, cfg.roeCap[0], cfg.roeCap[1]);
 
         // Índice exclusivo do Rank Financ (saúde operacional e balanço da companhia, sem cotação)
         const finIndex =
@@ -540,7 +553,7 @@
           (a.mrgBrut * 0.20) +
           (a.liqCor * 3.5) -
           (Math.max(0, a.divPatr) * 4.2) +
-          (clamp(lucroNum, -50, 80) * 0.18) -
+          (clamp(lucroNum, cfg.profitLookbackCap[0], cfg.profitLookbackCap[1]) * 0.18) -
           (isLoss ? 28 : 0) -
           (isNegativeEquity ? 22 : 0);
 
@@ -601,15 +614,12 @@
         return { asset: a, rawComposite, finIndex, isLoss, isNegativeEquity };
       });
 
-      // Calibração para escala 0..100 com média do universo em torno de ~55 (estilo Super Ranking IV)
-      const sortedRaw = [...rawScored].sort((a, b) => b.rawComposite - a.rawComposite);
-      const maxRaw = sortedRaw[0]?.rawComposite || 80;
-      const minRaw = sortedRaw[sortedRaw.length - 1]?.rawComposite || -20;
-
+      // Escala de referência fixa 0..100 calibrada sobre o universo da base
       const scored = rawScored.map(item => {
-        const norm = (item.rawComposite - minRaw) / Math.max(1, maxRaw - minRaw);
-        let scoreVal = 24 + Math.pow(clamp(norm, 0, 1), 1.15) * 71;
-        if (item.isLoss || item.isNegativeEquity) scoreVal = Math.min(scoreVal, 42);
+        const safeRaw = clamp(item.rawComposite, cfg.refFloor, 100);
+        const refNorm = clamp((safeRaw - cfg.refFloor) / Math.max(1, cfg.refBenchmark - cfg.refFloor), 0, 1);
+        let scoreVal = Math.pow(refNorm, cfg.curveExponent) * 100;
+        if (item.isLoss || item.isNegativeEquity) scoreVal = Math.min(scoreVal, cfg.distressedCap);
         return { ...item, score: Math.round(clamp(scoreVal, 0, 100)) };
       });
 
