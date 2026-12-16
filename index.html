@@ -347,10 +347,10 @@
         <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
           <thead>
             <tr style="background-color: var(--tbl-head);" class="border-b border-slate-400 text-slate-950 font-extrabold select-none">
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv" title="Posição no Ranking IV">Rank<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv" title="Posição no Ranking IV"></th>
               <th class="py-2 px-2 cursor-pointer" data-sort="ticker">Ação</th>
               <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc">Rank<br>Financ</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Score<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Rank<br>IV</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl">Cot.</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct">Perc Oscil.</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl">P/L</th>
@@ -449,7 +449,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "analisador_bdr_cf_pages_v8";
+    const STORAGE_KEY = "analisador_bdr_cf_pages_v9";
     const FAVS_KEY = "analisador_bdr_favs_v1";
     const THEME_KEY = "analisador_bdr_theme_v1";
     const CLIENT_CACHE_TTL_MS = 30 * 1000;
@@ -517,8 +517,8 @@
 
     // METODOLOGIA IV (ESTILO SUPER RANKING IV):
     // 1) Rank Financ: baseado puramente na qualidade operacional e balanço da companhia (ROIC, ROE, Margens, Liquidez, Dív/Patr, Lucro 12m).
-    // 2) Score IV (0 a 100, média ~55): combina qualidade financeira + desconto de valuation (P/L, P/VPA, D/Y) e oportunidade por correção (Perc Oscil.).
-    // 3) Rank IV: posição ordinal (1..100) ordenada pelo Score IV.
+    // 2) Rank IV (Score 0 a 100, média ~55): combina qualidade financeira + desconto de valuation (P/L, P/VPA, D/Y) e oportunidade por correção (Perc Oscil.).
+    // 3) Posição ordinal (1..100) ordenada pelo Rank IV.
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
@@ -608,7 +608,6 @@
 
       const scored = rawScored.map(item => {
         const norm = (item.rawComposite - minRaw) / Math.max(1, maxRaw - minRaw);
-        // Curva calibrada: média próxima de 55-58, líderes na casa de 88-96, piores em 22-35
         let scoreVal = 24 + Math.pow(clamp(norm, 0, 1), 1.15) * 71;
         if (item.isLoss || item.isNegativeEquity) scoreVal = Math.min(scoreVal, 42);
         return { ...item, score: Math.round(clamp(scoreVal, 0, 100)) };
@@ -645,7 +644,6 @@
 
     function renderSpeedometer(score) {
       const s = clamp(Number(score) || 0, 0, 100);
-      // Ângulo de -75deg (esquerda / baixo) a +75deg (direita / alto)
       const angle = -75 + (s / 100) * 150;
       const color = s >= 75 ? "#16a34a" : (s >= 50 ? "#eab308" : "#dc2626");
       return `<svg class="inline-block w-4 h-3 ml-1 align-middle shrink-0" viewBox="0 0 24 14" aria-hidden="true">
@@ -1023,7 +1021,6 @@
         </table>
       `;
 
-      // Renderiza inicialmente com base verificada e atualiza com SEC EDGAR real se disponível
       renderClassicCharts(asset, null);
       const realPayload = await fetchRealFundamentals(asset);
       if (currentAsset.ticker === asset.ticker) {
@@ -1263,39 +1260,7 @@
           return currentSort.asc ? va - vb : vb - va;
         });
 
-      const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : 0;
-      const validPl = list.filter(x => x.pl > 0 && x.pl < 200);
-      const validPvpa = list.filter(x => x.pvpa > 0 && x.pvpa < 150);
-
-      const avgRowHtml = list.length ? `
-        <tr class="bg-amber-100/90 dark:bg-amber-950/40 border-b border-amber-400/60 text-slate-900 dark:text-amber-100 font-bold text-[11px]">
-          <td class="py-1.5 px-2 text-center">—</td>
-          <td class="py-1.5 px-2 font-extrabold text-blue-800 dark:text-amber-300">Média (${list.length})</td>
-          <td class="py-1.5 px-2 text-center">—</td>
-          <td class="py-1.5 px-2 text-center font-extrabold">${Math.round(avg(list, x => x.score))}${renderSpeedometer(avg(list, x => x.score))}</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(validPl, x => x.pl))}</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(validPvpa, x => x.pvpa))}</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.dy))}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.payout), 1)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.roic), 1)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.roe), 1)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.mrgBrut), 0)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.mrgLiq), 0)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.liqCor))}</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(avg(list, x => x.divPatr))}</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-right">—</td>
-          <td class="py-1.5 px-2 text-center">—</td>
-          <td class="py-1.5 px-2 text-center">${favoritesSet.size}</td>
-          <td class="py-1.5 px-2 text-center">—</td>
-        </tr>
-      ` : "";
-
-      document.getElementById("rankingTableBody").innerHTML = avgRowHtml + list.map(a => {
+      document.getElementById("rankingTableBody").innerHTML = list.map(a => {
         const oscilClass = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
         const oscilSign = a.monthPct >= 0 ? "+" : "";
         const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
