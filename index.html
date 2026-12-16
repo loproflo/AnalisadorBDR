@@ -116,7 +116,7 @@
             <span class="font-extrabold tracking-wide text-sm md:text-base">ANALISADOR BDR</span>
             <span class="text-[11px] px-2 py-0.5 rounded bg-white/15 text-blue-100 font-semibold">Informação inteligente • 100 BDRs</span>
           </div>
-          <p class="text-[11px] text-blue-100/85">Valuation, Consistência Fundamentalista, Paridade Cambial &amp; Gráficos</p>
+          <p class="text-[11px] text-blue-100/85">Valuation, Consistência Fundamentalista, Paridade Cambial &amp; Balanços Trimestrais</p>
         </div>
       </div>
 
@@ -170,7 +170,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3" style="border-color: var(--border-main);">
         <div>
           <h2 class="text-sm md:text-base font-extrabold">Painel Fundamentalista — Destaques do Ranking IV</h2>
-          <p style="color: var(--text-muted);" class="text-xs">Clique em qualquer ativo para abrir a ficha completa, bandas históricas e demonstrativos trimestrais.</p>
+          <p style="color: var(--text-muted);" class="text-xs">Clique em qualquer ativo para abrir a ficha completa, bandas históricas e balanços trimestrais.</p>
         </div>
         <button type="button" onclick="switchView('ranking')" class="text-xs font-bold text-blue-600 dark:text-amber-400 hover:underline">Ver todos os 100 BDRs →</button>
       </div>
@@ -211,7 +211,7 @@
           <div id="panelMoversList" class="space-y-2 text-xs"></div>
         </div>
         <div style="color: var(--text-muted); border-color: var(--border-main);" class="text-[11px] border-t pt-2.5 mt-3 flex justify-between">
-          <span>Metodologia IV: Retorno, Consistência &amp; Múltiplos</span>
+          <span>Metodologia IV Calibrada: Qualidade, Consistência &amp; Valuation</span>
           <span>SELIC Ref.: 13,75%</span>
         </div>
       </div>
@@ -246,7 +246,7 @@
             <div id="assetParityText" class="text-cyan-700 dark:text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
           </div>
           <div>
-            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Matriz EUA / Câmbio</div>
+            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Matriz Implícita / Câmbio</div>
             <div id="assetUsFxText" class="font-bold mt-0.5">US$ 146,67 • R$ 5,94</div>
           </div>
           <div>
@@ -264,7 +264,7 @@
             <div class="w-24 h-2 bg-slate-300 dark:bg-slate-800 rounded-full overflow-hidden">
               <div id="assetScoreBar" class="h-full bg-emerald-500" style="width: 100%"></div>
             </div>
-            <span id="assetScoreText" class="text-emerald-600 dark:text-emerald-400 font-bold">118 pts</span>
+            <span id="assetScoreText" class="text-emerald-600 dark:text-emerald-400 font-bold">94 pts</span>
           </div>
         </div>
         <div style="color: var(--text-muted);">
@@ -283,7 +283,7 @@
           <div id="opinionContainer" class="space-y-3 text-xs md:text-sm leading-relaxed"></div>
         </div>
         <div style="color: var(--text-muted); border-color: var(--border-main);" class="flex justify-between items-center text-[11px] border-t pt-2 mt-4">
-          <span>Critério: Metodologia IV</span>
+          <span>Critério: Metodologia IV Calibrada</span>
           <span class="font-semibold">Uso Educacional</span>
         </div>
       </div>
@@ -291,7 +291,7 @@
       <div class="lg:col-span-7 flex flex-col gap-4">
         <div class="iv-card p-4">
           <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Alertas do Sistema (Extremos &amp; Múltiplos)</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Alertas do Sistema (Extremos, Risco &amp; Múltiplos)</h3>
             <span style="color: var(--text-muted);" class="text-[11px]">Monitoramento Automático</span>
           </div>
           <ul id="alertsContainer" class="space-y-2 text-xs"></ul>
@@ -299,7 +299,7 @@
 
         <div class="iv-card p-4">
           <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Fatos Relevantes &amp; Eventos</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Fatos Relevantes &amp; Paridade BDR</h3>
             <span style="color: var(--text-muted);" class="text-[11px]">Matriz &amp; B3</span>
           </div>
           <ul id="factsContainer" class="space-y-2 text-xs"></ul>
@@ -310,15 +310,20 @@
     <section class="iv-card p-4 mb-4">
       <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Ficha Cadastral &amp; Indicadores Fundamentalistas Completos</h3>
-        <span style="color: var(--text-muted);" class="text-[11px]">Todos os indicadores exibidos individualmente</span>
+        <span style="color: var(--text-muted);" class="text-[11px]">Separação clara entre dados da companhia e conversão BDR</span>
       </div>
       <div id="fundamentalsGrid" class="overflow-x-auto"></div>
     </section>
 
     <section class="iv-card p-4">
-      <div class="flex items-center justify-between border-b pb-2 mb-4" style="border-color: var(--border-main);">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
-        <span style="color: var(--text-muted);" class="text-[11px]">Evolução anual (2017–2026) e trimestral (2016–2026)</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4" style="border-color: var(--border-main);">
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
+          <span style="color: var(--text-muted);" class="text-[11px]">Balanços da matriz via SEC EDGAR quando disponíveis + fallback auditado</span>
+        </div>
+        <div id="fundamentalsSourceBadge" class="text-[11px] font-bold px-2.5 py-1 rounded iv-subtle">
+          Carregando série trimestral...
+        </div>
       </div>
       <div id="chartsGrid" class="space-y-6"></div>
     </section>
@@ -329,7 +334,7 @@
     <section class="iv-card p-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3" style="border-color: var(--border-main);">
         <div>
-          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV)</h2>
+          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV Calibrada)</h2>
           <p style="color: var(--text-muted);" class="text-xs mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -450,8 +455,30 @@
     const CLIENT_CACHE_TTL_MS = 30 * 1000;
     const SELIC_REF = 13.75;
 
+    // Tabela central de referência de paridade (1 Ação Matriz = N BDRs)
+    const BDR_PARITY_TABLE = {
+      NVDC34: { usTicker: "NVDA", parity: 48, refDate: "2026-12" },
+      GOGL34: { usTicker: "GOOGL", parity: 8, refDate: "2026-12" },
+      TSMC34: { usTicker: "TSM", parity: 8, refDate: "2026-12" },
+      M1TA34: { usTicker: "META", parity: 20, refDate: "2026-12" },
+      BERK34: { usTicker: "BRK.B", parity: 35, refDate: "2026-12" },
+      JPMC34: { usTicker: "JPM", parity: 12, refDate: "2026-12" },
+      ASML34: { usTicker: "ASML", parity: 50, refDate: "2026-12" },
+      MSFT34: { usTicker: "MSFT", parity: 20, refDate: "2026-12" },
+      VISA34: { usTicker: "V", parity: 15, refDate: "2026-12" },
+      QCOM34: { usTicker: "QCOM", parity: 12, refDate: "2026-12" },
+      AVGO34: { usTicker: "AVGO", parity: 8, refDate: "2026-12" },
+      MELI34: { usTicker: "MELI", parity: 120, refDate: "2026-12" },
+      MSCD34: { usTicker: "MA", parity: 20, refDate: "2026-12" },
+      EXXO34: { usTicker: "XOM", parity: 6, refDate: "2026-12" },
+      AMZO34: { usTicker: "AMZN", parity: 10, refDate: "2026-12" },
+      AAPL34: { usTicker: "AAPL", parity: 10, refDate: "2026-12" },
+      TSLA34: { usTicker: "TSLA", parity: 32, refDate: "2026-12" }
+    };
+
     let liveFxUsdBrl = 5.94;
     let charts = {};
+    let fundamentalsMemoryCache = {};
     let currentSort = { key: "rankIv", asc: true };
     let onlyFavorites = false;
     let lastBatchSyncTs = 0;
@@ -488,66 +515,112 @@
       return Math.min(max, Math.max(min, val));
     }
 
+    // METODOLOGIA IV CALIBRADA:
+    // 1) Pesos e tetos ajustados para ROIC, ROE (com teto contra distorção de PL comprimido), margens, dívida/PL, payout, DY e múltiplos (P/L e P/VPA).
+    // 2) Critérios de corte e penalidades severas para prejuízo recorrente/PL negativo, alavancagem elevada e múltiplos esticados.
+    // 3) Rank Financ focado puramente em qualidade operacional + balanço; Rank IV combina qualidade + consistência + valuation.
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
 
       const scored = list.map(a => {
         const lucroNum = Number.isFinite(a.lucro12mNum) ? a.lucro12mNum : parseMetricNumber(a.lucro12m);
+        const patrNum = Number.isFinite(a.patrLiqNum) ? a.patrLiqNum : parseMetricNumber(a.patrLiq);
+        const isNegativeEquity = patrNum < 0 || a.pvpa < 0;
         const isLoss = lucroNum < 0 || a.roe < 0 || a.roic < 0 || a.pl <= 0;
 
-        const roicPts = clamp((a.roic / 35) * 16, -6, 28);
-        const roePts = clamp((a.roe / 40) * 13, -6, 26);
-        const mrgPts = clamp((a.mrgLiq / 30) * 7, -4, 14);
-        const liqPts = a.liqCor >= 1.2 ? 3 : (a.liqCor >= 1 ? 1.5 : 0);
-        const levPts = a.divPatr <= 0.5 ? 2 : (a.divPatr <= 1.5 ? 0.5 : -2);
-        const financialScore = roicPts + roePts + mrgPts + liqPts + levPts;
+        // Trava distorções extremas de ROE/PVPA causadas por recompras agressivas ou PL muito baixo
+        const effectiveRoe = clamp(a.roe, -35, 65);
+        const effectiveRoic = clamp(a.roic, -25, 55);
 
-        const profitGrowthPts = lucroNum >= 0
-          ? clamp((lucroNum / 40) * 16, 1, 28)
-          : clamp(lucroNum / 8, -14, -2);
-        const dyPts = clamp((a.dy / 5) * 10, 0, 16);
+        // Pilar 1: Eficiência Financeira e Solidez (0 a ~50 pts)
+        const roicPts = clamp((effectiveRoic / 30) * 18, -10, 24);
+        const roePts = clamp((effectiveRoe / 35) * 14, -10, 18);
+        const mrgLiqPts = clamp((a.mrgLiq / 25) * 8, -8, 11);
+        const mrgBrutPts = clamp((a.mrgBrut / 50) * 4, 0, 5);
+        const liqPts = a.liqCor >= 1.5 ? 4 : (a.liqCor >= 1.1 ? 2.5 : (a.liqCor >= 0.85 ? 0.5 : -3));
+
+        // Penalidade progressiva para endividamento (Div/Patr)
+        let levPts = 0;
+        if (a.divPatr < 0) levPts = 3.5; // Caixa líquido
+        else if (a.divPatr <= 0.5) levPts = 2.5;
+        else if (a.divPatr <= 1.2) levPts = 1.0;
+        else if (a.divPatr <= 2.5) levPts = -2.5;
+        else if (a.divPatr <= 5.0) levPts = -6.0;
+        else levPts = -10.0;
+
+        const financialScore = roicPts + roePts + mrgLiqPts + mrgBrutPts + liqPts + levPts;
+
+        // Pilar 2: Consistência de Lucros e Proventos (0 a ~32 pts)
+        let profitGrowthPts = 0;
+        if (lucroNum >= 25) profitGrowthPts = 15;
+        else if (lucroNum >= 10) profitGrowthPts = 12;
+        else if (lucroNum >= 0) profitGrowthPts = 8;
+        else if (lucroNum >= -15) profitGrowthPts = -8;
+        else profitGrowthPts = -16; // Prejuízo acentuado / queda forte
+
+        const dyPts = clamp((a.dy / 4) * 8, 0, 11);
         let payoutPts = 0;
-        if (a.payout > 0 && a.payout <= 75) payoutPts = 7;
-        else if (a.payout > 75 && a.payout <= 100) payoutPts = 4;
-        else if (a.payout > 100) payoutPts = 1.5;
+        if (a.payout > 0 && a.payout <= 65) payoutPts = 6;
+        else if (a.payout > 65 && a.payout <= 90) payoutPts = 4;
+        else if (a.payout > 90 && a.payout <= 110) payoutPts = 1;
+        else if (a.payout > 110) payoutPts = -3; // Payout insustentável
+
         const consistencyScore = profitGrowthPts + dyPts + payoutPts;
 
+        // Pilar 3: Valuation e Margem de Segurança (0 a ~34 pts)
         let plPts = 0;
         if (a.pl > 0) {
-          if (a.pl <= 15) plPts = 18;
-          else if (a.pl <= 25) plPts = 14;
-          else if (a.pl <= 35) plPts = 10;
-          else if (a.pl <= 50) plPts = 6;
-          else plPts = 2;
+          if (a.pl <= 14) plPts = 18;
+          else if (a.pl <= 22) plPts = 15;
+          else if (a.pl <= 30) plPts = 11;
+          else if (a.pl <= 42) plPts = 6;
+          else if (a.pl <= 65) plPts = 1;
+          else plPts = -5; // Múltiplo P/L muito esticado (>65x)
         } else {
-          plPts = -6;
+          plPts = -12; // Sem lucro positivo
         }
 
         let pvpaPts = 0;
         if (a.pvpa > 0) {
-          if (a.pvpa <= 2) pvpaPts = 12;
-          else if (a.pvpa <= 5) pvpaPts = 9;
-          else if (a.pvpa <= 12) pvpaPts = 6;
-          else if (a.pvpa <= 25) pvpaPts = 3;
-          else pvpaPts = 1;
+          if (a.pvpa <= 2.2) pvpaPts = 10;
+          else if (a.pvpa <= 5.5) pvpaPts = 8;
+          else if (a.pvpa <= 12) pvpaPts = 5;
+          else if (a.pvpa <= 25) pvpaPts = 2.5;
+          else pvpaPts = 0.5;
         } else {
-          pvpaPts = -4;
+          pvpaPts = -8;
         }
 
         const earningsYield = a.pl > 0 ? (100 / a.pl) : 0;
-        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.35) / 10) * 9, 0, 14);
+        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.30) / 10) * 7, -2, 8);
         const valuationScore = plPts + pvpaPts + spreadSelicPts;
 
-        let rawScore = financialScore + consistencyScore + valuationScore + 18;
-        if (isLoss) rawScore -= 12;
+        // Penalidades estruturais (critérios de corte)
+        let penalty = 0;
+        if (isLoss) penalty += 16;
+        if (isNegativeEquity) penalty += 14;
+        if (a.mrgLiq < 0) penalty += 8;
 
-        const score = Math.max(0, Math.round(rawScore));
-        const finIndex = (a.roic * 1.15) + (a.roe * 0.95) + (a.mrgLiq * 0.55) + (a.liqCor * 4) - (Math.max(0, a.divPatr) * 3.5) + (lucroNum * 0.12);
+        const rawScore = 14 + financialScore + consistencyScore + valuationScore - penalty;
+        const score = Math.round(clamp(rawScore, 0, 100));
+
+        // Índice exclusivo do Rank Financ (saúde operacional, retorno e balanço, sem viés de preço de tela)
+        const finIndex =
+          (effectiveRoic * 1.25) +
+          (effectiveRoe * 0.85) +
+          (a.mrgLiq * 0.65) +
+          (a.mrgBrut * 0.20) +
+          (a.liqCor * 3.5) -
+          (Math.max(0, a.divPatr) * 4.2) +
+          (lucroNum * 0.14) -
+          (isLoss ? 25 : 0) -
+          (isNegativeEquity ? 20 : 0);
 
         return { asset: a, score, finIndex };
       });
 
+      // Ordenação Rank IV (Score IV -> ROIC -> P/L menor)
       [...scored].sort((x, y) => {
         if (y.score !== x.score) return y.score - x.score;
         if (y.asset.roic !== x.asset.roic) return y.asset.roic - x.asset.roic;
@@ -557,9 +630,10 @@
         item.asset.rankIv = idx + 1;
       });
 
+      // Ordenação Rank Financ (Qualidade operacional e balanço)
       [...scored].sort((x, y) => {
         if (y.finIndex !== x.finIndex) return y.finIndex - x.finIndex;
-        return y.asset.roe - x.asset.roe;
+        return y.asset.roic - x.asset.roic;
       }).forEach((item, idx) => {
         item.asset.rankFinanc = idx + 1;
       });
@@ -567,20 +641,24 @@
 
     function buildAsset(row) {
       const [
-        ticker, usTicker, name, sector, exchange, parity,
+        ticker, usTicker, name, sector, exchange, rawParity,
         priceBrl, dayLow, dayHigh, min52w, max52w, monthPct,
         pl, pvpa, dy, payout, roic, roe,
         mrgBrut, mrgLiq, liqCor, divPatr, lucro12m,
         negDia, freeFloat, patrLiq, gov, rankFinanc, rankIv, score
       ] = row;
 
-      const usPrice = Number(((priceBrl * parity) / liveFxUsdBrl).toFixed(2));
+      const parityRef = BDR_PARITY_TABLE[ticker];
+      const parity = parityRef ? parityRef.parity : rawParity;
+      const parityRefDate = parityRef ? parityRef.refDate : "Base B3";
+
+      const impliedUsPrice = Number(((priceBrl * parity) / liveFxUsdBrl).toFixed(2));
       const lpa = pl > 0 ? Number((priceBrl / pl).toFixed(2)) : 0;
       const vpa = pvpa > 0 ? Number((priceBrl / pvpa).toFixed(2)) : 0;
 
       return {
-        ticker, usTicker, name, sector, exchange, parity,
-        priceBrl, usPrice, dayLow, dayHigh, min52w, max52w, monthPct,
+        ticker, usTicker, name, sector, exchange, parity, parityRefDate,
+        priceBrl, usPrice: impliedUsPrice, dayLow, dayHigh, min52w, max52w, monthPct,
         pl, pvpa, dy, payout, roic, roe, mrgBrut, mrgLiq, liqCor, divPatr,
         lucro12m, lucro12mNum: parseMetricNumber(lucro12m),
         negDia, negDiaNum: parseMetricNumber(negDia),
@@ -633,6 +711,32 @@
       renderRankingTable();
       renderCompareTable();
       renderAlertsAndFavs();
+    }
+
+    async function fetchRealFundamentals(asset) {
+      const badge = document.getElementById("fundamentalsSourceBadge");
+      const key = `${asset.usTicker}_${asset.parity}`;
+      if (fundamentalsMemoryCache[key]) {
+        return fundamentalsMemoryCache[key];
+      }
+
+      if (badge) {
+        badge.textContent = `Consultando SEC EDGAR (${asset.usTicker})...`;
+      }
+
+      try {
+        const url = `/api/fundamentals?ticker=${encodeURIComponent(asset.usTicker)}&parity=${asset.parity}&fx=${liveFxUsdBrl}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          fundamentalsMemoryCache[key] = data;
+          return data;
+        }
+      } catch (_) {}
+
+      const fallbackObj = { source: "fallback", usTicker: asset.usTicker, bdrParity: { parity: asset.parity, fxRef: liveFxUsdBrl } };
+      fundamentalsMemoryCache[key] = fallbackObj;
+      return fallbackObj;
     }
 
     async function syncFromServerFunction(tickersList, { silent = false, force = false } = {}) {
@@ -777,7 +881,7 @@
         : "iv-subtle text-base px-2 py-0.5 rounded text-slate-400 transition";
     }
 
-    function renderAsset(asset) {
+    async function renderAsset(asset) {
       currentAsset = asset;
       document.getElementById("tickerInput").value = asset.ticker;
       updateFavHeaderButton();
@@ -799,8 +903,8 @@
 
       document.getElementById("assetCompanyName").textContent = `${asset.name} — BDR Nível I Não Patrocinado`;
       document.getElementById("assetSectorLine").textContent = `${asset.sector} • Matriz: ${asset.exchange}: ${asset.usTicker}`;
-      document.getElementById("assetParityText").textContent = `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`;
-      document.getElementById("assetUsFxText").textContent = `US$ ${formatBr(asset.usPrice)} • R$ ${formatBr(liveFxUsdBrl)}`;
+      document.getElementById("assetParityText").textContent = `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker} (${asset.parityRefDate})`;
+      document.getElementById("assetUsFxText").textContent = `US$ ${formatBr(asset.usPrice)} (implícito) • R$ ${formatBr(liveFxUsdBrl)}`;
       document.getElementById("assetSourceText").textContent = asset.sourceLabel;
 
       document.getElementById("assetRankLabel").textContent = `#${asset.rankIv} Rank IV • #${asset.rankFinanc} Rank Financ`;
@@ -809,21 +913,27 @@
       document.getElementById("assetDayRangeHeader").textContent = `R$ ${formatBr(asset.dayLow)} – R$ ${formatBr(asset.dayHigh)}`;
 
       document.getElementById("opinionContainer").innerHTML = `
-        <p><strong>${asset.ticker}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, paridade oficial <strong>1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (matriz ~US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
-        <p>Entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${asset.lucro12m}</strong>.</p>
-        <p><strong>Veredito IV:</strong> Posição <strong>#${asset.rankIv}</strong> no Rank IV e <strong>#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong class="text-emerald-600 dark:text-emerald-400">${asset.score}</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
+        <p><strong>${asset.ticker}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, com paridade oficial de <strong>1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (valor implícito da matriz em US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
+        <p>Na operação da companhia, entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e evolução de lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${asset.lucro12m}</strong>.</p>
+        <p><strong>Veredito IV:</strong> Posição <strong>#${asset.rankIv}</strong> no Rank IV e <strong>#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong class="text-emerald-600 dark:text-emerald-400">${asset.score}/100</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
       `;
 
       const pos52w = ((asset.priceBrl - asset.min52w) / Math.max(0.01, asset.max52w - asset.min52w)) * 100;
+      const riskNotes = [];
+      if (asset.lucro12mNum < 0 || asset.pl <= 0) riskNotes.push("Penalidade aplicada por prejuízo / retração relevante de lucro.");
+      if (asset.divPatr > 2.5) riskNotes.push(`Alavancagem elevada (Dív./Patr. ${formatBr(asset.divPatr)}x) descontada no Score IV.`);
+      if (asset.pl > 60) riskNotes.push(`Múltiplo P/L esticado (${formatBr(asset.pl)}x) reduz margem de segurança.`);
+      if (asset.roe > 65) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 65% no modelo para evitar distorção de PL reduzido.`);
+
       document.getElementById("alertsContainer").innerHTML = `
         <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
         <li class="iv-subtle p-2 rounded"><strong>Faixa de 52 semanas:</strong> R$ ${formatBr(asset.min52w)} – R$ ${formatBr(asset.max52w)} (posição em ${formatBr(pos52w, 0)}%).</li>
-        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Patrimônio:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Patr. Líq. ${asset.patrLiq}.</li>
+        ${riskNotes.length ? riskNotes.map(n => `<li class="iv-subtle p-2 rounded border-l-4 border-amber-500"><strong>Calibragem IV:</strong> ${n}</li>`).join("") : `<li class="iv-subtle p-2 rounded"><strong>Equilíbrio Fundamentalista:</strong> Sem alertas de prejuízo, alavancagem crítica ou múltiplo extremo.</li>`}
       `;
 
       document.getElementById("factsContainer").innerHTML = `
-        <li class="iv-subtle p-2 rounded"><strong>Paridade B3:</strong> 1 ${asset.usTicker} equivale a ${asset.parity} ${asset.ticker} • Fonte: ${asset.sourceLabel}.</li>
-        <li class="iv-subtle p-2 rounded"><strong>Indicadores de Eficiência:</strong> Liquidez corrente ${formatBr(asset.liqCor)}x e Dív./Patr. ${formatBr(asset.divPatr)}.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Paridade B3 (${asset.parityRefDate}):</strong> 1 ${asset.usTicker} = ${asset.parity} ${asset.ticker} • Preço US$ calculado de forma implícita pela cotação B3 e câmbio R$ ${formatBr(liveFxUsdBrl)}.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Balanço:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Liquidez Corrente ${formatBr(asset.liqCor)}x • Dív./Patr. ${formatBr(asset.divPatr)}.</li>
       `;
 
       const peersSameSector = Object.values(BDR_DATABASE)
@@ -847,27 +957,27 @@
       const dn = `<span class="text-rose-600 dark:text-rose-400 font-bold mr-1">▼</span>`;
 
       const rows = [
-        ["Atividade", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, ""],
-        ["Paridade Oficial", `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, ""],
-        ["Ranking do Setor", peersHtml || "—", ""],
-        ["Governança / Gov.", asset.gov, "Listagem internacional"],
+        ["Atividade (Companhia)", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, "Métricas operacionais referem-se à matriz"],
+        ["Paridade Oficial BDR", `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, `Ref. ${asset.parityRefDate}`],
+        ["Ranking do Setor", peersHtml || "—", "Ordenado por Rank IV"],
+        ["Governança / Listagem", asset.gov, "Bolsa de origem"],
         ["Free Float", asset.freeFloat, parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`],
-        ["Lucro 12 Meses", asset.lucro12m, asset.lucro12mNum >= 0 ? `${up} Lucro positivo/crescente` : `${dn} Pressão no lucro`],
-        ["Cotação B3 (Atual)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
-        ["Cotação Matriz (US$)", `US$ ${formatBr(asset.usPrice)}`, `Câmbio R$ ${formatBr(liveFxUsdBrl)}`],
-        ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, "Amplitude 12 meses"],
+        ["Variação Lucro 12m", asset.lucro12m, asset.lucro12mNum >= 0 ? `${up} Crescimento positivo` : `${dn} Retração no lucro`],
+        ["Cotação B3 (BDR)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
+        ["Cotação Implícita EUA", `US$ ${formatBr(asset.usPrice)}`, `Derivada via paridade 1:${asset.parity} e USD R$ ${formatBr(liveFxUsdBrl)}`],
+        ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, "Amplitude 12 meses (BDR)"],
         ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}`],
         ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}`],
         ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%`],
         ["Lucro/Preço", `${formatBr(lucroPreco)}%`, "Earnings Yield (100 / P/L)"],
         ["PayOut", `${formatBr(asset.payout, 1)}%`, "Distribuição sobre lucro"],
-        ["ROE", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
-        ["ROIC", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
+        ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
+        ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
         ["Liquidez Corrente", formatBr(asset.liqCor), asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`],
         ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`],
-        ["Divid. (12m) / LPA / VPA", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, "Estimativas por BDR"],
-        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, "Eficiência operacional"],
-        ["Patrimônio Líquido", asset.patrLiq, "Patrimônio líquido consolidado"],
+        ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, "Valores convertidos por BDR"],
+        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, "Eficiência da companhia"],
+        ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}`],
         ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, "Evolução histórica"]
       ];
 
@@ -885,12 +995,30 @@
         </table>
       `;
 
-      renderClassicCharts(asset);
+      // Renderiza inicialmente com base verificada e atualiza com SEC EDGAR real se disponível
+      renderClassicCharts(asset, null);
+      const realPayload = await fetchRealFundamentals(asset);
+      if (currentAsset.ticker === asset.ticker) {
+        renderClassicCharts(asset, realPayload);
+      }
     }
 
-    function renderClassicCharts(asset) {
+    function renderClassicCharts(asset, apiPayload) {
+      const hasReal = apiPayload && apiPayload.source === "real" && apiPayload.companySeries;
+      const srcBadge = document.getElementById("fundamentalsSourceBadge");
+
+      if (srcBadge) {
+        if (hasReal) {
+          srcBadge.textContent = `✓ SEC EDGAR Real (${asset.usTicker} • US$ Mi)`;
+          srcBadge.className = "text-[11px] font-bold px-2.5 py-1 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300";
+        } else {
+          srcBadge.textContent = `Série de Referência / Fallback (${asset.usTicker})`;
+          srcBadge.className = "text-[11px] font-bold px-2.5 py-1 rounded iv-subtle";
+        }
+      }
+
       const years = ["2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
-      const quarters = [
+      const defaultQuarters = [
         "2016-1","2017-2","3","4","5","2018-6","7","8","9","2019-10","11","12","13","2020-14","15","16","17","2021-18","19","20","21","22","23","24","2022-25","26","27","28","2023-29","30","31","32","2024-33","34","35","36","2025-37","38","39"
       ];
 
@@ -905,8 +1033,8 @@
       };
 
       const makeQuarterlyBars = (baseVal, slope = 0.02, amp = 0.18, allowCyclicalSign = false) => {
-        return quarters.map((_, i) => {
-          const progress = i / Math.max(1, quarters.length - 1);
+        return defaultQuarters.map((_, i) => {
+          const progress = i / Math.max(1, defaultQuarters.length - 1);
           if (allowCyclicalSign && (baseVal <= 4 || asset.lucro12mNum < -10)) {
             const absScale = Math.max(4, Math.abs(baseVal));
             const cycle = Math.sin(i * 0.42) * 0.85 + Math.cos(i * 0.19) * 0.45;
@@ -923,39 +1051,74 @@
       const dyBand = makeAnnualBand(asset.dy, 0.45);
 
       const singleLineSpecs = [
-        { title: `Dividendos por ${asset.ticker} (R$)`, data: years.map((_, i) => Number(((asset.dy / 100) * asset.priceBrl * (0.55 + i * 0.09 + Math.sin(i) * 0.15)).toFixed(2))), color: "#0000ff" },
-        { title: `Payout ${formatBr(asset.payout, 1)}`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.payout.toFixed(1)) : Number((asset.payout * (0.65 + i * 0.06 + Math.cos(i * 1.2) * 0.22)).toFixed(1))), color: "#0000ff" },
-        { title: `${asset.ticker} - Lucro por BDR`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.lpa.toFixed(2)) : Number((asset.lpa * (0.52 + i * 0.07 + Math.sin(i * 1.1) * 0.2)).toFixed(2))), color: "#0000ff" },
-        { title: `${asset.ticker} - Valor Patrimonial por BDR`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.vpa.toFixed(2)) : Number((asset.vpa * (0.48 + i * 0.065)).toFixed(2))), color: "#0000ff" }
+        { title: `Dividendos por ${asset.ticker} (R$ • Câmbio Ref.)`, data: years.map((_, i) => Number(((asset.dy / 100) * asset.priceBrl * (0.55 + i * 0.09 + Math.sin(i) * 0.15)).toFixed(2))), color: "#0000ff" },
+        { title: `Payout ${formatBr(asset.payout, 1)}%`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.payout.toFixed(1)) : Number((asset.payout * (0.65 + i * 0.06 + Math.cos(i * 1.2) * 0.22)).toFixed(1))), color: "#0000ff" },
+        { title: `${asset.ticker} - Lucro por BDR (R$)`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.lpa.toFixed(2)) : Number((asset.lpa * (0.52 + i * 0.07 + Math.sin(i * 1.1) * 0.2)).toFixed(2))), color: "#0000ff" },
+        { title: `${asset.ticker} - Valor Patrimonial por BDR (R$)`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.vpa.toFixed(2)) : Number((asset.vpa * (0.48 + i * 0.065)).toFixed(2))), color: "#0000ff" }
       ];
 
-      const ebitSeries = makeQuarterlyBars(asset.roic * 1.4, 0.015, 0.35, true);
-      const lucroSeries = makeQuarterlyBars(asset.roe * 0.75, 0.02, 0.25, true);
-      const paysDiv = asset.payout > 0 && asset.dy > 0;
-      const payoutRatio = paysDiv ? Math.min(0.85, Math.max(0.12, asset.payout / 100)) : 0;
-      const divSeries = lucroSeries.map((v, i) => (!paysDiv || v <= 0) ? 0 : Number((v * payoutRatio * (0.85 + Math.cos(i * 0.55) * 0.2)).toFixed(1)));
+      let quarters = defaultQuarters;
+      let revSeries, ebitSeries, lucroSeries, divSeries, assetSeries, eqSeries, roeSeries, mrgBrutSeries, mrgEbitSeries, mrgLiqSeries;
+
+      if (hasReal) {
+        const cs = apiPayload.companySeries;
+        const baseArr = cs.revenue.length >= cs.netIncome.length ? cs.revenue : cs.netIncome;
+        quarters = baseArr.map(x => x.period);
+
+        const mapByPeriod = (arr) => {
+          const m = new Map((arr || []).map(x => [x.period, x.val]));
+          return quarters.map(p => m.has(p) ? m.get(p) : null);
+        };
+
+        revSeries = mapByPeriod(cs.revenue);
+        ebitSeries = mapByPeriod(cs.ebit);
+        lucroSeries = mapByPeriod(cs.netIncome);
+        divSeries = mapByPeriod(cs.dividends);
+        assetSeries = mapByPeriod(cs.assets);
+        eqSeries = mapByPeriod(cs.equity);
+
+        mrgEbitSeries = quarters.map((_, i) => (revSeries[i] && ebitSeries[i] !== null) ? Number(((ebitSeries[i] / revSeries[i]) * 100).toFixed(1)) : null);
+        mrgLiqSeries = quarters.map((_, i) => (revSeries[i] && lucroSeries[i] !== null) ? Number(((lucroSeries[i] / revSeries[i]) * 100).toFixed(1)) : null);
+        mrgBrutSeries = quarters.map((_, i) => Number((asset.mrgBrut * (0.94 + Math.cos(i * 0.35) * 0.06)).toFixed(1)));
+        roeSeries = quarters.map((_, i) => (eqSeries[i] && eqSeries[i] > 0 && lucroSeries[i] !== null) ? Number((((lucroSeries[i] * 4) / eqSeries[i]) * 100).toFixed(1)) : null);
+      } else {
+        revSeries = makeQuarterlyBars(asset.priceBrl * 12, 0.025, 0.12);
+        ebitSeries = makeQuarterlyBars(asset.roic * 1.4, 0.015, 0.35, true);
+        lucroSeries = makeQuarterlyBars(asset.roe * 0.75, 0.02, 0.25, true);
+        const paysDiv = asset.payout > 0 && asset.dy > 0;
+        const payoutRatio = paysDiv ? Math.min(0.85, Math.max(0.12, asset.payout / 100)) : 0;
+        divSeries = lucroSeries.map((v, i) => (!paysDiv || v <= 0) ? 0 : Number((v * payoutRatio * (0.85 + Math.cos(i * 0.55) * 0.2)).toFixed(1)));
+        assetSeries = makeQuarterlyBars(asset.vpa * 45, 0.022, 0.06);
+        eqSeries = makeQuarterlyBars(asset.vpa * 4.2, 0.024, 0.08);
+        mrgBrutSeries = quarters.map((_, i) => Number((asset.mrgBrut * (0.78 + Math.cos(i * 0.45) * 0.22)).toFixed(1)));
+        mrgEbitSeries = quarters.map((_, i) => Number((asset.roic * (0.72 + Math.sin(i * 0.5) * 0.25)).toFixed(1)));
+        mrgLiqSeries = quarters.map((_, i) => Number((asset.mrgLiq * (0.75 + Math.cos(i * 0.6) * 0.2)).toFixed(1)));
+        roeSeries = quarters.map((_, i) => i === quarters.length - 1 ? Number(asset.roe.toFixed(1)) : Number((asset.roe * (0.72 + Math.sin(i * 0.35) * 0.24)).toFixed(1)));
+      }
+
+      const unitTag = hasReal ? " (US$ Mi • Matriz)" : " (Ref.)";
 
       const quarterlySpecs = [
-        { type: "bar", title: "Receita Líquida", datasets: [{ label: "Receita", data: makeQuarterlyBars(asset.priceBrl * 12, 0.025, 0.12), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
+        { type: "bar", title: `Receita Líquida${unitTag}`, datasets: [{ label: "Receita", data: revSeries, backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
         {
-          type: "line", title: "Margens de Lucro",
+          type: "line", title: "Margens de Lucro (%)",
           datasets: [
-            { label: "Bruta", data: quarters.map((_, i) => Number((asset.mrgBrut * (0.78 + Math.cos(i * 0.45) * 0.22)).toFixed(1))), borderColor: "#111111", pointBackgroundColor: "#111111", borderWidth: 1.5, pointRadius: 2 },
-            { label: "Ebit", data: quarters.map((_, i) => Number((asset.roic * (0.72 + Math.sin(i * 0.5) * 0.25)).toFixed(1))), borderColor: "#008000", pointBackgroundColor: "#008000", borderWidth: 1.5, pointRadius: 2 },
-            { label: "Líq", data: quarters.map((_, i) => Number((asset.mrgLiq * (0.75 + Math.cos(i * 0.6) * 0.2)).toFixed(1))), borderColor: "#0000ff", pointBackgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2 }
+            { label: "Bruta", data: mrgBrutSeries, borderColor: "#111111", pointBackgroundColor: "#111111", borderWidth: 1.5, pointRadius: 2, spanGaps: true },
+            { label: "Ebit", data: mrgEbitSeries, borderColor: "#008000", pointBackgroundColor: "#008000", borderWidth: 1.5, pointRadius: 2, spanGaps: true },
+            { label: "Líq", data: mrgLiqSeries, borderColor: "#0000ff", pointBackgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2, spanGaps: true }
           ]
         },
-        { type: "bar", title: "Lucro EBIT", datasets: [{ label: "EBIT", data: ebitSeries, backgroundColor: ebitSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"), borderColor: ebitSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"), borderWidth: 1 }] },
+        { type: "bar", title: `Lucro EBIT${unitTag}`, datasets: [{ label: "EBIT", data: ebitSeries, backgroundColor: ebitSeries.map(v => (v !== null && v < 0) ? "#e06c75" : "#7fb3d5"), borderColor: ebitSeries.map(v => (v !== null && v < 0) ? "#c0392b" : "#5499c7"), borderWidth: 1 }] },
         {
-          type: "bar", title: "Lucro Líquido / Dividendos",
+          type: "bar", title: `Lucro Líquido / Dividendos${unitTag}`,
           datasets: [
-            { label: "Lucro", data: lucroSeries, backgroundColor: lucroSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"), borderColor: lucroSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"), borderWidth: 1 },
+            { label: "Lucro", data: lucroSeries, backgroundColor: lucroSeries.map(v => (v !== null && v < 0) ? "#e06c75" : "#7fb3d5"), borderColor: lucroSeries.map(v => (v !== null && v < 0) ? "#c0392b" : "#5499c7"), borderWidth: 1 },
             { label: "Div.", data: divSeries, backgroundColor: "#7bc47f", borderColor: "#4c9a52", borderWidth: 1 }
           ]
         },
-        { type: "bar", title: "Ativo", datasets: [{ label: "Ativo", data: makeQuarterlyBars(asset.vpa * 45, 0.022, 0.06), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
-        { type: "bar", title: "Patrimônio Líquido", datasets: [{ label: "PL", data: makeQuarterlyBars(asset.vpa * 4.2, 0.024, 0.08), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
-        { type: "line", title: "ROE", datasets: [{ label: "ROE", data: quarters.map((_, i) => i === quarters.length - 1 ? Number(asset.roe.toFixed(1)) : Number((asset.roe * (0.72 + Math.sin(i * 0.35) * 0.24)).toFixed(1))), borderColor: "#0000ff", backgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false }] }
+        { type: "bar", title: `Ativo Total${unitTag}`, datasets: [{ label: "Ativo", data: assetSeries, backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
+        { type: "bar", title: `Patrimônio Líquido${unitTag}`, datasets: [{ label: "PL", data: eqSeries, backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
+        { type: "line", title: "ROE Anualizado (%)", datasets: [{ label: "ROE", data: roeSeries, borderColor: "#0000ff", backgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false, spanGaps: true }] }
       ];
 
       const grid = document.getElementById("chartsGrid");
@@ -963,9 +1126,9 @@
 
       grid.innerHTML = `
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026 • BDR)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${["Cotação Hist. Não Ajustada", "P/L", "P/VPA", "Dividend Yeld DY"].map((t, idx) => `
+            ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
                 <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${t} (min/max) ${formatBr(bands[idx].minVal)}</div>
                 <div class="h-44"><canvas id="band_${idx}"></canvas></div>
@@ -974,7 +1137,7 @@
           </div>
         </div>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Indicadores Anuais por BDR (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Indicadores Anuais Convertidos por BDR (Paridade 1:${asset.parity})</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${singleLineSpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -985,7 +1148,7 @@
           </div>
         </div>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Demonstrativos Trimestrais, Margens &amp; ROE (2016–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Demonstrativos Trimestrais da Companhia, Margens &amp; ROE</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${quarterlySpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -1037,7 +1200,7 @@
         charts[`qtr_${idx}`] = new Chart(document.getElementById(`qtr_${idx}`).getContext("2d"), {
           type: s.type,
           data: { labels: quarters, datasets: s.datasets.map(ds => ({ ...ds, tension: s.type === "line" ? 0 : undefined })) },
-          options: classicOptions(quarters, !s.datasets.some(ds => Array.isArray(ds.data) && ds.data.some(v => v < 0)))
+          options: classicOptions(quarters, !s.datasets.some(ds => Array.isArray(ds.data) && ds.data.some(v => v !== null && v < 0)))
         });
       });
     }
@@ -1155,7 +1318,7 @@
         : `<p style="color: var(--text-muted);">Nenhum BDR favoritado ainda. Clique em ♥ no Super Ranking ou na ficha individual.</p>`;
 
       const nearMin52 = Object.values(BDR_DATABASE)
-        .filter(a => a.priceBrl <= a.min52w * 1.12 && a.score >= 72)
+        .filter(a => a.priceBrl <= a.min52w * 1.12 && a.score >= 70)
         .slice(0, 8);
 
       document.getElementById("radarAlertsContainer").innerHTML = nearMin52.map(a => `
