@@ -3,349 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisador BDR — Investimento em Valor</title>
+  <title>Analisador BDR — Paridade, Valuation e Ranking IV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg-page: #eef2f7;
-      --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-header: #1e3a6e;
-      --bg-subnav: #dce6f5;
-      --border-main: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --tbl-head: #b8ccf0;
-      --tbl-head-hi: #8eaee6;
-    }
-
-    body.dark-mode {
-      --bg-page: #0b0f19;
-      --bg-card: #111827;
-      --bg-subtle: #0f172a;
-      --bg-header: #111827;
-      --bg-subnav: #172033;
-      --border-main: #1f2937;
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.12);
-      --tbl-head: #1e335c;
-      --tbl-head-hi: #27447a;
-    }
-
-    body {
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      transition: background-color 0.2s, color 0.2s;
-    }
-
-    .iv-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-main);
-      border-radius: 0.5rem;
-    }
-
-    .iv-subtle {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-main);
-    }
-
-    .iv-nav-btn {
-      padding: 0.4rem 0.75rem;
-      border-radius: 0.375rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      transition: all 0.15s;
-      cursor: pointer;
-    }
-
-    .iv-nav-btn.active {
-      background-color: var(--accent);
-      color: #ffffff;
-    }
-
-    body.dark-mode .iv-nav-btn.active {
-      color: #0b0f19;
-    }
-
-    .iv-nav-btn:not(.active) {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border-color: var(--border-main);
-    }
-
-    .iv-nav-btn:not(.active):hover {
-      background-color: var(--accent-soft);
-    }
-
-    .pill-btn {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-main);
-      transition: all 0.15s;
-    }
-    .pill-btn:hover { background-color: var(--accent-soft); }
-    .pill-btn.active {
-      background-color: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    body.dark-mode .pill-btn.active { color: #0b0f19; }
-
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg-page); }
-    ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
-<body class="min-h-screen p-2.5 md:p-4">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-  <!-- TOP HEADER (ESTILO PAINEL IV) -->
-  <header class="iv-card overflow-visible mb-2.5">
-    <div style="background-color: var(--bg-header);" class="text-white px-3.5 py-2.5 rounded-t-[0.45rem] flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded bg-amber-400 text-slate-950 font-black flex items-center justify-center text-base shadow-sm">IV</div>
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">BDR</div>
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-extrabold tracking-wide text-sm md:text-base">ANALISADOR BDR</span>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-white/15 text-blue-100 font-semibold">Informação inteligente • 100 BDRs</span>
-          </div>
-          <p class="text-[11px] text-blue-100/85">Valuation, Consistência Fundamentalista, Paridade Cambial &amp; Gráficos</p>
+          <h1 class="text-base md:text-lg font-bold tracking-tight text-white">Analisador BDR</h1>
+          <p class="text-[11px] text-slate-400">Paridade B3, Valuation, Consistência Fundamentalista &amp; Gráficos</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btnThemeToggle" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition" title="Alternar entre tema claro e dark mode">
-          🌙 Dark Mode
+      <!-- SEARCH + VIEW SWITCHER -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex items-center">
+          <input id="tickerInput" type="text" autocomplete="off" value="NVDC34" placeholder="Ex: NVDC34, GOGL34, MSFT34..." class="bg-slate-950 border border-slate-700 text-sm font-semibold uppercase rounded-l-lg px-3 py-1.5 w-44 sm:w-52 text-amber-300 focus:outline-none focus:border-amber-500" />
+          <button id="btnAnalyze" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-3.5 py-1.5 rounded-r-lg transition">Analisar</button>
+          <div id="autocompleteBox" class="hidden absolute left-0 top-full mt-1 w-64 max-h-60 overflow-y-auto bg-slate-900 border border-slate-700 rounded-lg shadow-2xl z-40 text-xs"></div>
+        </div>
+
+        <button id="btnRefreshQuotes" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500/40 transition flex items-center gap-1.5" title="Atualizar cotações em tempo real via servidor">
+          <span>↻</span><span>Atualizar Cotações</span>
         </button>
-        <button id="btnRefreshQuotes" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1" title="Atualizar cotações via servidor">
-          <span>↻</span><span>Preços</span>
-        </button>
-        <button id="btnSyncFx" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-white/10 hover:bg-white/20 text-cyan-200 border border-white/20 transition flex items-center gap-1">
-          <span>🌐</span><span id="fxHeaderLabel">USD R$ 5,94</span>
-        </button>
-        <button id="btnParityModal" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition">
-          Paridade
-        </button>
+
+        <button id="btnParityModal" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700 transition">Calculadora Paridade</button>
+
+        <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-semibold">
+          <button id="btnViewIndividual" type="button" class="px-3 py-1 rounded-md bg-amber-500 text-slate-950 transition">Análise &amp; Gráficos</button>
+          <button id="btnViewRanking" type="button" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">Super Ranking</button>
+        </div>
       </div>
     </div>
 
-    <!-- BARRA DE NAVEGAÇÃO + BUSCA COM AUTOCOMPLETAR -->
-    <div style="background-color: var(--bg-subnav); border-top: 1px solid var(--border-main);" class="px-3.5 py-2 rounded-b-[0.45rem] flex flex-wrap items-center justify-between gap-2">
-      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Navegação principal">
-        <button id="navPanel" type="button" class="iv-nav-btn active">🏠 Painel</button>
-        <button id="navRanking" type="button" class="iv-nav-btn">🏆 Super Ranking</button>
-        <button id="navCompare" type="button" class="iv-nav-btn">⚖️ Comparações</button>
-        <button id="navAlerts" type="button" class="iv-nav-btn">🔔 Alertas &amp; Favs</button>
-        <button id="navIndividual" type="button" class="iv-nav-btn">📊 Ficha &amp; Gráficos</button>
-      </nav>
-
-      <div class="relative flex items-center gap-1.5">
-        <input id="tickerInput" type="text" autocomplete="off" value="NVDC34" placeholder="Buscar BDR ou empresa..." style="background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-main);" class="border text-xs font-bold uppercase rounded px-3 py-1.5 w-48 sm:w-56 focus:outline-none focus:border-blue-500" />
-        <button id="btnAnalyze" type="button" class="px-3 py-1.5 rounded text-xs font-extrabold bg-blue-700 hover:bg-blue-600 text-white transition">Consultar</button>
-        <div id="autocompleteBox" style="background-color: var(--bg-card); border-color: var(--border-main);" class="hidden absolute left-0 top-full mt-1 w-72 max-h-60 overflow-y-auto border rounded shadow-xl z-40 text-xs"></div>
+    <!-- QUICK TICKER SHORTCUTS -->
+    <div class="bg-slate-900/80 border-t border-slate-800/70 px-4 py-1.5">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="shortcutsBar" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-500 mr-1">Atalhos:</span>
+        </div>
+        <div id="syncStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 font-medium">
+          Dólar: R$ 5,94 • 100 BDRs prontos
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- ATALHOS & STATUS -->
-  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-    <div id="shortcutsBar" class="flex flex-wrap items-center gap-1">
-      <span style="color: var(--text-muted);" class="text-[11px] font-bold mr-1">Atalhos:</span>
-    </div>
-    <div id="syncStatusBadge" class="text-[11px] px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 font-medium">
-      Dólar: R$ 5,94 • 100 BDRs prontos
-    </div>
-  </div>
-
-  <!-- VIEW 1: PAINEL INICIAL (VITRINE ESTILO IV) -->
-  <main id="viewPanel" class="space-y-4">
-    <section class="iv-card p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3" style="border-color: var(--border-main);">
-        <div>
-          <h2 class="text-sm md:text-base font-extrabold">Painel Fundamentalista — Destaques do Ranking IV</h2>
-          <p style="color: var(--text-muted);" class="text-xs">Clique em qualquer ativo para abrir a ficha completa, bandas históricas e demonstrativos trimestrais.</p>
-        </div>
-        <button type="button" onclick="switchView('ranking')" class="text-xs font-bold text-blue-600 dark:text-amber-400 hover:underline">Ver todos os 100 BDRs →</button>
-      </div>
-      <div id="panelHighlightsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
-    </section>
-
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="iv-card p-4 lg:col-span-7">
-        <div class="flex items-center justify-between border-b pb-2 mb-2.5" style="border-color: var(--border-main);">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider">Top 12 — Score IV &amp; Eficiência</h3>
-          <span style="color: var(--text-muted);" class="text-[11px]">Ordenado por Rank IV</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-            <thead>
-              <tr style="background-color: var(--tbl-head);" class="text-slate-950 font-extrabold">
-                <th class="py-1.5 px-2">#IV</th>
-                <th class="py-1.5 px-2">BDR</th>
-                <th class="py-1.5 px-2 text-center">Score</th>
-                <th class="py-1.5 px-2 text-right">Cot. B3</th>
-                <th class="py-1.5 px-2 text-right">P/L</th>
-                <th class="py-1.5 px-2 text-right">ROIC</th>
-                <th class="py-1.5 px-2 text-right">ROE</th>
-                <th class="py-1.5 px-2 text-right">D/Y</th>
-              </tr>
-            </thead>
-            <tbody id="panelTopTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="iv-card p-4 lg:col-span-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b pb-2 mb-2.5" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider">Movimentações &amp; Destaques do Dia</h3>
-            <span style="color: var(--text-muted);" class="text-[11px]">Oscilação Mensal</span>
-          </div>
-          <div id="panelMoversList" class="space-y-2 text-xs"></div>
-        </div>
-        <div style="color: var(--text-muted); border-color: var(--border-main);" class="text-[11px] border-t pt-2.5 mt-3 flex justify-between">
-          <span>Metodologia IV: Retorno, Consistência &amp; Múltiplos</span>
-          <span>SELIC Ref.: 13,75%</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- VIEW 2: ANÁLISE INDIVIDUAL & GRÁFICOS -->
-  <main id="viewIndividual" class="hidden">
-    <section class="iv-card p-4 mb-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b pb-4" style="border-color: var(--border-main);">
-        <div class="flex items-start gap-3">
-          <div class="w-14 h-14 rounded-lg bg-blue-900/15 border border-blue-500/30 flex flex-col items-center justify-center shrink-0">
-            <span id="assetUsShort" class="font-black text-blue-700 dark:text-amber-400 text-sm">NVDA</span>
-            <span style="color: var(--text-muted);" class="text-[10px] font-bold">BDR</span>
+  <!-- VIEW 1: INDIVIDUAL ANALYSIS & CHARTS -->
+  <main id="viewIndividual" class="max-w-[1440px] mx-auto px-4 py-5">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 md:p-5 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-14 h-14 rounded-xl bg-amber-500/15 border border-amber-500/30 flex flex-col items-center justify-center shrink-0">
+            <span id="assetUsShort" class="text-amber-400 font-black text-sm">NVDA</span>
+            <span class="text-[10px] text-slate-400 font-semibold">BDR</span>
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 id="assetTickerTitle" class="text-2xl font-black text-blue-700 dark:text-amber-400">NVDC34</h2>
-              <span class="iv-subtle text-[11px] px-2 py-0.5 rounded font-bold">DRN</span>
-              <span id="assetPriceDisplay" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">Cot. B3: R$ 18,15</span>
-              <span id="assetMonthBadge" class="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">-20,1% no mês</span>
-              <button id="btnFavCurrent" type="button" class="iv-subtle text-base px-2 py-0.5 rounded text-slate-400 transition" title="Favoritar ativo">♥</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="assetTickerTitle" class="text-2xl font-black text-white">NVDC34</h2>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-semibold">DRN</span>
+              <span id="assetPriceDisplay" class="text-xl font-extrabold text-emerald-400">Cot. B3: R$ 18,15</span>
+              <span id="assetMonthBadge" class="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-semibold">-20,1% no mês</span>
+              <button id="btnFavCurrent" type="button" class="text-base px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition" title="Favoritar ativo">♥</button>
             </div>
-            <p id="assetCompanyName" class="text-sm font-bold mt-0.5">NVIDIA CORPORATION — BDR Nível I Não Patrocinado</p>
-            <p id="assetSectorLine" style="color: var(--text-muted);" class="text-xs">Tecnologia / Semicondutores e IA • Matriz: NASDAQ: NVDA</p>
+            <p id="assetCompanyName" class="text-sm font-semibold text-slate-200 mt-0.5">NVIDIA CORPORATION — BDR Nível I Não Patrocinado</p>
+            <p id="assetSectorLine" class="text-xs text-slate-400">Tecnologia / Semicondutores e IA • Matriz: NASDAQ: NVDA</p>
           </div>
         </div>
 
-        <div class="iv-subtle grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg text-xs">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div>
-            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Paridade Oficial B3</div>
-            <div id="assetParityText" class="text-cyan-700 dark:text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
+            <div class="text-slate-500 uppercase font-semibold text-[10px]">Paridade Oficial B3</div>
+            <div id="assetParityText" class="text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
           </div>
           <div>
-            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Matriz EUA / Câmbio</div>
-            <div id="assetUsFxText" class="font-bold mt-0.5">US$ 146,67 • R$ 5,94</div>
+            <div class="text-slate-500 uppercase font-semibold text-[10px]">Matriz EUA / Câmbio</div>
+            <div id="assetUsFxText" class="text-slate-200 font-bold mt-0.5">US$ 146,67 • R$ 5,94</div>
           </div>
           <div>
-            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Origem da Cotação</div>
-            <div id="assetSourceText" class="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">Base Verificada</div>
+            <div class="text-slate-500 uppercase font-semibold text-[10px]">Origem da Cotação</div>
+            <div id="assetSourceText" class="text-emerald-400 font-bold mt-0.5">Base Verificada</div>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-3 text-xs">
         <div class="flex flex-wrap items-center gap-4">
-          <span class="text-amber-500 font-bold">★★★★★ <span id="assetRankLabel" style="color: var(--text-main);">#1 Rank IV • #2 Rank Financ</span></span>
+          <span class="text-amber-400 font-bold">★★★★★ <span id="assetRankLabel" class="text-slate-200 font-semibold">#1 Rank IV • #2 Rank Financ</span></span>
           <div class="flex items-center gap-2">
-            <span style="color: var(--text-muted);">Score IV:</span>
-            <div class="w-24 h-2 bg-slate-300 dark:bg-slate-800 rounded-full overflow-hidden">
+            <span class="text-slate-400">Score IV:</span>
+            <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden">
               <div id="assetScoreBar" class="h-full bg-emerald-500" style="width: 91%"></div>
             </div>
-            <span id="assetScoreText" class="text-emerald-600 dark:text-emerald-400 font-bold">91/100</span>
+            <span id="assetScoreText" class="text-emerald-400 font-bold">118 pts</span>
           </div>
         </div>
-        <div style="color: var(--text-muted);">
-          Selic Ref.: <strong>13,75%</strong> • Faixa Hoje: <strong id="assetDayRangeHeader">R$ 18,15 – R$ 19,46</strong>
+        <div class="text-slate-400">
+          Selic Ref.: <strong class="text-slate-200">13,75%</strong> • Faixa Hoje: <strong id="assetDayRangeHeader" class="text-slate-200">R$ 18,15 – R$ 19,46</strong>
         </div>
       </div>
     </section>
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
-      <div class="iv-card p-4 lg:col-span-5 flex flex-col justify-between">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 lg:col-span-5 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">● Opinião do Analisador</h3>
-            <span style="color: var(--text-muted);" class="text-[11px]">Síntese Fundamentalista</span>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">● Opinião do Analisador</h3>
+            <span class="text-[11px] text-slate-500">Síntese Fundamentalista</span>
           </div>
-          <div id="opinionContainer" class="space-y-3 text-xs md:text-sm leading-relaxed"></div>
+          <div id="opinionContainer" class="space-y-3 text-xs md:text-sm text-slate-300 leading-relaxed"></div>
         </div>
-        <div style="color: var(--text-muted); border-color: var(--border-main);" class="flex justify-between items-center text-[11px] border-t pt-2 mt-4">
+        <div class="flex justify-between items-center text-[11px] text-slate-500 border-t border-slate-800 pt-2 mt-4">
           <span>Critério: Metodologia IV</span>
-          <span class="font-semibold">Uso Educacional</span>
+          <span class="font-semibold text-slate-400">Uso Educacional</span>
         </div>
       </div>
 
       <div class="lg:col-span-7 flex flex-col gap-4">
-        <div class="iv-card p-4">
-          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Alertas do Sistema (Extremos &amp; Múltiplos)</h3>
-            <span style="color: var(--text-muted);" class="text-[11px]">Monitoramento Automático</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Alertas do Sistema (Extremos &amp; Múltiplos)</h3>
+            <span class="text-[11px] text-slate-500">Monitoramento Automático</span>
           </div>
-          <ul id="alertsContainer" class="space-y-2 text-xs"></ul>
+          <ul id="alertsContainer" class="space-y-2 text-xs text-slate-300"></ul>
         </div>
 
-        <div class="iv-card p-4">
-          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Fatos Relevantes &amp; Eventos</h3>
-            <span style="color: var(--text-muted);" class="text-[11px]">Matriz &amp; B3</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Fatos Relevantes &amp; Eventos</h3>
+            <span class="text-[11px] text-slate-500">Matriz &amp; B3</span>
           </div>
-          <ul id="factsContainer" class="space-y-2 text-xs"></ul>
+          <ul id="factsContainer" class="space-y-2 text-xs text-slate-300"></ul>
         </div>
       </div>
     </section>
 
-    <section class="iv-card p-4 mb-4">
-      <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Ficha Cadastral &amp; Indicadores Fundamentalistas Completos</h3>
-        <span style="color: var(--text-muted);" class="text-[11px]">Todos os indicadores exibidos individualmente</span>
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ficha Cadastral &amp; Indicadores Fundamentalistas Completos</h3>
+        <span class="text-[11px] text-slate-500">Todos os indicadores exibidos individualmente</span>
       </div>
       <div id="fundamentalsGrid" class="overflow-x-auto"></div>
     </section>
 
-    <section class="iv-card p-4">
-      <div class="flex items-center justify-between border-b pb-2 mb-4" style="border-color: var(--border-main);">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
-        <span style="color: var(--text-muted);" class="text-[11px]">Evolução anual (2017–2026) e trimestral (2016–2026)</span>
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
+        <span class="text-[11px] text-slate-500">Evolução anual (2017–2026) e trimestral (2016–2026)</span>
       </div>
       <div id="chartsGrid" class="space-y-6"></div>
     </section>
   </main>
 
-  <!-- VIEW 3: SUPER RANKING -->
-  <main id="viewRanking" class="hidden">
-    <section class="iv-card p-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3" style="border-color: var(--border-main);">
+  <!-- VIEW 2: SUPER RANKING -->
+  <main id="viewRanking" class="hidden max-w-[1440px] mx-auto px-4 py-5">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-3">
         <div>
-          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV)</h2>
-          <p style="color: var(--text-muted);" class="text-xs mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
+          <h2 class="text-base font-extrabold text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOnlyFavs" type="button" class="iv-subtle px-3 py-1.5 rounded text-xs font-bold transition">♥ Só Favoritos</button>
-          <input id="rankingSearch" type="text" placeholder="Filtrar ticker, empresa ou setor..." style="background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-main);" class="border text-xs rounded px-3 py-1.5 w-60 focus:outline-none focus:border-blue-500" />
+          <button id="btnOnlyFavs" type="button" class="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">♥ Só Favoritos</button>
+          <input id="rankingSearch" type="text" placeholder="Filtrar ticker, empresa ou setor..." class="bg-slate-950 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-1.5 w-60 focus:outline-none focus:border-amber-500" />
         </div>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
           <thead>
-            <tr style="background-color: var(--tbl-head);" class="border-b border-slate-400 text-slate-950 font-extrabold select-none">
+            <tr class="bg-[#b8ccf0] border-b border-slate-400 text-slate-950 font-extrabold select-none">
               <th class="py-2 px-2 cursor-pointer" data-sort="ticker">Ação</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Score<br>IV</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc">Rank<br>Financ</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv">Rank<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-center bg-[#8eaee6]" data-sort="score">Score<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-center bg-[#8eaee6]" data-sort="rankFinanc">Rank<br>Financ</th>
+              <th class="py-2 px-2 cursor-pointer text-center bg-[#8eaee6]" data-sort="rankIv">Rank<br>IV</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl">Cot.</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct">Perc Oscil.</th>
               <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl">P/L</th>
@@ -367,75 +209,42 @@
               <th class="py-2 px-2 text-center">Graf.</th>
             </tr>
           </thead>
-          <tbody id="rankingTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
+          <tbody id="rankingTableBody" class="divide-y divide-slate-800/80"></tbody>
         </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- VIEW 4: COMPARAÇÕES LADO A LADO -->
-  <main id="viewCompare" class="hidden">
-    <section class="iv-card p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 mb-3" style="border-color: var(--border-main);">
-        <div>
-          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">⚖️ Comparador Fundamentalista de BDRs</h2>
-          <p style="color: var(--text-muted);" class="text-xs">Compare até 4 BDRs lado a lado em valuation, retorno, margens e alavancagem.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="cmpSel1" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
-          <select id="cmpSel2" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
-          <select id="cmpSel3" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
-          <select id="cmpSel4" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
-        </div>
-      </div>
-      <div id="compareTableContainer" class="overflow-x-auto"></div>
-    </section>
-  </main>
-
-  <!-- VIEW 5: ALERTAS & FAVORITOS -->
-  <main id="viewAlerts" class="hidden">
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="iv-card p-4 lg:col-span-6">
-        <h2 class="text-sm font-extrabold text-blue-700 dark:text-amber-400 border-b pb-2 mb-3" style="border-color: var(--border-main);">♥ Meus BDRs Favoritos</h2>
-        <div id="favoritesListContainer" class="space-y-2 text-xs"></div>
-      </div>
-      <div class="iv-card p-4 lg:col-span-6">
-        <h2 class="text-sm font-extrabold text-blue-700 dark:text-amber-400 border-b pb-2 mb-3" style="border-color: var(--border-main);">🔔 Radar de Múltiplos &amp; Extremos (52 Semanas)</h2>
-        <div id="radarAlertsContainer" class="space-y-2 text-xs"></div>
       </div>
     </section>
   </main>
 
   <!-- PARITY CALCULATOR MODAL -->
   <div id="parityModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
-    <div class="iv-card p-5 max-w-md w-full">
-      <div class="flex items-center justify-between border-b pb-2 mb-4" style="border-color: var(--border-main);">
-        <h3 class="text-sm font-extrabold text-blue-700 dark:text-amber-400">Calculadora Oficial de Paridade BDR</h3>
-        <button id="closeParityModal" type="button" class="text-lg font-bold px-1">&times;</button>
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-md w-full">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
+        <h3 class="text-sm font-bold text-amber-400">Calculadora Oficial de Paridade BDR</h3>
+        <button id="closeParityModal" type="button" class="text-slate-400 hover:text-white text-lg">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div class="iv-subtle p-3 rounded-lg">
-          Fórmula Oficial B3: <strong>Preço BDR = (Preço EUA &times; Dólar) &divide; Paridade</strong>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
+          Fórmula Oficial B3: <strong class="text-cyan-300">Preço BDR = (Preço EUA &times; Dólar) &divide; Paridade</strong>
         </div>
         <div>
-          <label class="block mb-1 font-semibold">Ticker BDR</label>
-          <input id="calcTicker" type="text" class="iv-subtle w-full rounded px-3 py-2 font-bold" readonly />
+          <label class="block text-slate-400 mb-1">Ticker BDR</label>
+          <input id="calcTicker" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold" readonly />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block mb-1 font-semibold">Ação EUA (US$)</label>
-            <input id="calcUsPrice" type="number" step="0.01" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
+            <label class="block text-slate-400 mb-1">Ação EUA (US$)</label>
+            <input id="calcUsPrice" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
           </div>
           <div>
-            <label class="block mb-1 font-semibold">Dólar (R$)</label>
-            <input id="calcFxRate" type="number" step="0.01" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
+            <label class="block text-slate-400 mb-1">Dólar (R$)</label>
+            <input id="calcFxRate" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
           </div>
           <div>
-            <label class="block mb-1 font-semibold">Paridade (1:N)</label>
-            <input id="calcParity" type="number" step="1" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
+            <label class="block text-slate-400 mb-1">Paridade (1:N)</label>
+            <input id="calcParity" type="number" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold" />
           </div>
         </div>
-        <div class="p-3 rounded-lg bg-emerald-950/60 border border-emerald-700/50 flex items-center justify-between">
+        <div class="bg-emerald-950/60 border border-emerald-700/50 rounded-lg p-3 flex items-center justify-between">
           <span class="text-emerald-200 font-semibold">Preço Justo Teórico BDR:</span>
           <span id="calcResult" class="text-lg font-black text-emerald-400">R$ 18,15</span>
         </div>
@@ -446,7 +255,6 @@
   <script>
     const STORAGE_KEY = "analisador_bdr_cf_pages_v6";
     const FAVS_KEY = "analisador_bdr_favs_v1";
-    const THEME_KEY = "analisador_bdr_theme_v1";
     const CLIENT_CACHE_TTL_MS = 30 * 1000;
     const SELIC_REF = 13.75;
 
@@ -461,13 +269,6 @@
       const savedFavs = JSON.parse(localStorage.getItem(FAVS_KEY) || "[]");
       if (Array.isArray(savedFavs)) favoritesSet = new Set(savedFavs);
     } catch (_) {}
-
-    function applyTheme(isDark) {
-      document.body.classList.toggle("dark-mode", isDark);
-      const btn = document.getElementById("btnThemeToggle");
-      if (btn) btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
-      try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
-    }
 
     function saveFavorites() {
       try { localStorage.setItem(FAVS_KEY, JSON.stringify([...favoritesSet])); } catch (_) {}
@@ -496,17 +297,17 @@
         const lucroNum = Number.isFinite(a.lucro12mNum) ? a.lucro12mNum : parseMetricNumber(a.lucro12m);
         const isLoss = lucroNum < 0 || a.roe < 0 || a.roic < 0 || a.pl <= 0;
 
-        const roicPts = clamp((a.roic / 35) * 14, -4, 14);
-        const roePts = clamp((a.roe / 40) * 11, -4, 11);
-        const mrgPts = clamp((a.mrgLiq / 30) * 6, -3, 6);
-        const liqPts = a.liqCor >= 1.2 ? 2.5 : (a.liqCor >= 1 ? 1.5 : 0);
-        const levPts = a.divPatr <= 0.5 ? 1.5 : (a.divPatr <= 1.5 ? 0.5 : -1.5);
+        const roicPts = clamp((a.roic / 35) * 16, -6, 28);
+        const roePts = clamp((a.roe / 40) * 13, -6, 26);
+        const mrgPts = clamp((a.mrgLiq / 30) * 7, -4, 14);
+        const liqPts = a.liqCor >= 1.2 ? 3 : (a.liqCor >= 1 ? 1.5 : 0);
+        const levPts = a.divPatr <= 0.5 ? 2 : (a.divPatr <= 1.5 ? 0.5 : -2);
         const financialScore = roicPts + roePts + mrgPts + liqPts + levPts;
 
         const profitGrowthPts = lucroNum >= 0
-          ? clamp((lucroNum / 40) * 14, 1, 14)
-          : clamp(lucroNum / 8, -12, -2);
-        const dyPts = clamp((a.dy / 5) * 9, 0, 9);
+          ? clamp((lucroNum / 40) * 16, 1, 28)
+          : clamp(lucroNum / 8, -14, -2);
+        const dyPts = clamp((a.dy / 5) * 10, 0, 16);
         let payoutPts = 0;
         if (a.payout > 0 && a.payout <= 75) payoutPts = 7;
         else if (a.payout > 75 && a.payout <= 100) payoutPts = 4;
@@ -515,34 +316,34 @@
 
         let plPts = 0;
         if (a.pl > 0) {
-          if (a.pl <= 15) plPts = 16;
-          else if (a.pl <= 25) plPts = 12.5;
-          else if (a.pl <= 35) plPts = 9;
-          else if (a.pl <= 50) plPts = 5.5;
+          if (a.pl <= 15) plPts = 18;
+          else if (a.pl <= 25) plPts = 14;
+          else if (a.pl <= 35) plPts = 10;
+          else if (a.pl <= 50) plPts = 6;
           else plPts = 2;
         } else {
-          plPts = -5;
+          plPts = -6;
         }
 
         let pvpaPts = 0;
         if (a.pvpa > 0) {
-          if (a.pvpa <= 2) pvpaPts = 11;
-          else if (a.pvpa <= 5) pvpaPts = 8.5;
-          else if (a.pvpa <= 12) pvpaPts = 5.5;
+          if (a.pvpa <= 2) pvpaPts = 12;
+          else if (a.pvpa <= 5) pvpaPts = 9;
+          else if (a.pvpa <= 12) pvpaPts = 6;
           else if (a.pvpa <= 25) pvpaPts = 3;
           else pvpaPts = 1;
         } else {
-          pvpaPts = -3;
+          pvpaPts = -4;
         }
 
         const earningsYield = a.pl > 0 ? (100 / a.pl) : 0;
-        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.35) / 10) * 8, 0, 8);
+        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.35) / 10) * 9, 0, 14);
         const valuationScore = plPts + pvpaPts + spreadSelicPts;
 
         let rawScore = financialScore + consistencyScore + valuationScore + 18;
-        if (isLoss) rawScore -= 10;
+        if (isLoss) rawScore -= 12;
 
-        const score = Math.round(clamp(rawScore, 20, 98));
+        const score = Math.max(0, Math.round(rawScore));
         const finIndex = (a.roic * 1.15) + (a.roe * 0.95) + (a.mrgLiq * 0.55) + (a.liqCor * 4) - (Math.max(0, a.divPatr) * 3.5) + (lucroNum * 0.12);
 
         return { asset: a, score, finIndex };
@@ -627,14 +428,6 @@
       return Number(val).toFixed(dec).replace(".", ",");
     }
 
-    function refreshAllViews() {
-      renderPanel();
-      renderAsset(currentAsset);
-      renderRankingTable();
-      renderCompareTable();
-      renderAlertsAndFavs();
-    }
-
     async function syncFromServerFunction(tickersList, { silent = false, force = false } = {}) {
       const badge = document.getElementById("syncStatusBadge");
       const now = Date.now();
@@ -655,9 +448,9 @@
         Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
         computeIvRanking(BDR_DATABASE);
         const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
         badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Cache ativo (${nowStr})`;
-        refreshAllViews();
+        renderAsset(currentAsset);
+        renderRankingTable();
         return;
       }
 
@@ -707,74 +500,16 @@
         badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
       }
 
-      document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
-      refreshAllViews();
-    }
-
-    function renderPanel() {
-      const sortedIv = Object.values(BDR_DATABASE).sort((a, b) => a.rankIv - b.rankIv);
-      const top6 = sortedIv.slice(0, 6);
-      const top12 = sortedIv.slice(0, 12);
-
-      document.getElementById("panelHighlightsGrid").innerHTML = top6.map(a => {
-        const sign = a.monthPct >= 0 ? "+" : "";
-        const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
-        return `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-3 rounded cursor-pointer hover:border-blue-500 transition">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-black text-xs text-blue-700 dark:text-amber-400">${a.ticker}</span>
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">#${a.rankIv} • ${a.score}</span>
-            </div>
-            <div class="text-sm font-extrabold">R$ ${formatBr(a.priceBrl)}</div>
-            <div class="flex items-center justify-between text-[11px] mt-1">
-              <span class="font-bold ${cls}">${sign}${formatBr(a.monthPct, 1)}%</span>
-              <span style="color: var(--text-muted);">P/L ${formatBr(a.pl)}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("panelTopTableBody").innerHTML = top12.map(a => `
-        <tr onclick="openTickerFromRanking('${a.ticker}')" class="cursor-pointer hover:bg-blue-500/10 transition">
-          <td class="py-1.5 px-2 font-bold">#${a.rankIv}</td>
-          <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
-          <td class="py-1.5 px-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${a.score}</td>
-          <td class="py-1.5 px-2 text-right font-bold">R$ ${formatBr(a.priceBrl)}</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(a.pl)}</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(a.roic, 1)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(a.roe, 1)}%</td>
-          <td class="py-1.5 px-2 text-right">${formatBr(a.dy)}%</td>
-        </tr>
-      `).join("");
-
-      const movers = [...Object.values(BDR_DATABASE)]
-        .sort((a, b) => Math.abs(b.monthPct) - Math.abs(a.monthPct))
-        .slice(0, 7);
-
-      document.getElementById("panelMoversList").innerHTML = movers.map(a => {
-        const sign = a.monthPct >= 0 ? "+" : "";
-        const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
-        return `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle px-3 py-2 rounded flex items-center justify-between cursor-pointer hover:border-blue-500 transition">
-            <div>
-              <span class="font-black text-blue-700 dark:text-amber-400">${a.ticker}</span>
-              <span style="color: var(--text-muted);" class="ml-1.5 truncate">${a.name}</span>
-            </div>
-            <div class="text-right shrink-0 ml-2">
-              <span class="font-bold">R$ ${formatBr(a.priceBrl)}</span>
-              <span class="ml-2 font-extrabold ${cls}">${sign}${formatBr(a.monthPct, 1)}%</span>
-            </div>
-          </div>
-        `;
-      }).join("");
+      renderAsset(currentAsset);
+      renderRankingTable();
     }
 
     function updateFavHeaderButton() {
       const btn = document.getElementById("btnFavCurrent");
       const isFav = favoritesSet.has(currentAsset.ticker);
       btn.className = isFav
-        ? "text-base px-2 py-0.5 rounded bg-rose-950/80 border border-rose-700 text-rose-400 transition"
-        : "iv-subtle text-base px-2 py-0.5 rounded text-slate-400 transition";
+        ? "text-base px-2 py-0.5 rounded bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-400 transition"
+        : "text-base px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition";
     }
 
     function renderAsset(asset) {
@@ -783,7 +518,10 @@
       updateFavHeaderButton();
 
       document.querySelectorAll("#shortcutsBar button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.ticker === asset.ticker);
+        const active = btn.dataset.ticker === asset.ticker;
+        btn.className = active
+          ? "px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[11px] transition"
+          : "px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] transition";
       });
 
       document.getElementById("assetUsShort").textContent = asset.usTicker;
@@ -794,8 +532,8 @@
       const mSign = asset.monthPct >= 0 ? "+" : "";
       mBadge.textContent = `${mSign}${formatBr(asset.monthPct, 1)}% no mês`;
       mBadge.className = asset.monthPct >= 0
-        ? "text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold"
-        : "text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold";
+        ? "text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold"
+        : "text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-semibold";
 
       document.getElementById("assetCompanyName").textContent = `${asset.name} — BDR Nível I Não Patrocinado`;
       document.getElementById("assetSectorLine").textContent = `${asset.sector} • Matriz: ${asset.exchange}: ${asset.usTicker}`;
@@ -804,33 +542,33 @@
       document.getElementById("assetSourceText").textContent = asset.sourceLabel;
 
       document.getElementById("assetRankLabel").textContent = `#${asset.rankIv} Rank IV • #${asset.rankFinanc} Rank Financ`;
-      document.getElementById("assetScoreBar").style.width = `${asset.score}%`;
-      document.getElementById("assetScoreText").textContent = `${asset.score}/100`;
+      document.getElementById("assetScoreBar").style.width = `${Math.min(100, asset.score)}%`;
+      document.getElementById("assetScoreText").textContent = `${asset.score} pts`;
       document.getElementById("assetDayRangeHeader").textContent = `R$ ${formatBr(asset.dayLow)} – R$ ${formatBr(asset.dayHigh)}`;
 
       document.getElementById("opinionContainer").innerHTML = `
-        <p><strong>${asset.ticker}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, paridade oficial <strong>1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (matriz ~US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
-        <p>Entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${asset.lucro12m}</strong>.</p>
-        <p><strong>Veredito IV:</strong> Posição <strong>#${asset.rankIv}</strong> no Rank IV e <strong>#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong>${asset.score}/100</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
+        <p><strong class="text-white">${asset.ticker}</strong> está cotada a <strong class="text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, paridade oficial <strong class="text-cyan-300">1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (matriz ~US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong class="text-white">P/L de ${formatBr(asset.pl)}x</strong> e <strong class="text-white">P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
+        <p>Entrega <strong class="text-white">ROE de ${formatBr(asset.roe)}%</strong> e <strong class="text-white">ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e lucro 12m em <strong class="text-emerald-400">${asset.lucro12m}</strong>.</p>
+        <p><strong class="text-amber-400">Veredito IV:</strong> Posição <strong class="text-white">#${asset.rankIv}</strong> no Rank IV e <strong class="text-white">#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong class="text-emerald-400">${asset.score}</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
       `;
 
       const pos52w = ((asset.priceBrl - asset.min52w) / Math.max(0.01, asset.max52w - asset.min52w)) * 100;
       document.getElementById("alertsContainer").innerHTML = `
-        <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
-        <li class="iv-subtle p-2 rounded"><strong>Faixa de 52 semanas:</strong> R$ ${formatBr(asset.min52w)} – R$ ${formatBr(asset.max52w)} (posição em ${formatBr(pos52w, 0)}%).</li>
-        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Patrimônio:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Patr. Líq. ${asset.patrLiq}.</li>
+        <li class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5"><strong class="text-amber-300">Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
+        <li class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5"><strong class="text-cyan-300">Faixa de 52 semanas:</strong> R$ ${formatBr(asset.min52w)} – R$ ${formatBr(asset.max52w)} (posição em ${formatBr(pos52w, 0)}%).</li>
+        <li class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5"><strong class="text-emerald-300">Liquidez &amp; Patrimônio:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Patr. Líq. ${asset.patrLiq}.</li>
       `;
 
       document.getElementById("factsContainer").innerHTML = `
-        <li class="iv-subtle p-2 rounded"><strong>Paridade B3:</strong> 1 ${asset.usTicker} equivale a ${asset.parity} ${asset.ticker} • Fonte: ${asset.sourceLabel}.</li>
-        <li class="iv-subtle p-2 rounded"><strong>Indicadores de Eficiência:</strong> Liquidez corrente ${formatBr(asset.liqCor)}x e Dív./Patr. ${formatBr(asset.divPatr)}.</li>
+        <li class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5"><strong class="text-white">Paridade B3:</strong> 1 ${asset.usTicker} equivale a ${asset.parity} ${asset.ticker} • Fonte: ${asset.sourceLabel}.</li>
+        <li class="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5"><strong class="text-white">Indicadores de Eficiência:</strong> Liquidez corrente ${formatBr(asset.liqCor)}x e Dív./Patr. ${formatBr(asset.divPatr)}.</li>
       `;
 
       const peersSameSector = Object.values(BDR_DATABASE)
         .filter(p => p.ticker !== asset.ticker && p.sector.split("/")[0].trim() === asset.sector.split("/")[0].trim())
         .sort((a, b) => a.rankIv - b.rankIv)
         .slice(0, 12);
-      const peersHtml = peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${p.ticker}')" class="pill-btn inline-flex items-center gap-1 mr-1.5 mb-1 px-1.5 py-0.5 rounded font-bold text-[11px]">${p.ticker} <span>#${p.rankIv}</span></button>`).join("");
+      const peersHtml = peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${p.ticker}')" class="inline-flex items-center gap-1 mr-1.5 mb-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] transition">${p.ticker} <span class="text-slate-400 font-normal">#${p.rankIv}</span></button>`).join("");
 
       const lucroPreco = asset.pl > 0 ? Number((100 / asset.pl).toFixed(2)) : 0;
       const divid12m = Number(((asset.dy / 100) * asset.priceBrl).toFixed(4));
@@ -843,8 +581,8 @@
       const avg2yPvpa = Number((asset.pvpa * 1.06).toFixed(2));
       const avg2yDy = Number((asset.dy * 0.94).toFixed(2));
 
-      const up = `<span class="text-emerald-600 dark:text-emerald-400 font-bold mr-1">▲</span>`;
-      const dn = `<span class="text-rose-600 dark:text-rose-400 font-bold mr-1">▼</span>`;
+      const up = `<span class="text-emerald-400 font-bold mr-1">▲</span>`;
+      const dn = `<span class="text-rose-400 font-bold mr-1">▼</span>`;
 
       const rows = [
         ["Atividade", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, ""],
@@ -853,7 +591,7 @@
         ["Governança / Gov.", asset.gov, "Listagem internacional"],
         ["Free Float", asset.freeFloat, parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`],
         ["Lucro 12 Meses", asset.lucro12m, asset.lucro12mNum >= 0 ? `${up} Lucro positivo/crescente` : `${dn} Pressão no lucro`],
-        ["Cotação B3 (Atual)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
+        ["Cotação B3 (Atual)", `<strong class="text-white">R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
         ["Cotação Matriz (US$)", `US$ ${formatBr(asset.usPrice)}`, `Câmbio R$ ${formatBr(liveFxUsdBrl)}`],
         ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, "Amplitude 12 meses"],
         ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}`],
@@ -873,12 +611,12 @@
 
       document.getElementById("fundamentalsGrid").innerHTML = `
         <table class="w-full border-collapse text-xs">
-          <tbody class="divide-y" style="border-color: var(--border-main);">
+          <tbody class="divide-y divide-slate-800/90">
             ${rows.map(([label, val, note]) => `
               <tr>
-                <td class="iv-subtle py-2 px-3 font-bold w-48 align-top">${label}</td>
-                <td class="py-2 px-3 font-semibold ${note ? 'w-44' : ''}" ${note ? '' : 'colspan="2"'}>${val}</td>
-                ${note ? `<td style="color: var(--text-muted);" class="py-2 px-3">${note}</td>` : ''}
+                <td class="bg-slate-950/80 text-slate-300 font-bold py-2 px-3 w-48 border-r border-slate-800/80 align-top">${label}</td>
+                <td class="bg-slate-900/60 text-slate-100 font-semibold py-2 px-3 ${note ? 'w-44' : ''} border-r border-slate-800/60" ${note ? '' : 'colspan="2"'}>${val}</td>
+                ${note ? `<td class="bg-slate-950/40 text-slate-400 py-2 px-3">${note}</td>` : ''}
               </tr>
             `).join("")}
           </tbody>
@@ -963,7 +701,7 @@
 
       grid.innerHTML = `
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2">Bandas Históricas Anuais (2017–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${["Cotação Hist. Não Ajustada", "P/L", "P/VPA", "Dividend Yeld DY"].map((t, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -974,7 +712,7 @@
           </div>
         </div>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Indicadores Anuais por BDR (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2">Indicadores Anuais por BDR (2017–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${singleLineSpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -985,7 +723,7 @@
           </div>
         </div>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Demonstrativos Trimestrais, Margens &amp; ROE (2016–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2">Demonstrativos Trimestrais, Margens &amp; ROE (2016–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${quarterlySpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -1049,7 +787,6 @@
       saveFavorites();
       updateFavHeaderButton();
       renderRankingTable();
-      renderAlertsAndFavs();
     };
 
     function renderRankingTable() {
@@ -1070,100 +807,38 @@
         });
 
       document.getElementById("rankingTableBody").innerHTML = list.map(a => {
-        const oscilClass = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        const oscilClass = a.monthPct >= 0 ? "text-emerald-400" : "text-rose-400";
         const oscilSign = a.monthPct >= 0 ? "+" : "";
-        const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-400" : "text-rose-400";
         const isFav = favoritesSet.has(a.ticker);
         return `
-          <tr class="hover:bg-blue-500/10 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
-            <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
-            <td class="py-1.5 px-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${a.score}/100</td>
-            <td class="py-1.5 px-2 text-center font-bold">${a.rankFinanc}</td>
-            <td class="py-1.5 px-2 text-center font-bold">${a.rankIv}</td>
-            <td class="py-1.5 px-2 text-right font-bold">${formatBr(a.priceBrl)}</td>
+          <tr class="hover:bg-slate-800/70 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
+            <td class="py-1.5 px-2 font-black text-amber-300">${a.ticker}</td>
+            <td class="py-1.5 px-2 text-center font-extrabold text-emerald-400">${a.score}</td>
+            <td class="py-1.5 px-2 text-center font-bold text-slate-200">${a.rankFinanc}</td>
+            <td class="py-1.5 px-2 text-center font-bold text-cyan-300">${a.rankIv}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-white">${formatBr(a.priceBrl)}</td>
             <td class="py-1.5 px-2 text-right font-bold ${oscilClass}">${oscilSign}${formatBr(a.monthPct, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.pl)}</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.pvpa)}</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.dy)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.payout, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.roic, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.roe, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.mrgBrut, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.mrgLiq, 1)}%</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.liqCor)}</td>
-            <td class="py-1.5 px-2 text-right">${formatBr(a.divPatr)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.pl)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.pvpa)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.dy)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-300">${formatBr(a.payout, 1)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.roic, 1)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.roe, 1)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-300">${formatBr(a.mrgBrut, 1)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-300">${formatBr(a.mrgLiq, 1)}%</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.liqCor)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${formatBr(a.divPatr)}</td>
             <td class="py-1.5 px-2 text-right font-bold ${lucroClass}">${a.lucro12m}</td>
-            <td class="py-1.5 px-2 text-right">${a.negDia}</td>
-            <td class="py-1.5 px-2 text-right">${a.freeFloat}</td>
-            <td class="py-1.5 px-2 text-right">${a.patrLiq}</td>
-            <td class="py-1.5 px-2 text-center font-semibold">${a.gov}</td>
-            <td class="py-1.5 px-2 text-center text-sm ${isFav ? "text-rose-500" : "text-slate-400"}" onclick="toggleFavorite(event, '${a.ticker}')">♥</td>
-            <td class="py-1.5 px-2 text-center">📈</td>
+            <td class="py-1.5 px-2 text-right text-slate-300">${a.negDia}</td>
+            <td class="py-1.5 px-2 text-right text-slate-300">${a.freeFloat}</td>
+            <td class="py-1.5 px-2 text-right text-slate-200">${a.patrLiq}</td>
+            <td class="py-1.5 px-2 text-center text-slate-300 font-semibold">${a.gov}</td>
+            <td class="py-1.5 px-2 text-center text-sm ${isFav ? "text-rose-400" : "text-slate-600 hover:text-slate-300"}" onclick="toggleFavorite(event, '${a.ticker}')">♥</td>
+            <td class="py-1.5 px-2 text-center text-cyan-300">📈</td>
           </tr>
         `;
       }).join("");
-    }
-
-    function renderCompareTable() {
-      const ids = ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"];
-      const assets = ids.map(id => BDR_DATABASE[document.getElementById(id)?.value] || BDR_DATABASE["NVDC34"]);
-      const metrics = [
-        ["Rank IV / Score", a => `#${a.rankIv} (${a.score}/100)`],
-        ["Rank Financ", a => `#${a.rankFinanc}`],
-        ["Cotação B3", a => `R$ ${formatBr(a.priceBrl)}`],
-        ["Oscilação Mês", a => `${a.monthPct >= 0 ? "+" : ""}${formatBr(a.monthPct, 1)}%`],
-        ["P/L", a => formatBr(a.pl)],
-        ["P/VPA", a => formatBr(a.pvpa)],
-        ["Dividend Yield (D/Y)", a => `${formatBr(a.dy)}%`],
-        ["PayOut", a => `${formatBr(a.payout, 1)}%`],
-        ["ROIC", a => `${formatBr(a.roic, 1)}%`],
-        ["ROE", a => `${formatBr(a.roe, 1)}%`],
-        ["Margem Líquida", a => `${formatBr(a.mrgLiq, 1)}%`],
-        ["Liquidez Corrente", a => formatBr(a.liqCor)],
-        ["Dív. Br./Patr. Líq.", a => formatBr(a.divPatr)]
-      ];
-
-      document.getElementById("compareTableContainer").innerHTML = `
-        <table class="w-full border-collapse text-xs">
-          <thead>
-            <tr style="background-color: var(--tbl-head);" class="text-slate-950 font-extrabold">
-              <th class="py-2 px-3 text-left">Indicador</th>
-              ${assets.map(a => `<th class="py-2 px-3 text-right">${a.ticker}</th>`).join("")}
-            </tr>
-          </thead>
-          <tbody class="divide-y" style="border-color: var(--border-main);">
-            ${metrics.map(([label, fn]) => `
-              <tr>
-                <td class="iv-subtle py-2 px-3 font-bold">${label}</td>
-                ${assets.map(a => `<td class="py-2 px-3 text-right font-semibold">${fn(a)}</td>`).join("")}
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function renderAlertsAndFavs() {
-      const favs = [...favoritesSet].map(tk => BDR_DATABASE[tk]).filter(Boolean);
-      document.getElementById("favoritesListContainer").innerHTML = favs.length
-        ? favs.map(a => `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
-            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> • ${a.name}</div>
-            <div class="font-bold">R$ ${formatBr(a.priceBrl)} <span class="ml-2 text-emerald-600 dark:text-emerald-400">Score ${a.score}</span></div>
-          </div>
-        `).join("")
-        : `<p style="color: var(--text-muted);">Nenhum BDR favoritado ainda. Clique em ♥ no Super Ranking ou na ficha individual.</p>`;
-
-      const nearMin52 = Object.values(BDR_DATABASE)
-        .filter(a => a.priceBrl <= a.min52w * 1.12 && a.score >= 72)
-        .slice(0, 8);
-
-      document.getElementById("radarAlertsContainer").innerHTML = nearMin52.map(a => `
-        <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
-          <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> — Próximo da mínima de 52 sem. (R$ ${formatBr(a.min52w)})</div>
-          <span class="font-bold text-emerald-600 dark:text-emerald-400">P/L ${formatBr(a.pl)}</span>
-        </div>
-      `).join("");
     }
 
     window.openTickerFromRanking = function(ticker) {
@@ -1174,43 +849,26 @@
     };
 
     function switchView(viewName) {
-      const map = {
-        panel: ["viewPanel", "navPanel"],
-        individual: ["viewIndividual", "navIndividual"],
-        ranking: ["viewRanking", "navRanking"],
-        compare: ["viewCompare", "navCompare"],
-        alerts: ["viewAlerts", "navAlerts"]
-      };
-      Object.entries(map).forEach(([k, [vId, bId]]) => {
-        document.getElementById(vId).classList.toggle("hidden", k !== viewName);
-        document.getElementById(bId).classList.toggle("active", k === viewName);
-      });
+      const ind = document.getElementById("viewIndividual");
+      const rnk = document.getElementById("viewRanking");
+      const btnInd = document.getElementById("btnViewIndividual");
+      const btnRnk = document.getElementById("btnViewRanking");
       if (viewName === "ranking") {
+        ind.classList.add("hidden");
+        rnk.classList.remove("hidden");
+        btnRnk.className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 transition";
+        btnInd.className = "px-3 py-1 rounded-md text-slate-400 hover:text-white transition";
         renderRankingTable();
         syncFromServerFunction(Object.keys(BDR_DATABASE), { silent: true, force: false });
-      } else if (viewName === "compare") {
-        renderCompareTable();
-      } else if (viewName === "alerts") {
-        renderAlertsAndFavs();
+      } else {
+        rnk.classList.add("hidden");
+        ind.classList.remove("hidden");
+        btnInd.className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 transition";
+        btnRnk.className = "px-3 py-1 rounded-md text-slate-400 hover:text-white transition";
       }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      applyTheme(savedTheme === "dark");
-
-      document.getElementById("btnThemeToggle").addEventListener("click", () => {
-        applyTheme(!document.body.classList.contains("dark-mode"));
-      });
-
-      const allTickers = Object.keys(BDR_DATABASE);
-      ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"].forEach((id, i) => {
-        const sel = document.getElementById(id);
-        const defaults = ["NVDC34", "GOGL34", "MSFT34", "JPMC34"];
-        sel.innerHTML = allTickers.map(tk => `<option value="${tk}" ${tk === defaults[i] ? "selected" : ""}>${tk}</option>`).join("");
-        sel.addEventListener("change", renderCompareTable);
-      });
-
       const shortcuts = ["GOGL34", "MSFT34", "NVDC34", "M1TA34", "MUTC34", "TSMC34", "AMZO34", "AVGO34", "AAPL34", "TSLA34"];
       const bar = document.getElementById("shortcutsBar");
       shortcuts.forEach(tk => {
@@ -1218,7 +876,6 @@
         btn.type = "button";
         btn.dataset.ticker = tk;
         btn.textContent = tk;
-        btn.className = "pill-btn text-[11px] font-bold px-2 py-0.5 rounded";
         btn.addEventListener("click", () => openTickerFromRanking(tk));
         bar.appendChild(btn);
       });
@@ -1233,9 +890,9 @@
           .slice(0, 8);
         if (!matches.length) { acBox.classList.add("hidden"); return; }
         acBox.innerHTML = matches.map(a => `
-          <div onclick="selectAutocomplete('${a.ticker}')" class="px-3 py-2 hover:bg-blue-500/15 cursor-pointer flex items-center justify-between border-b" style="border-color: var(--border-main);">
-            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> <span style="color: var(--text-muted);">${a.name}</span></div>
-            <span class="font-bold text-xs">R$ ${formatBr(a.priceBrl)}</span>
+          <div onclick="selectAutocomplete('${a.ticker}')" class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex items-center justify-between border-b border-slate-800/70">
+            <div><strong class="text-amber-300">${a.ticker}</strong> <span class="text-slate-300">${a.name}</span></div>
+            <span class="text-slate-400 font-semibold">R$ ${formatBr(a.priceBrl)}</span>
           </div>
         `).join("");
         acBox.classList.remove("hidden");
@@ -1260,21 +917,16 @@
       });
       input.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnAnalyze").click(); });
 
-      document.getElementById("navPanel").addEventListener("click", () => switchView("panel"));
-      document.getElementById("navIndividual").addEventListener("click", () => switchView("individual"));
-      document.getElementById("navRanking").addEventListener("click", () => switchView("ranking"));
-      document.getElementById("navCompare").addEventListener("click", () => switchView("compare"));
-      document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
-
+      document.getElementById("btnViewIndividual").addEventListener("click", () => switchView("individual"));
+      document.getElementById("btnViewRanking").addEventListener("click", () => switchView("ranking"));
       document.getElementById("btnFavCurrent").addEventListener("click", e => window.toggleFavorite(e, currentAsset.ticker));
-      document.getElementById("btnRefreshQuotes").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker, ...allTickers.filter(t => t !== currentAsset.ticker)], { silent: false, force: true }));
-      document.getElementById("btnSyncFx").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker], { silent: false, force: true }));
+      document.getElementById("btnRefreshQuotes").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker, ...Object.keys(BDR_DATABASE).filter(t => t !== currentAsset.ticker)], { silent: false, force: true }));
 
       document.getElementById("btnOnlyFavs").addEventListener("click", e => {
         onlyFavorites = !onlyFavorites;
         e.target.className = onlyFavorites
-          ? "px-3 py-1.5 rounded text-xs font-bold bg-rose-700 text-white transition"
-          : "iv-subtle px-3 py-1.5 rounded text-xs font-bold transition";
+          ? "bg-rose-950 text-rose-300 border border-rose-700 text-xs font-bold px-3 py-1.5 rounded-lg transition"
+          : "bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition";
         renderRankingTable();
       });
 
@@ -1314,7 +966,8 @@
         modal.classList.remove("flex");
       });
 
-      refreshAllViews();
+      renderAsset(currentAsset);
+      renderRankingTable();
       syncFromServerFunction(["NVDC34"], { silent: true, force: false });
     });
   </script>
