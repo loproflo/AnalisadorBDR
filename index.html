@@ -449,7 +449,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "analisador_bdr_cf_pages_v6";
+    const STORAGE_KEY = "analisador_bdr_cf_pages_v7";
     const FAVS_KEY = "analisador_bdr_favs_v1";
     const THEME_KEY = "analisador_bdr_theme_v1";
     const CLIENT_CACHE_TTL_MS = 30 * 1000;
@@ -515,100 +515,100 @@
       return Math.min(max, Math.max(min, val));
     }
 
-    // METODOLOGIA IV CALIBRADA:
-    // 1) Pesos e tetos ajustados para ROIC, ROE (com teto contra distorção de PL comprimido), margens, dívida/PL, payout, DY e múltiplos (P/L e P/VPA).
-    // 2) Critérios de corte e penalidades severas para prejuízo recorrente/PL negativo, alavancagem elevada e múltiplos esticados.
-    // 3) Rank Financ focado puramente em qualidade operacional + balanço; Rank IV combina qualidade + consistência + valuation.
+    // METODOLOGIA IV CALIBRADA (NORMALIZAÇÃO RELATIVA + COMPRESSÃO DE EXTREMOS):
+    // 1) Teto efetivo (capping) para ROIC (42%) e ROE (45%), evitando distorções de PL comprimido/recompras.
+    // 2) Cada pilar tem teto fechado para impedir transbordamento de pontos.
+    // 3) Normalização relativa pelo universo carregado para distribuir o Top 12 entre ~78 e 95 pts (sem saturar em 100).
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
 
-      const scored = list.map(a => {
+      const rawScored = list.map(a => {
         const lucroNum = Number.isFinite(a.lucro12mNum) ? a.lucro12mNum : parseMetricNumber(a.lucro12m);
         const patrNum = Number.isFinite(a.patrLiqNum) ? a.patrLiqNum : parseMetricNumber(a.patrLiq);
         const isNegativeEquity = patrNum < 0 || a.pvpa < 0;
         const isLoss = lucroNum < 0 || a.roe < 0 || a.roic < 0 || a.pl <= 0;
 
-        // Trava distorções extremas de ROE/PVPA causadas por recompras agressivas ou PL muito baixo
-        const effectiveRoe = clamp(a.roe, -35, 65);
-        const effectiveRoic = clamp(a.roic, -25, 55);
+        // Compressão de extremos (capping estilo IV: acima do teto recebe nota máxima do critério, sem bônus infinito)
+        const cappedRoic = clamp(a.roic, -20, 42);
+        const cappedRoe = clamp(a.roe, -25, 45);
 
-        // Pilar 1: Eficiência Financeira e Solidez (0 a ~50 pts)
-        const roicPts = clamp((effectiveRoic / 30) * 18, -10, 24);
-        const roePts = clamp((effectiveRoe / 35) * 14, -10, 18);
-        const mrgLiqPts = clamp((a.mrgLiq / 25) * 8, -8, 11);
-        const mrgBrutPts = clamp((a.mrgBrut / 50) * 4, 0, 5);
-        const liqPts = a.liqCor >= 1.5 ? 4 : (a.liqCor >= 1.1 ? 2.5 : (a.liqCor >= 0.85 ? 0.5 : -3));
+        // Pilar 1: Eficiência Financeira e Solidez (máx. 42 pts)
+        const roicPts = clamp((cappedRoic / 42) * 16, -8, 16);
+        const roePts = clamp((cappedRoe / 45) * 12, -8, 12);
+        const mrgLiqPts = clamp((a.mrgLiq / 35) * 7, -6, 7);
+        const mrgBrutPts = clamp((a.mrgBrut / 65) * 3, 0, 3);
+        const liqPts = a.liqCor >= 1.5 ? 2.5 : (a.liqCor >= 1.1 ? 1.5 : (a.liqCor >= 0.85 ? 0.5 : -2.5));
 
-        // Penalidade progressiva para endividamento (Div/Patr)
         let levPts = 0;
-        if (a.divPatr < 0) levPts = 3.5; // Caixa líquido
-        else if (a.divPatr <= 0.5) levPts = 2.5;
-        else if (a.divPatr <= 1.2) levPts = 1.0;
-        else if (a.divPatr <= 2.5) levPts = -2.5;
-        else if (a.divPatr <= 5.0) levPts = -6.0;
-        else levPts = -10.0;
+        if (a.divPatr < 0) levPts = 2.0;
+        else if (a.divPatr <= 0.5) levPts = 1.5;
+        else if (a.divPatr <= 1.2) levPts = 0.5;
+        else if (a.divPatr <= 2.5) levPts = -2.0;
+        else if (a.divPatr <= 5.0) levPts = -5.0;
+        else levPts = -8.0;
 
         const financialScore = roicPts + roePts + mrgLiqPts + mrgBrutPts + liqPts + levPts;
 
-        // Pilar 2: Consistência de Lucros e Proventos (0 a ~32 pts)
+        // Pilar 2: Consistência de Lucros e Proventos (máx. 26 pts)
         let profitGrowthPts = 0;
-        if (lucroNum >= 25) profitGrowthPts = 15;
-        else if (lucroNum >= 10) profitGrowthPts = 12;
-        else if (lucroNum >= 0) profitGrowthPts = 8;
-        else if (lucroNum >= -15) profitGrowthPts = -8;
-        else profitGrowthPts = -16; // Prejuízo acentuado / queda forte
+        if (lucroNum >= 35) profitGrowthPts = 13;
+        else if (lucroNum >= 18) profitGrowthPts = 10.5;
+        else if (lucroNum >= 5) profitGrowthPts = 8;
+        else if (lucroNum >= 0) profitGrowthPts = 5.5;
+        else if (lucroNum >= -15) profitGrowthPts = -7;
+        else profitGrowthPts = -14;
 
-        const dyPts = clamp((a.dy / 4) * 8, 0, 11);
+        const dyPts = clamp((a.dy / 4.5) * 8, 0, 8);
         let payoutPts = 0;
-        if (a.payout > 0 && a.payout <= 65) payoutPts = 6;
-        else if (a.payout > 65 && a.payout <= 90) payoutPts = 4;
+        if (a.payout > 0 && a.payout <= 65) payoutPts = 5;
+        else if (a.payout > 65 && a.payout <= 90) payoutPts = 3;
         else if (a.payout > 90 && a.payout <= 110) payoutPts = 1;
-        else if (a.payout > 110) payoutPts = -3; // Payout insustentável
+        else if (a.payout > 110) payoutPts = -3;
 
         const consistencyScore = profitGrowthPts + dyPts + payoutPts;
 
-        // Pilar 3: Valuation e Margem de Segurança (0 a ~34 pts)
+        // Pilar 3: Valuation e Margem de Segurança (máx. 32 pts)
         let plPts = 0;
         if (a.pl > 0) {
-          if (a.pl <= 14) plPts = 18;
-          else if (a.pl <= 22) plPts = 15;
-          else if (a.pl <= 30) plPts = 11;
-          else if (a.pl <= 42) plPts = 6;
-          else if (a.pl <= 65) plPts = 1;
-          else plPts = -5; // Múltiplo P/L muito esticado (>65x)
+          if (a.pl <= 12) plPts = 16;
+          else if (a.pl <= 18) plPts = 13.5;
+          else if (a.pl <= 24) plPts = 10.5;
+          else if (a.pl <= 32) plPts = 7;
+          else if (a.pl <= 45) plPts = 3;
+          else if (a.pl <= 65) plPts = -1;
+          else plPts = -6;
         } else {
-          plPts = -12; // Sem lucro positivo
+          plPts = -12;
         }
 
         let pvpaPts = 0;
         if (a.pvpa > 0) {
-          if (a.pvpa <= 2.2) pvpaPts = 10;
-          else if (a.pvpa <= 5.5) pvpaPts = 8;
-          else if (a.pvpa <= 12) pvpaPts = 5;
-          else if (a.pvpa <= 25) pvpaPts = 2.5;
+          if (a.pvpa <= 2.0) pvpaPts = 9;
+          else if (a.pvpa <= 5.0) pvpaPts = 7;
+          else if (a.pvpa <= 10.0) pvpaPts = 4.5;
+          else if (a.pvpa <= 20.0) pvpaPts = 2;
           else pvpaPts = 0.5;
         } else {
-          pvpaPts = -8;
+          pvpaPts = -7;
         }
 
         const earningsYield = a.pl > 0 ? (100 / a.pl) : 0;
-        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.30) / 10) * 7, -2, 8);
+        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.25) / 8) * 7, -2, 7);
         const valuationScore = plPts + pvpaPts + spreadSelicPts;
 
-        // Penalidades estruturais (critérios de corte)
+        // Penalidades estruturais
         let penalty = 0;
-        if (isLoss) penalty += 16;
+        if (isLoss) penalty += 15;
         if (isNegativeEquity) penalty += 14;
         if (a.mrgLiq < 0) penalty += 8;
 
-        const rawScore = 14 + financialScore + consistencyScore + valuationScore - penalty;
-        const score = Math.round(clamp(rawScore, 0, 100));
+        const rawComposite = financialScore + consistencyScore + valuationScore - penalty;
 
-        // Índice exclusivo do Rank Financ (saúde operacional, retorno e balanço, sem viés de preço de tela)
+        // Índice exclusivo do Rank Financ (saúde operacional e balanço)
         const finIndex =
-          (effectiveRoic * 1.25) +
-          (effectiveRoe * 0.85) +
+          (cappedRoic * 1.35) +
+          (cappedRoe * 0.90) +
           (a.mrgLiq * 0.65) +
           (a.mrgBrut * 0.20) +
           (a.liqCor * 3.5) -
@@ -617,12 +617,29 @@
           (isLoss ? 25 : 0) -
           (isNegativeEquity ? 20 : 0);
 
-        return { asset: a, score, finIndex };
+        return { asset: a, rawComposite, finIndex, isLoss, isNegativeEquity };
       });
 
-      // Ordenação Rank IV (Score IV -> ROIC -> P/L menor)
+      // Normalização relativa pelo universo (líder ~95 pts, evitando saturação em 100)
+      const healthyComposites = rawScored.filter(x => !x.isLoss && !x.isNegativeEquity).map(x => x.rawComposite);
+      const maxComp = Math.max(...healthyComposites, 85);
+      const minHealthy = Math.min(...healthyComposites, 20);
+
+      const scored = rawScored.map(item => {
+        let normalized;
+        if (item.isLoss || item.isNegativeEquity) {
+          normalized = clamp(32 + (item.rawComposite * 0.35), 12, 48);
+        } else {
+          const ratio = (item.rawComposite - minHealthy) / Math.max(1, maxComp - minHealthy);
+          normalized = 54 + Math.pow(clamp(ratio, 0, 1), 0.92) * 41; // Escala de 54 a 95 pts
+        }
+        return { ...item, score: Math.round(clamp(normalized, 0, 96)) };
+      });
+
+      // Ordenação Rank IV (Score IV -> Pontuação bruta -> ROIC -> menor P/L)
       [...scored].sort((x, y) => {
         if (y.score !== x.score) return y.score - x.score;
+        if (Math.abs(y.rawComposite - x.rawComposite) > 0.05) return y.rawComposite - x.rawComposite;
         if (y.asset.roic !== x.asset.roic) return y.asset.roic - x.asset.roic;
         return (x.asset.pl > 0 ? x.asset.pl : 9999) - (y.asset.pl > 0 ? y.asset.pl : 9999);
       }).forEach((item, idx) => {
@@ -923,7 +940,7 @@
       if (asset.lucro12mNum < 0 || asset.pl <= 0) riskNotes.push("Penalidade aplicada por prejuízo / retração relevante de lucro.");
       if (asset.divPatr > 2.5) riskNotes.push(`Alavancagem elevada (Dív./Patr. ${formatBr(asset.divPatr)}x) descontada no Score IV.`);
       if (asset.pl > 60) riskNotes.push(`Múltiplo P/L esticado (${formatBr(asset.pl)}x) reduz margem de segurança.`);
-      if (asset.roe > 65) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 65% no modelo para evitar distorção de PL reduzido.`);
+      if (asset.roe > 45) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 45% no modelo para evitar distorção de PL reduzido.`);
 
       document.getElementById("alertsContainer").innerHTML = `
         <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
