@@ -3,253 +3,439 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisador BDR — B3 / NASDAQ / NYSE</title>
+  <title>Analisador BDR — Investimento em Valor</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { background-color: #0b0f19; color: #e2e8f0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .card { background-color: #111827; border: 1px solid #1f2937; border-radius: 0.75rem; }
-    .pill-btn { background-color: #1f2937; color: #cbd5e1; border: 1px solid #374151; transition: all 0.15s; }
-    .pill-btn:hover { background-color: #374151; color: #fff; }
-    .pill-btn.active { background-color: #f59e0b; color: #0b0f19; border-color: #f59e0b; font-weight: 700; }
+    :root {
+      --bg-page: #eef2f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #1e3a6e;
+      --bg-subnav: #dce6f5;
+      --border-main: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --tbl-head: #b8ccf0;
+      --tbl-head-hi: #8eaee6;
+    }
+
+    body.dark-mode {
+      --bg-page: #0b0f19;
+      --bg-card: #111827;
+      --bg-subtle: #0f172a;
+      --bg-header: #111827;
+      --bg-subnav: #172033;
+      --border-main: #1f2937;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --tbl-head: #1e335c;
+      --tbl-head-hi: #27447a;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .iv-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: 0.5rem;
+    }
+
+    .iv-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-main);
+    }
+
+    .iv-nav-btn {
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.375rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .iv-nav-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    body.dark-mode .iv-nav-btn.active {
+      color: #0b0f19;
+    }
+
+    .iv-nav-btn:not(.active) {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-main);
+    }
+
+    .iv-nav-btn:not(.active):hover {
+      background-color: var(--accent-soft);
+    }
+
+    .pill-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-main);
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { background-color: var(--accent-soft); }
+    .pill-btn.active {
+      background-color: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    body.dark-mode .pill-btn.active { color: #0b0f19; }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b0f19; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 4px; }
   </style>
 </head>
-<body class="min-h-screen p-3 md:p-5">
+<body class="min-h-screen p-2.5 md:p-4">
 
-  <!-- TOP BAR -->
-  <header class="card p-3 mb-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-lg">IV</div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-extrabold text-white tracking-wide text-base md:text-lg">ANALISADOR BDR</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-semibold">100 BDRs • B3 / NASDAQ / NYSE</span>
+  <!-- TOP HEADER (ESTILO PAINEL IV) -->
+  <header class="iv-card overflow-visible mb-2.5">
+    <div style="background-color: var(--bg-header);" class="text-white px-3.5 py-2.5 rounded-t-[0.45rem] flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded bg-amber-400 text-slate-950 font-black flex items-center justify-center text-base shadow-sm">IV</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold tracking-wide text-sm md:text-base">ANALISADOR BDR</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-white/15 text-blue-100 font-semibold">Informação inteligente • 100 BDRs</span>
+          </div>
+          <p class="text-[11px] text-blue-100/85">Valuation, Consistência Fundamentalista, Paridade Cambial &amp; Gráficos</p>
         </div>
-        <p class="text-xs text-slate-400">Análise Fundamentalista, Múltiplos Históricos &amp; Paridade Cambial</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnThemeToggle" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition" title="Alternar entre tema claro e dark mode">
+          🌙 Dark Mode
+        </button>
+        <button id="btnRefreshQuotes" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1" title="Atualizar cotações via servidor">
+          <span>↻</span><span>Preços</span>
+        </button>
+        <button id="btnSyncFx" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-white/10 hover:bg-white/20 text-cyan-200 border border-white/20 transition flex items-center gap-1">
+          <span>🌐</span><span id="fxHeaderLabel">USD R$ 5,94</span>
+        </button>
+        <button id="btnParityModal" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition">
+          Paridade
+        </button>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="relative">
-        <input id="tickerInput" type="text" value="NVDC34" placeholder="Ex: NVDC34, GOGL34..." class="bg-slate-900 border border-slate-700 text-white text-sm font-bold uppercase rounded-lg px-3 py-2 w-36 focus:outline-none focus:border-amber-500" />
+    <!-- BARRA DE NAVEGAÇÃO + BUSCA COM AUTOCOMPLETAR -->
+    <div style="background-color: var(--bg-subnav); border-top: 1px solid var(--border-main);" class="px-3.5 py-2 rounded-b-[0.45rem] flex flex-wrap items-center justify-between gap-2">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Navegação principal">
+        <button id="navPanel" type="button" class="iv-nav-btn active">🏠 Painel</button>
+        <button id="navRanking" type="button" class="iv-nav-btn">🏆 Super Ranking</button>
+        <button id="navCompare" type="button" class="iv-nav-btn">⚖️ Comparações</button>
+        <button id="navAlerts" type="button" class="iv-nav-btn">🔔 Alertas &amp; Favs</button>
+        <button id="navIndividual" type="button" class="iv-nav-btn">📊 Ficha &amp; Gráficos</button>
+      </nav>
+
+      <div class="relative flex items-center gap-1.5">
+        <input id="tickerInput" type="text" autocomplete="off" value="NVDC34" placeholder="Buscar BDR ou empresa..." style="background-color: var(--bg-card); color: var(--text-main); border-color: var(--border-main);" class="border text-xs font-bold uppercase rounded px-3 py-1.5 w-48 sm:w-56 focus:outline-none focus:border-blue-500" />
+        <button id="btnAnalyze" type="button" class="px-3 py-1.5 rounded text-xs font-extrabold bg-blue-700 hover:bg-blue-600 text-white transition">Consultar</button>
+        <div id="autocompleteBox" style="background-color: var(--bg-card); border-color: var(--border-main);" class="hidden absolute left-0 top-full mt-1 w-72 max-h-60 overflow-y-auto border rounded shadow-xl z-40 text-xs"></div>
       </div>
-      <button id="btnAnalyze" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm px-4 py-2 rounded-lg transition">Analisar BDR</button>
-      <button id="btnRefreshQuotes" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5" title="Atualizar cotações da B3 via servidor (Cache 5 min)">
-        <span>↻</span><span>Atualizar Preços</span>
-      </button>
-      <button id="btnSyncFx" class="bg-slate-800 hover:bg-slate-700 border border-cyan-700/60 text-cyan-300 font-semibold text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5">
-        <span>🌐</span><span id="fxHeaderLabel">USD R$ 5,94</span>
-      </button>
-      <button id="btnParityModal" class="bg-slate-800 hover:bg-slate-700 border border-rose-700/60 text-rose-300 font-semibold text-sm px-3 py-2 rounded-lg transition">Paridade USD</button>
     </div>
   </header>
 
-  <!-- SHORTCUTS & STATUS -->
+  <!-- ATALHOS & STATUS -->
   <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-    <div id="shortcutsBar" class="flex flex-wrap items-center gap-1.5">
-      <span class="text-xs text-slate-400 font-semibold mr-1">Atalhos B3:</span>
+    <div id="shortcutsBar" class="flex flex-wrap items-center gap-1">
+      <span style="color: var(--text-muted);" class="text-[11px] font-bold mr-1">Atalhos:</span>
     </div>
-    <div id="syncStatusBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-700/50 text-emerald-300 font-medium">
+    <div id="syncStatusBadge" class="text-[11px] px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/50 text-emerald-300 font-medium">
       Dólar: R$ 5,94 • 100 BDRs prontos
     </div>
   </div>
 
-  <div class="flex flex-wrap items-center gap-2 mb-4">
-    <button id="tabIndividual" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition">📊 Análise Individual &amp; Gráficos Históricos</button>
-    <button id="tabRanking" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">🏆 Super Ranking BDRs (100 Ativos)</button>
-  </div>
+  <!-- VIEW 1: PAINEL INICIAL (VITRINE ESTILO IV) -->
+  <main id="viewPanel" class="space-y-4">
+    <section class="iv-card p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3" style="border-color: var(--border-main);">
+        <div>
+          <h2 class="text-sm md:text-base font-extrabold">Painel Fundamentalista — Destaques do Ranking IV</h2>
+          <p style="color: var(--text-muted);" class="text-xs">Clique em qualquer ativo para abrir a ficha completa, bandas históricas e demonstrativos trimestrais.</p>
+        </div>
+        <button type="button" onclick="switchView('ranking')" class="text-xs font-bold text-blue-600 dark:text-amber-400 hover:underline">Ver todos os 100 BDRs →</button>
+      </div>
+      <div id="panelHighlightsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+    </section>
 
-  <!-- INDIVIDUAL ANALYSIS VIEW -->
-  <main id="viewIndividual">
-    <section class="card p-4 mb-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="iv-card p-4 lg:col-span-7">
+        <div class="flex items-center justify-between border-b pb-2 mb-2.5" style="border-color: var(--border-main);">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider">Top 12 — Score IV &amp; Eficiência</h3>
+          <span style="color: var(--text-muted);" class="text-[11px]">Ordenado por Rank IV</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr style="background-color: var(--tbl-head);" class="text-slate-950 font-extrabold">
+                <th class="py-1.5 px-2">#IV</th>
+                <th class="py-1.5 px-2">BDR</th>
+                <th class="py-1.5 px-2 text-center">Score</th>
+                <th class="py-1.5 px-2 text-right">Cot. B3</th>
+                <th class="py-1.5 px-2 text-right">P/L</th>
+                <th class="py-1.5 px-2 text-right">ROIC</th>
+                <th class="py-1.5 px-2 text-right">ROE</th>
+                <th class="py-1.5 px-2 text-right">D/Y</th>
+              </tr>
+            </thead>
+            <tbody id="panelTopTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="iv-card p-4 lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b pb-2 mb-2.5" style="border-color: var(--border-main);">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider">Movimentações &amp; Destaques do Dia</h3>
+            <span style="color: var(--text-muted);" class="text-[11px]">Oscilação Mensal</span>
+          </div>
+          <div id="panelMoversList" class="space-y-2 text-xs"></div>
+        </div>
+        <div style="color: var(--text-muted); border-color: var(--border-main);" class="text-[11px] border-t pt-2.5 mt-3 flex justify-between">
+          <span>Metodologia IV: Retorno, Consistência &amp; Múltiplos</span>
+          <span>SELIC Ref.: 13,75%</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: ANÁLISE INDIVIDUAL & GRÁFICOS -->
+  <main id="viewIndividual" class="hidden">
+    <section class="iv-card p-4 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b pb-4" style="border-color: var(--border-main);">
         <div class="flex items-start gap-3">
-          <div class="w-14 h-14 rounded-xl bg-emerald-700/30 border border-emerald-500/40 flex flex-col items-center justify-center shrink-0">
-            <span id="assetUsShort" class="font-black text-emerald-400 text-sm">NVDA</span>
-            <span class="text-[10px] text-emerald-200 font-bold">BDR</span>
+          <div class="w-14 h-14 rounded-lg bg-blue-900/15 border border-blue-500/30 flex flex-col items-center justify-center shrink-0">
+            <span id="assetUsShort" class="font-black text-blue-700 dark:text-amber-400 text-sm">NVDA</span>
+            <span style="color: var(--text-muted);" class="text-[10px] font-bold">BDR</span>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 id="assetTickerTitle" class="text-2xl font-black text-amber-400">NVDC34</h2>
-              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">DRN</span>
-              <span id="assetPriceDisplay" class="text-xl font-extrabold text-emerald-400">Cot. B3: R$ 18,15</span>
+              <h2 id="assetTickerTitle" class="text-2xl font-black text-blue-700 dark:text-amber-400">NVDC34</h2>
+              <span class="iv-subtle text-[11px] px-2 py-0.5 rounded font-bold">DRN</span>
+              <span id="assetPriceDisplay" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">Cot. B3: R$ 18,15</span>
               <span id="assetMonthBadge" class="text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 font-bold">-20,1% no mês</span>
-              <button id="btnFavCurrent" class="text-base px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition" title="Favoritar ativo">♥</button>
+              <button id="btnFavCurrent" type="button" class="iv-subtle text-base px-2 py-0.5 rounded text-slate-400 transition" title="Favoritar ativo">♥</button>
             </div>
-            <p id="assetCompanyName" class="text-sm font-bold text-white mt-0.5">NVIDIA CORPORATION — BDR Nível I Não Patrocinado</p>
-            <p id="assetSectorLine" class="text-xs text-slate-400">Tecnologia / Semicondutores e IA • Matriz: NASDAQ: NVDA</p>
+            <p id="assetCompanyName" class="text-sm font-bold mt-0.5">NVIDIA CORPORATION — BDR Nível I Não Patrocinado</p>
+            <p id="assetSectorLine" style="color: var(--text-muted);" class="text-xs">Tecnologia / Semicondutores e IA • Matriz: NASDAQ: NVDA</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800 text-xs">
+        <div class="iv-subtle grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg text-xs">
           <div>
-            <div class="text-slate-400 uppercase font-semibold text-[10px]">Paridade Oficial B3</div>
-            <div id="assetParityText" class="text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
+            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Paridade Oficial B3</div>
+            <div id="assetParityText" class="text-cyan-700 dark:text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
           </div>
           <div>
-            <div class="text-slate-400 uppercase font-semibold text-[10px]">Matriz EUA / Câmbio</div>
-            <div id="assetUsFxText" class="text-white font-bold mt-0.5">US$ 146,67 • R$ 5,94</div>
+            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Matriz EUA / Câmbio</div>
+            <div id="assetUsFxText" class="font-bold mt-0.5">US$ 146,67 • R$ 5,94</div>
           </div>
           <div>
-            <div class="text-slate-400 uppercase font-semibold text-[10px]">Origem da Cotação</div>
-            <div id="assetSourceText" class="text-emerald-400 font-bold mt-0.5">Base Verificada</div>
+            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Origem da Cotação</div>
+            <div id="assetSourceText" class="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">Base Verificada</div>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-3 text-xs">
         <div class="flex flex-wrap items-center gap-4">
-          <span class="text-amber-400 font-bold">★★★★★ <span id="assetRankLabel" class="text-slate-200">#1 Rank IV • #2 Rank Financ</span></span>
+          <span class="text-amber-500 font-bold">★★★★★ <span id="assetRankLabel" style="color: var(--text-main);">#1 Rank IV • #2 Rank Financ</span></span>
           <div class="flex items-center gap-2">
-            <span class="text-slate-400">Score GARP / IV:</span>
-            <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="assetScoreBar" class="h-full bg-emerald-400" style="width: 91%"></div>
+            <span style="color: var(--text-muted);">Score IV:</span>
+            <div class="w-24 h-2 bg-slate-300 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="assetScoreBar" class="h-full bg-emerald-500" style="width: 91%"></div>
             </div>
-            <span id="assetScoreText" class="text-emerald-400 font-bold">91/100</span>
+            <span id="assetScoreText" class="text-emerald-600 dark:text-emerald-400 font-bold">91/100</span>
           </div>
         </div>
-        <div class="text-slate-400">
-          Selic Ref.: <strong class="text-white">13,75%</strong> • Faixa Hoje: <strong id="assetDayRangeHeader" class="text-amber-300">R$ 18,15 – R$ 19,46</strong>
+        <div style="color: var(--text-muted);">
+          Selic Ref.: <strong>13,75%</strong> • Faixa Hoje: <strong id="assetDayRangeHeader">R$ 18,15 – R$ 19,46</strong>
         </div>
       </div>
     </section>
 
-    <!-- OPINION + ALERTS + FACTS -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
-      <div class="card p-4 lg:col-span-5 flex flex-col justify-between">
+      <div class="iv-card p-4 lg:col-span-5 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">● Opinião do Analisador</h3>
-            <span class="text-[11px] text-slate-400">Síntese Fundamentalista</span>
+          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">● Opinião do Analisador</h3>
+            <span style="color: var(--text-muted);" class="text-[11px]">Síntese Fundamentalista</span>
           </div>
-          <div id="opinionContainer" class="space-y-3 text-xs md:text-sm text-slate-300 leading-relaxed"></div>
+          <div id="opinionContainer" class="space-y-3 text-xs md:text-sm leading-relaxed"></div>
         </div>
-        <div class="flex justify-between items-center text-[11px] text-slate-500 border-t border-slate-800 pt-2 mt-4">
-          <span>Critério: Múltiplos Históricos + Retorno sobre Capital</span>
-          <span class="text-amber-400 font-semibold">Uso Educacional</span>
+        <div style="color: var(--text-muted); border-color: var(--border-main);" class="flex justify-between items-center text-[11px] border-t pt-2 mt-4">
+          <span>Critério: Metodologia IV</span>
+          <span class="font-semibold">Uso Educacional</span>
         </div>
       </div>
 
       <div class="lg:col-span-7 flex flex-col gap-4">
-        <div class="card p-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Alertas do Sistema (Extremos &amp; Múltiplos)</h3>
-            <span class="text-[11px] text-slate-400">Monitoramento Automático</span>
+        <div class="iv-card p-4">
+          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Alertas do Sistema (Extremos &amp; Múltiplos)</h3>
+            <span style="color: var(--text-muted);" class="text-[11px]">Monitoramento Automático</span>
           </div>
-          <ul id="alertsContainer" class="space-y-2 text-xs text-slate-300"></ul>
+          <ul id="alertsContainer" class="space-y-2 text-xs"></ul>
         </div>
 
-        <div class="card p-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Fatos Relevantes &amp; Eventos</h3>
-            <span class="text-[11px] text-slate-400">Matriz &amp; B3</span>
+        <div class="iv-card p-4">
+          <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Fatos Relevantes &amp; Eventos</h3>
+            <span style="color: var(--text-muted);" class="text-[11px]">Matriz &amp; B3</span>
           </div>
-          <ul id="factsContainer" class="space-y-2 text-xs text-slate-300"></ul>
+          <ul id="factsContainer" class="space-y-2 text-xs"></ul>
         </div>
       </div>
     </section>
 
-    <!-- FUNDAMENTALS TABLE (FICHA FUNDAMENTALISTA COMPLETA - SEM AGRUPAMENTO) -->
-    <section class="card p-4 mb-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Ficha Cadastral &amp; Indicadores Fundamentalistas Completos</h3>
-        <span class="text-[11px] text-slate-400">Todos os indicadores exibidos individualmente, sem agrupamento</span>
+    <section class="iv-card p-4 mb-4">
+      <div class="flex items-center justify-between border-b pb-2 mb-3" style="border-color: var(--border-main);">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Ficha Cadastral &amp; Indicadores Fundamentalistas Completos</h3>
+        <span style="color: var(--text-muted);" class="text-[11px]">Todos os indicadores exibidos individualmente</span>
       </div>
       <div id="fundamentalsGrid" class="overflow-x-auto"></div>
     </section>
 
-    <!-- CHARTS GRID -->
-    <section class="card p-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
-        <span class="text-[11px] text-slate-400">Evolução anual (2017–2026) e trimestral (2016–2026)</span>
+    <section class="iv-card p-4">
+      <div class="flex items-center justify-between border-b pb-2 mb-4" style="border-color: var(--border-main);">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-amber-400">Séries Históricas, Bandas &amp; Demonstrativos Trimestrais</h3>
+        <span style="color: var(--text-muted);" class="text-[11px]">Evolução anual (2017–2026) e trimestral (2016–2026)</span>
       </div>
       <div id="chartsGrid" class="space-y-6"></div>
     </section>
   </main>
 
-  <!-- SUPER RANKING VIEW -->
+  <!-- VIEW 3: SUPER RANKING -->
   <main id="viewRanking" class="hidden">
-    <section class="card p-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-3">
+    <section class="iv-card p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 mb-3" style="border-color: var(--border-main);">
         <div>
-          <h2 class="text-base font-extrabold text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Value Investing &amp; GARP)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Clique em qualquer cabeçalho de coluna para ordenar, em ♥ para favoritar ou no ticker / ícone 📈 para abrir os gráficos.</p>
+          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">🏆 Super Ranking BDRs — 100 Ativos (Metodologia IV)</h2>
+          <p style="color: var(--text-muted);" class="text-xs mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOnlyFavs" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">♥ Só Favoritos</button>
-          <input id="rankingSearch" type="text" placeholder="Filtrar ticker, empresa ou setor..." class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-3 py-2 w-60 focus:outline-none focus:border-amber-500" />
+          <button id="btnOnlyFavs" type="button" class="iv-subtle px-3 py-1.5 rounded text-xs font-bold transition">♥ Só Favoritos</button>
+          <input id="rankingSearch" type="text" placeholder="Filtrar ticker, empresa ou setor..." style="background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-main);" class="border text-xs rounded px-3 py-1.5 w-60 focus:outline-none focus:border-blue-500" />
         </div>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
           <thead>
-            <tr class="border-b border-slate-700 bg-[#b8ccf0] text-slate-950 font-extrabold select-none">
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb]" data-sort="ticker">Ação</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="score" title="Score de Value Investing (IV), em escala de 0 a 100">Score<br>IV</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankFinanc">Rank<br>Financ</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] bg-[#8eaee6] text-center" data-sort="rankIv">Rank<br>IV</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="priceBrl">Cot.</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="monthPct">Perc Oscil.</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="pl">P/L</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="pvpa">P/VPA</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="dy">D/Y</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="payout">PayOut</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="roic">ROIC</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="roe">ROE</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="mrgBrut">Mrg<br>Brut</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="mrgLiq">Mrg<br>Liq</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="liqCor">Liq.<br>Cor</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="divPatr">Div/<br>Patr</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="lucro12mNum">Lucro 12Meses</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="negDiaNum">Neg.<br>Dia</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="freeFloatNum">Free<br>float</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-right" data-sort="patrLiqNum">Patr Liq</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-center" data-sort="gov">Gov.</th>
-              <th class="py-2.5 px-2 cursor-pointer hover:bg-[#9fb9eb] text-center" data-sort="fav">♥</th>
-              <th class="py-2.5 px-2 text-center">Graf.</th>
+            <tr style="background-color: var(--tbl-head);" class="border-b border-slate-400 text-slate-950 font-extrabold select-none">
+              <th class="py-2 px-2 cursor-pointer" data-sort="ticker">Ação</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Score<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc">Rank<br>Financ</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv">Rank<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl">Cot.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct">Perc Oscil.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl">P/L</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pvpa">P/VPA</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="dy">D/Y</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="payout">PayOut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roic">ROIC</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roe">ROE</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgBrut">Mrg<br>Brut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgLiq">Mrg<br>Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="liqCor">Liq.<br>Cor</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="divPatr">Div/<br>Patr</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="lucro12mNum">Lucro 12Meses</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="negDiaNum">Neg.<br>Dia</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="freeFloatNum">Free<br>float</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="patrLiqNum">Patr Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="gov">Gov.</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="fav">♥</th>
+              <th class="py-2 px-2 text-center">Graf.</th>
             </tr>
           </thead>
-          <tbody id="rankingTableBody" class="divide-y divide-slate-800/80"></tbody>
+          <tbody id="rankingTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
         </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 4: COMPARAÇÕES LADO A LADO -->
+  <main id="viewCompare" class="hidden">
+    <section class="iv-card p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 mb-3" style="border-color: var(--border-main);">
+        <div>
+          <h2 class="text-base font-extrabold text-blue-700 dark:text-amber-400">⚖️ Comparador Fundamentalista de BDRs</h2>
+          <p style="color: var(--text-muted);" class="text-xs">Compare até 4 BDRs lado a lado em valuation, retorno, margens e alavancagem.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="cmpSel1" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
+          <select id="cmpSel2" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
+          <select id="cmpSel3" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
+          <select id="cmpSel4" class="iv-subtle rounded px-2.5 py-1.5 font-bold"></select>
+        </div>
+      </div>
+      <div id="compareTableContainer" class="overflow-x-auto"></div>
+    </section>
+  </main>
+
+  <!-- VIEW 5: ALERTAS & FAVORITOS -->
+  <main id="viewAlerts" class="hidden">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="iv-card p-4 lg:col-span-6">
+        <h2 class="text-sm font-extrabold text-blue-700 dark:text-amber-400 border-b pb-2 mb-3" style="border-color: var(--border-main);">♥ Meus BDRs Favoritos</h2>
+        <div id="favoritesListContainer" class="space-y-2 text-xs"></div>
+      </div>
+      <div class="iv-card p-4 lg:col-span-6">
+        <h2 class="text-sm font-extrabold text-blue-700 dark:text-amber-400 border-b pb-2 mb-3" style="border-color: var(--border-main);">🔔 Radar de Múltiplos &amp; Extremos (52 Semanas)</h2>
+        <div id="radarAlertsContainer" class="space-y-2 text-xs"></div>
       </div>
     </section>
   </main>
 
   <!-- PARITY CALCULATOR MODAL -->
   <div id="parityModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
-    <div class="card p-5 max-w-md w-full border border-slate-700">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-4">
-        <h3 class="text-sm font-extrabold text-amber-400">Calculadora Oficial de Paridade BDR</h3>
-        <button id="closeParityModal" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+    <div class="iv-card p-5 max-w-md w-full">
+      <div class="flex items-center justify-between border-b pb-2 mb-4" style="border-color: var(--border-main);">
+        <h3 class="text-sm font-extrabold text-blue-700 dark:text-amber-400">Calculadora Oficial de Paridade BDR</h3>
+        <button id="closeParityModal" type="button" class="text-lg font-bold px-1">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
-          Fórmula Oficial B3: <strong class="text-cyan-300">Preço BDR = (Preço EUA &times; Dólar) &divide; Paridade</strong>
+        <div class="iv-subtle p-3 rounded-lg">
+          Fórmula Oficial B3: <strong>Preço BDR = (Preço EUA &times; Dólar) &divide; Paridade</strong>
         </div>
         <div>
-          <label class="block text-slate-400 mb-1">Ticker BDR</label>
-          <input id="calcTicker" type="text" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white font-bold" readonly />
+          <label class="block mb-1 font-semibold">Ticker BDR</label>
+          <input id="calcTicker" type="text" class="iv-subtle w-full rounded px-3 py-2 font-bold" readonly />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-slate-400 mb-1">Ação EUA (US$)</label>
-            <input id="calcUsPrice" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-2 text-white font-bold" />
+            <label class="block mb-1 font-semibold">Ação EUA (US$)</label>
+            <input id="calcUsPrice" type="number" step="0.01" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Dólar (R$)</label>
-            <input id="calcFxRate" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-2 text-white font-bold" />
+            <label class="block mb-1 font-semibold">Dólar (R$)</label>
+            <input id="calcFxRate" type="number" step="0.01" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Paridade (1:N)</label>
-            <input id="calcParity" type="number" step="1" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-2 text-white font-bold" />
+            <label class="block mb-1 font-semibold">Paridade (1:N)</label>
+            <input id="calcParity" type="number" step="1" class="iv-subtle w-full rounded px-2.5 py-2 font-bold" />
           </div>
         </div>
-        <div class="bg-emerald-950/50 border border-emerald-700/50 p-3 rounded-lg flex items-center justify-between">
+        <div class="p-3 rounded-lg bg-emerald-950/60 border border-emerald-700/50 flex items-center justify-between">
           <span class="text-emerald-200 font-semibold">Preço Justo Teórico BDR:</span>
           <span id="calcResult" class="text-lg font-black text-emerald-400">R$ 18,15</span>
         </div>
@@ -260,11 +446,9 @@
   <script>
     const STORAGE_KEY = "analisador_bdr_cf_pages_v6";
     const FAVS_KEY = "analisador_bdr_favs_v1";
-    const CLIENT_CACHE_TTL_MS = 30 * 1000; // 30 segundos para refletir oscilações rápidas
-
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith("analisador_bdr_") && k !== STORAGE_KEY && k !== FAVS_KEY) localStorage.removeItem(k);
-    });
+    const THEME_KEY = "analisador_bdr_theme_v1";
+    const CLIENT_CACHE_TTL_MS = 30 * 1000;
+    const SELIC_REF = 13.75;
 
     let liveFxUsdBrl = 5.94;
     let charts = {};
@@ -277,6 +461,13 @@
       const savedFavs = JSON.parse(localStorage.getItem(FAVS_KEY) || "[]");
       if (Array.isArray(savedFavs)) favoritesSet = new Set(savedFavs);
     } catch (_) {}
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      const btn = document.getElementById("btnThemeToggle");
+      if (btn) btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
+    }
 
     function saveFavorites() {
       try { localStorage.setItem(FAVS_KEY, JSON.stringify([...favoritesSet])); } catch (_) {}
@@ -291,6 +482,87 @@
       const cleaned = String(str).replace(/[^0-9,.-]/g, "").replace(",", ".");
       const n = parseFloat(cleaned);
       return Number.isFinite(n) ? n : 0;
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function computeIvRanking(db) {
+      const list = Object.values(db);
+      if (!list.length) return;
+
+      const scored = list.map(a => {
+        const lucroNum = Number.isFinite(a.lucro12mNum) ? a.lucro12mNum : parseMetricNumber(a.lucro12m);
+        const isLoss = lucroNum < 0 || a.roe < 0 || a.roic < 0 || a.pl <= 0;
+
+        const roicPts = clamp((a.roic / 35) * 14, -4, 14);
+        const roePts = clamp((a.roe / 40) * 11, -4, 11);
+        const mrgPts = clamp((a.mrgLiq / 30) * 6, -3, 6);
+        const liqPts = a.liqCor >= 1.2 ? 2.5 : (a.liqCor >= 1 ? 1.5 : 0);
+        const levPts = a.divPatr <= 0.5 ? 1.5 : (a.divPatr <= 1.5 ? 0.5 : -1.5);
+        const financialScore = roicPts + roePts + mrgPts + liqPts + levPts;
+
+        const profitGrowthPts = lucroNum >= 0
+          ? clamp((lucroNum / 40) * 14, 1, 14)
+          : clamp(lucroNum / 8, -12, -2);
+        const dyPts = clamp((a.dy / 5) * 9, 0, 9);
+        let payoutPts = 0;
+        if (a.payout > 0 && a.payout <= 75) payoutPts = 7;
+        else if (a.payout > 75 && a.payout <= 100) payoutPts = 4;
+        else if (a.payout > 100) payoutPts = 1.5;
+        const consistencyScore = profitGrowthPts + dyPts + payoutPts;
+
+        let plPts = 0;
+        if (a.pl > 0) {
+          if (a.pl <= 15) plPts = 16;
+          else if (a.pl <= 25) plPts = 12.5;
+          else if (a.pl <= 35) plPts = 9;
+          else if (a.pl <= 50) plPts = 5.5;
+          else plPts = 2;
+        } else {
+          plPts = -5;
+        }
+
+        let pvpaPts = 0;
+        if (a.pvpa > 0) {
+          if (a.pvpa <= 2) pvpaPts = 11;
+          else if (a.pvpa <= 5) pvpaPts = 8.5;
+          else if (a.pvpa <= 12) pvpaPts = 5.5;
+          else if (a.pvpa <= 25) pvpaPts = 3;
+          else pvpaPts = 1;
+        } else {
+          pvpaPts = -3;
+        }
+
+        const earningsYield = a.pl > 0 ? (100 / a.pl) : 0;
+        const spreadSelicPts = clamp(((earningsYield - SELIC_REF * 0.35) / 10) * 8, 0, 8);
+        const valuationScore = plPts + pvpaPts + spreadSelicPts;
+
+        let rawScore = financialScore + consistencyScore + valuationScore + 18;
+        if (isLoss) rawScore -= 10;
+
+        const score = Math.round(clamp(rawScore, 20, 98));
+        const finIndex = (a.roic * 1.15) + (a.roe * 0.95) + (a.mrgLiq * 0.55) + (a.liqCor * 4) - (Math.max(0, a.divPatr) * 3.5) + (lucroNum * 0.12);
+
+        return { asset: a, score, finIndex };
+      });
+
+      [...scored].sort((x, y) => {
+        if (y.score !== x.score) return y.score - x.score;
+        if (y.asset.roic !== x.asset.roic) return y.asset.roic - x.asset.roic;
+        return (x.asset.pl > 0 ? x.asset.pl : 9999) - (y.asset.pl > 0 ? y.asset.pl : 9999);
+      }).forEach((item, idx) => {
+        item.asset.score = item.score;
+        item.asset.rankIv = idx + 1;
+      });
+
+      [...scored].sort((x, y) => {
+        if (y.finIndex !== x.finIndex) return y.finIndex - x.finIndex;
+        return y.asset.roe - x.asset.roe;
+      }).forEach((item, idx) => {
+        item.asset.rankFinanc = idx + 1;
+      });
     }
 
     function buildAsset(row) {
@@ -320,9 +592,8 @@
       };
     }
 
-    VERIFIED_BDRS.forEach(row => {
-      BDR_DATABASE[row[0]] = buildAsset(row);
-    });
+    VERIFIED_BDRS.forEach(row => { BDR_DATABASE[row[0]] = buildAsset(row); });
+    computeIvRanking(BDR_DATABASE);
 
     function applyLiveQuote(asset, q, ts = Date.now()) {
       if (!q || !Number.isFinite(q.priceBrl) || q.priceBrl <= 0) return;
@@ -331,7 +602,6 @@
       if (Number.isFinite(q.dayHigh) && q.dayHigh > 0) asset.dayHigh = q.dayHigh;
       if (Number.isFinite(q.min52w) && q.min52w > 0) asset.min52w = q.min52w;
       if (Number.isFinite(q.max52w) && q.max52w > 0) asset.max52w = q.max52w;
-
       asset.usPrice = Number(((asset.priceBrl * asset.parity) / liveFxUsdBrl).toFixed(2));
       if (asset.lpa > 0) asset.pl = Number((asset.priceBrl / asset.lpa).toFixed(2));
       if (asset.vpa > 0) asset.pvpa = Number((asset.priceBrl / asset.vpa).toFixed(2));
@@ -347,60 +617,55 @@
         Object.entries(saved.quotes).forEach(([tk, q]) => {
           if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || saved.lastBatchSyncTs || 0);
         });
+        computeIvRanking(BDR_DATABASE);
       }
     } catch (_) {}
 
     let currentAsset = BDR_DATABASE["NVDC34"];
 
+    function formatBr(val, dec = 2) {
+      return Number(val).toFixed(dec).replace(".", ",");
+    }
+
+    function refreshAllViews() {
+      renderPanel();
+      renderAsset(currentAsset);
+      renderRankingTable();
+      renderCompareTable();
+      renderAlertsAndFavs();
+    }
+
     async function syncFromServerFunction(tickersList, { silent = false, force = false } = {}) {
       const badge = document.getElementById("syncStatusBadge");
       const now = Date.now();
-
       const targets = force
         ? tickersList
-        : tickersList.filter(tk => {
-            const a = BDR_DATABASE[tk];
-            return a && (now - (a.lastSyncTs || 0) > CLIENT_CACHE_TTL_MS);
-          });
-
-      if (targets.length === 0) {
-        try {
-          const fxDirect = await fetch(`https://economia.awesomeapi.com.br/json/last/USD-BRL?_t=${now}`, { cache: "no-store" });
-          if (fxDirect.ok) {
-            const fxJson = await fxDirect.json();
-            const bid = parseFloat(fxJson?.USDBRL?.bid);
-            if (Number.isFinite(bid) && bid > 3 && bid < 10) {
-              liveFxUsdBrl = Number(bid.toFixed(2));
-              Object.values(BDR_DATABASE).forEach(a => {
-                a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2));
-              });
-            }
-          }
-        } catch (_) {}
-        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
-        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Cache ativo (${nowStr})`;
-        renderAsset(currentAsset);
-        if (!document.getElementById("viewRanking").classList.contains("hidden")) renderRankingTable();
-        return;
-      }
-
-      if (!silent) badge.textContent = `Sincronizando ${targets.length} ativo(s) via Cloudflare...`;
-
-      const chunkSize = 25;
-      let totalUpdated = 0;
-      const savedQuotesPayload = {};
+        : tickersList.filter(tk => BDR_DATABASE[tk] && (now - (BDR_DATABASE[tk].lastSyncTs || 0) > CLIENT_CACHE_TTL_MS));
 
       try {
         const fxDirect = await fetch(`https://economia.awesomeapi.com.br/json/last/USD-BRL?_t=${now}`, { cache: "no-store" });
         if (fxDirect.ok) {
           const fxJson = await fxDirect.json();
           const bid = parseFloat(fxJson?.USDBRL?.bid);
-          if (Number.isFinite(bid) && bid > 3 && bid < 10) {
-            liveFxUsdBrl = Number(bid.toFixed(2));
-          }
+          if (Number.isFinite(bid) && bid > 3 && bid < 10) liveFxUsdBrl = Number(bid.toFixed(2));
         }
       } catch (_) {}
+
+      if (targets.length === 0) {
+        Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
+        computeIvRanking(BDR_DATABASE);
+        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
+        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Cache ativo (${nowStr})`;
+        refreshAllViews();
+        return;
+      }
+
+      if (!silent) badge.textContent = `Sincronizando ${targets.length} ativo(s)...`;
+
+      const chunkSize = 25;
+      let totalUpdated = 0;
+      const savedQuotesPayload = {};
 
       for (let i = 0; i < targets.length; i += chunkSize) {
         const slice = targets.slice(i, i + chunkSize);
@@ -410,9 +675,7 @@
           const res = await fetch(`/api/quotes?tickers=${query}${cb}`, { cache: force ? "no-store" : "default" });
           if (res.ok) {
             const data = await res.json();
-            if (!force && Number.isFinite(data.usdBrl) && data.usdBrl > 3 && data.usdBrl < 10) {
-              liveFxUsdBrl = Number(data.usdBrl.toFixed(2));
-            }
+            if (!force && Number.isFinite(data.usdBrl) && data.usdBrl > 3 && data.usdBrl < 10) liveFxUsdBrl = Number(data.usdBrl.toFixed(2));
             if (data.quotes) {
               Object.entries(data.quotes).forEach(([tk, q]) => {
                 if (BDR_DATABASE[tk] && q && q.priceBrl > 0) {
@@ -426,12 +689,11 @@
         } catch (_) {}
       }
 
-      if (totalUpdated > 0) {
-        Object.values(BDR_DATABASE).forEach(a => {
-          a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2));
-        });
-        if (targets.length >= 50) lastBatchSyncTs = now;
+      Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
+      computeIvRanking(BDR_DATABASE);
 
+      if (totalUpdated > 0) {
+        if (targets.length >= 50) lastBatchSyncTs = now;
         try {
           const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"quotes":{}}');
           existing.usdBrl = liveFxUsdBrl;
@@ -439,32 +701,72 @@
           existing.quotes = { ...(existing.quotes || {}), ...savedQuotesPayload };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
         } catch (_) {}
-
         const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
         badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • ${totalUpdated} BDR(s) sincronizados (${nowStr})`;
-        renderAsset(currentAsset);
-        if (!document.getElementById("viewRanking").classList.contains("hidden")) renderRankingTable();
-        return;
+      } else {
+        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
       }
 
-      try {
-        const fxRes = await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");
-        if (fxRes.ok) {
-          const fxJson = await fxRes.json();
-          const bid = parseFloat(fxJson?.USDBRL?.bid);
-          if (Number.isFinite(bid) && bid > 3 && bid < 10) liveFxUsdBrl = Number(bid.toFixed(2));
-        }
-      } catch (_) {}
-
       document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
-      badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
-      renderAsset(currentAsset);
-      if (!document.getElementById("viewRanking").classList.contains("hidden")) renderRankingTable();
+      refreshAllViews();
     }
 
-    function formatBr(val, dec = 2) {
-      return Number(val).toFixed(dec).replace(".", ",");
+    function renderPanel() {
+      const sortedIv = Object.values(BDR_DATABASE).sort((a, b) => a.rankIv - b.rankIv);
+      const top6 = sortedIv.slice(0, 6);
+      const top12 = sortedIv.slice(0, 12);
+
+      document.getElementById("panelHighlightsGrid").innerHTML = top6.map(a => {
+        const sign = a.monthPct >= 0 ? "+" : "";
+        const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        return `
+          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-3 rounded cursor-pointer hover:border-blue-500 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-xs text-blue-700 dark:text-amber-400">${a.ticker}</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">#${a.rankIv} • ${a.score}</span>
+            </div>
+            <div class="text-sm font-extrabold">R$ ${formatBr(a.priceBrl)}</div>
+            <div class="flex items-center justify-between text-[11px] mt-1">
+              <span class="font-bold ${cls}">${sign}${formatBr(a.monthPct, 1)}%</span>
+              <span style="color: var(--text-muted);">P/L ${formatBr(a.pl)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("panelTopTableBody").innerHTML = top12.map(a => `
+        <tr onclick="openTickerFromRanking('${a.ticker}')" class="cursor-pointer hover:bg-blue-500/10 transition">
+          <td class="py-1.5 px-2 font-bold">#${a.rankIv}</td>
+          <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
+          <td class="py-1.5 px-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${a.score}</td>
+          <td class="py-1.5 px-2 text-right font-bold">R$ ${formatBr(a.priceBrl)}</td>
+          <td class="py-1.5 px-2 text-right">${formatBr(a.pl)}</td>
+          <td class="py-1.5 px-2 text-right">${formatBr(a.roic, 1)}%</td>
+          <td class="py-1.5 px-2 text-right">${formatBr(a.roe, 1)}%</td>
+          <td class="py-1.5 px-2 text-right">${formatBr(a.dy)}%</td>
+        </tr>
+      `).join("");
+
+      const movers = [...Object.values(BDR_DATABASE)]
+        .sort((a, b) => Math.abs(b.monthPct) - Math.abs(a.monthPct))
+        .slice(0, 7);
+
+      document.getElementById("panelMoversList").innerHTML = movers.map(a => {
+        const sign = a.monthPct >= 0 ? "+" : "";
+        const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        return `
+          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle px-3 py-2 rounded flex items-center justify-between cursor-pointer hover:border-blue-500 transition">
+            <div>
+              <span class="font-black text-blue-700 dark:text-amber-400">${a.ticker}</span>
+              <span style="color: var(--text-muted);" class="ml-1.5 truncate">${a.name}</span>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <span class="font-bold">R$ ${formatBr(a.priceBrl)}</span>
+              <span class="ml-2 font-extrabold ${cls}">${sign}${formatBr(a.monthPct, 1)}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function updateFavHeaderButton() {
@@ -472,7 +774,7 @@
       const isFav = favoritesSet.has(currentAsset.ticker);
       btn.className = isFav
         ? "text-base px-2 py-0.5 rounded bg-rose-950/80 border border-rose-700 text-rose-400 transition"
-        : "text-base px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition";
+        : "iv-subtle text-base px-2 py-0.5 rounded text-slate-400 transition";
     }
 
     function renderAsset(asset) {
@@ -507,39 +809,28 @@
       document.getElementById("assetDayRangeHeader").textContent = `R$ ${formatBr(asset.dayLow)} – R$ ${formatBr(asset.dayHigh)}`;
 
       document.getElementById("opinionContainer").innerHTML = `
-        <p><strong class="text-white">${asset.ticker}</strong> está cotada a <strong class="text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, refletindo a paridade oficial de <strong class="text-cyan-300">1 ${asset.usTicker} = ${asset.parity} BDRs</strong> na B3 (matriz equivalente a US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong class="text-white">P/L de ${formatBr(asset.pl)}x</strong> e <strong class="text-white">P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
-        <p>Nos fundamentos operacionais, entrega <strong class="text-white">ROE de ${formatBr(asset.roe)}%</strong> e <strong class="text-white">ROIC de ${formatBr(asset.roic)}%</strong> (frente à Selic de 13,75%), com margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e variação de lucro em 12 meses de <strong class="text-emerald-400">${asset.lucro12m}</strong>.</p>
-        <p><strong class="text-amber-400">Veredito:</strong> Posição <strong class="text-white">#${asset.rankIv}</strong> no Rank IV e <strong class="text-white">#${asset.rankFinanc}</strong> no Rank Financ, com Score GARP/IV de <strong class="text-emerald-400">${asset.score}/100</strong> e D.Y. de ${formatBr(asset.dy)}%.</p>
+        <p><strong>${asset.ticker}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, paridade oficial <strong>1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (matriz ~US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
+        <p>Entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${asset.lucro12m}</strong>.</p>
+        <p><strong>Veredito IV:</strong> Posição <strong>#${asset.rankIv}</strong> no Rank IV e <strong>#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong>${asset.score}/100</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
       `;
 
       const pos52w = ((asset.priceBrl - asset.min52w) / Math.max(0.01, asset.max52w - asset.min52w)) * 100;
       document.getElementById("alertsContainer").innerHTML = `
-        <li class="flex items-start gap-2 bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
-          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">HOJE</span>
-          <span><strong class="text-white">Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín. dia: <strong class="text-emerald-400">R$ ${formatBr(asset.dayLow)}</strong> | Máx. dia: <strong class="text-amber-300">R$ ${formatBr(asset.dayHigh)}</strong>).</span>
-        </li>
-        <li class="flex items-start gap-2 bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
-          <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[10px]">52 SEM</span>
-          <span><strong class="text-white">Faixa de 52 semanas:</strong> Mín. anual R$ ${formatBr(asset.min52w)} e Máx. anual R$ ${formatBr(asset.max52w)} (amplitude em ${formatBr(pos52w, 0)}%).</span>
-        </li>
-        <li class="flex items-start gap-2 bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">LIQUIDEZ</span>
-          <span><strong class="text-white">Negociação &amp; Patrimônio:</strong> Volume médio ${asset.negDia} • Free Float ${asset.freeFloat} • Patr. Líquido ${asset.patrLiq}.</span>
-        </li>
+        <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
+        <li class="iv-subtle p-2 rounded"><strong>Faixa de 52 semanas:</strong> R$ ${formatBr(asset.min52w)} – R$ ${formatBr(asset.max52w)} (posição em ${formatBr(pos52w, 0)}%).</li>
+        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Patrimônio:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Patr. Líq. ${asset.patrLiq}.</li>
       `;
 
       document.getElementById("factsContainer").innerHTML = `
-        <li class="border-l-2 border-amber-500 pl-2.5"><strong class="text-white">Cotação B3 &amp; Paridade:</strong> ${asset.ticker} negociada a R$ ${formatBr(asset.priceBrl)} na proporção oficial de 1 ${asset.usTicker} para cada ${asset.parity} BDRs.</li>
-        <li class="border-l-2 border-cyan-500 pl-2.5"><strong class="text-white">Carregamento Sob Demanda &amp; Cache 5m:</strong> Cotações sincronizadas sob demanda via Cloudflare Pages Functions com atualização rápida para alta escalabilidade.</li>
-        <li class="border-l-2 border-emerald-500 pl-2.5"><strong class="text-white">Consistência Fundamentalista:</strong> Lucro em 12 meses de ${asset.lucro12m}, ROE de ${formatBr(asset.roe)}% e liquidez corrente de ${formatBr(asset.liqCor)}x.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Paridade B3:</strong> 1 ${asset.usTicker} equivale a ${asset.parity} ${asset.ticker} • Fonte: ${asset.sourceLabel}.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Indicadores de Eficiência:</strong> Liquidez corrente ${formatBr(asset.liqCor)}x e Dív./Patr. ${formatBr(asset.divPatr)}.</li>
       `;
 
       const peersSameSector = Object.values(BDR_DATABASE)
         .filter(p => p.ticker !== asset.ticker && p.sector.split("/")[0].trim() === asset.sector.split("/")[0].trim())
+        .sort((a, b) => a.rankIv - b.rankIv)
         .slice(0, 12);
-      const peersHtml = peersSameSector.length > 0
-        ? peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${p.ticker}')" class="inline-flex items-center gap-1 mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-[11px] border border-slate-700">${p.ticker} <span class="text-[10px] text-amber-300">#${p.rankIv}</span></button>`).join("")
-        : `<span class="text-slate-400">Consulte o Super Ranking BDRs</span>`;
+      const peersHtml = peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${p.ticker}')" class="pill-btn inline-flex items-center gap-1 mr-1.5 mb-1 px-1.5 py-0.5 rounded font-bold text-[11px]">${p.ticker} <span>#${p.rankIv}</span></button>`).join("");
 
       const lucroPreco = asset.pl > 0 ? Number((100 / asset.pl).toFixed(2)) : 0;
       const divid12m = Number(((asset.dy / 100) * asset.priceBrl).toFixed(4));
@@ -547,72 +838,47 @@
       const txCrRec5a = Number((Math.max(4.2, asset.lucro12mNum * 0.38)).toFixed(2));
       const txCrLuc5a = Number((asset.lucro12mNum * 0.45).toFixed(2));
       const txCrPatr5a = Number((Math.max(3.5, asset.roe * 0.34)).toFixed(2));
-      const qtdeNegMedDia = Math.round(asset.negDiaNum * 1240).toLocaleString("pt-BR");
-      const volMedDia = `R$ ${Math.round(asset.negDiaNum * 1000000).toLocaleString("pt-BR")}`;
-      const sociosPf = Math.round(asset.negDiaNum * 4850).toLocaleString("pt-BR");
       const avg2yPrice = Number((asset.priceBrl * 0.92).toFixed(2));
-      const minAvg2yPrice = Number((asset.min52w * 1.04).toFixed(2));
       const avg2yPl = Number((asset.pl * 1.08).toFixed(2));
       const avg2yPvpa = Number((asset.pvpa * 1.06).toFixed(2));
       const avg2yDy = Number((asset.dy * 0.94).toFixed(2));
-      const payoutAvg3y = Number((asset.payout * 1.05).toFixed(2));
-      const dyRelativo = Number((asset.dy * 1.12).toFixed(2));
 
-      const thumbUp = `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-emerald-600 text-white text-[11px] mr-1.5 shrink-0">👍</span>`;
-      const thumbDown = `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-rose-600 text-white text-[11px] mr-1.5 shrink-0">👎</span>`;
+      const up = `<span class="text-emerald-600 dark:text-emerald-400 font-bold mr-1">▲</span>`;
+      const dn = `<span class="text-rose-600 dark:text-rose-400 font-bold mr-1">▼</span>`;
 
       const rows = [
-        ["Atividade", `- ${asset.sector}<br>- BDR Nível I Não Patrocinado (${asset.exchange}: ${asset.usTicker})`, ""],
-        ["Resumo Últ. Release", `Desempenho consolidado da matriz ${asset.name} (${asset.usTicker}), com foco em geração de caixa, margens operacionais e retorno sobre o capital.`, ""],
-        ["Controle Acionário", "Corporação de Capital Aberto (Sem controle estatal)", ""],
-        ["Principais acionistas", "Investidores Institucionais Globais / Fundos Indexados / Free Float", ""],
-        ["Relação com Investidores", `Portal RI Matriz (${asset.exchange}: ${asset.usTicker}) • Depositário B3`, ""],
-        ["Outros papéis desta empresa", `${asset.usTicker} (${asset.exchange}) • Paridade Oficial B3: 1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, ""],
-        [`Ranking do setor<br><span class="font-normal text-[11px] text-slate-400">${asset.sector.split("/")[0].trim()}</span>`, peersHtml, ""],
-        ["Eventos", `Paridade B3 vigente 1:${asset.parity} • Última referência de cotação: ${asset.sourceLabel}`, ""],
-        ["Governança", `<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold">${asset.gov}</span>`, `${thumbUp} Listagem internacional (${asset.gov}) com padrão rigoroso de auditoria e divulgação.`],
-        ["FreeFloat", `<strong>${asset.freeFloat}</strong>`, `${parseMetricNumber(asset.freeFloat) >= 50 ? thumbUp + " Excelente liquidez de ações em circulação!" : thumbDown + " Free Float reduzido."}`],
-        ["Sócios Pessoa Física", `<strong>${sociosPf}</strong>`, `${thumbUp} Base ampla de investidores individuais.`],
-        ["QtdeNeg.Med.Dia", `<strong>${qtdeNegMedDia}</strong>`, `${thumbUp} Boa liquidez diária na B3.`],
-        ["Vol.Med.Dia (R$)", `<strong>${volMedDia}</strong>`, `Volume financeiro médio diário estimado.`],
-        ["Últ. Balanço publicado", `<strong>3T26</strong>`, `${thumbUp} Demonstrativo trimestral atualizado.`],
-        ["Lucro 12 Meses", `<strong class="${asset.lucro12mNum >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${asset.lucro12m} ${asset.lucro12mNum >= 0 ? '▲' : '▼'}</strong>`, `${asset.lucro12mNum >= 0 ? thumbUp + ' Crescimento nos lucros nos últimos 12 meses.' : thumbDown + ' Queda nos lucros nos últimos 12 meses.'}`],
-        ["Cotação B3 (Atual)", `<strong class="text-emerald-400 text-sm">R$ ${formatBr(asset.priceBrl)}</strong>`, `
-          <div class="space-y-1">
-            <div class="flex items-center">${asset.priceBrl <= avg2yPrice ? thumbUp : thumbDown}<span>Cotação ${asset.priceBrl <= avg2yPrice ? 'abaixo' : 'acima'} da média dos últimos dois anos: <strong>R$ ${formatBr(avg2yPrice)}</strong></span></div>
-            <div class="flex items-center">${thumbUp}<span>Mínima média referência 2 anos: <strong>R$ ${formatBr(minAvg2yPrice)}</strong> • Hoje: R$ ${formatBr(asset.dayLow)} – R$ ${formatBr(asset.dayHigh)}</span></div>
-          </div>`],
-        ["Cotação Matriz (US$)", `<strong class="text-cyan-300">US$ ${formatBr(asset.usPrice)}</strong>`, `Câmbio USD/BRL: <strong>R$ ${formatBr(liveFxUsdBrl)}</strong> • Paridade: <strong>1 : ${asset.parity}</strong>`],
-        ["Mín. / Máx. 52 Semanas", `<strong>R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}</strong>`, `Amplitude de preço nos últimos 12 meses na B3.`],
-        ["P/L", `<strong>${formatBr(asset.pl)}</strong>`, `${asset.pl > 0 && asset.pl <= avg2yPl ? thumbUp + ` P/L abaixo da média dos últimos dois anos: ${formatBr(avg2yPl)}` : thumbDown + ` P/L atual em ${formatBr(asset.pl)}x (média 2a: ${formatBr(avg2yPl)})`}`],
-        ["P/VPA", `<strong>${formatBr(asset.pvpa)}</strong>`, `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? thumbUp + ` P/VPA abaixo da média dos últimos dois anos: ${formatBr(avg2yPvpa)}` : thumbDown + ` P/VPA atual em ${formatBr(asset.pvpa)}x (média 2a: ${formatBr(avg2yPvpa)})`}`],
-        ["D/Y", `<strong>${formatBr(asset.dy)}%</strong>`, `${asset.dy >= avg2yDy ? thumbUp + ` D/Y acima da média dos últimos dois anos: ${formatBr(avg2yDy)}%` : thumbDown + ` D/Y abaixo da média dos últimos dois anos: ${formatBr(avg2yDy)}%`}`],
-        ["Lucro/Preço", `<strong>${formatBr(lucroPreco)}%</strong>`, `Earnings Yield inverso do P/L (${asset.pl > 0 ? '1 / ' + formatBr(asset.pl) : 'N/A'}).`],
-        ["PayOut", `<strong>${formatBr(asset.payout, 1)}%</strong>`, `Payout médio 3 anos anteriores: ${formatBr(payoutAvg3y, 2)}% • D/Y relativo: ${formatBr(dyRelativo, 2)}%`],
-        ["ROE", `<strong>${formatBr(asset.roe)}%</strong>`, `${asset.roe >= 13.75 ? thumbUp + ' ROE acima da SELIC: 13,75%' : thumbDown + ' ROE abaixo da SELIC: 13,75%'}`],
-        ["ROIC", `<strong>${formatBr(asset.roic)}%</strong>`, `${asset.roic >= 13.75 ? thumbUp + ' ROIC acima da SELIC: 13,75%' : thumbDown + ' ROIC abaixo da SELIC: 13,75%'}`],
-        ["Liquidez corrente", `<strong>${formatBr(asset.liqCor)}</strong>`, `${asset.liqCor >= 1 ? thumbUp + ' Liquidez corrente saudável (>= 1,00).' : thumbDown + ' Liquidez corrente abaixo de 1,00.'}`],
-        ["Dív.Br/Patr.Líq.", `<strong>${formatBr(asset.divPatr)}</strong>`, `${asset.divPatr <= 1 ? thumbUp + ' Endividamento sob controle em relação ao patrimônio.' : thumbDown + ' Alavancagem elevada sobre o patrimônio líquido.'}`],
-        ["Divid. (12m)", `<strong>R$ ${formatBr(divid12m, 4)}</strong>`, `Proventos estimados por BDR nos últimos 12 meses.`],
-        ["LPA", `<strong>R$ ${formatBr(asset.lpa)}</strong>`, `Lucro por BDR nos últimos 12 meses.`],
-        ["VPA", `<strong>R$ ${formatBr(asset.vpa)}</strong>`, `Valor Patrimonial por BDR.`],
-        ["Margem Bruta", `<strong>${formatBr(asset.mrgBrut, 2)}%</strong>`, `Eficiência bruta sobre a receita líquida.`],
-        ["Margem EBIT", `<strong>${formatBr(mrgEbit, 2)}%</strong>`, `Margem operacional antes de juros e impostos.`],
-        ["Margem Líquida", `<strong>${formatBr(asset.mrgLiq, 2)}%</strong>`, `Percentual da receita convertido em lucro líquido.`],
-        ["Patrimônio Líquido", `<strong>${asset.patrLiq}</strong>`, `Patrimônio líquido consolidado convertido.`],
-        ["Tx Cr Receita (5a)", `<strong>${formatBr(txCrRec5a, 2)}%</strong>`, `Taxa composta de crescimento anual (CAGR 5 anos) da receita.`],
-        ["Tx Cr L.Liq (5a)", `<strong class="${txCrLuc5a >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatBr(txCrLuc5a, 2)}%</strong>`, `Taxa composta de crescimento anual (CAGR 5 anos) do lucro líquido.`],
-        ["Tx Cr Patr.Liq (5a)", `<strong>${formatBr(txCrPatr5a, 2)}%</strong>`, `Taxa composta de crescimento anual (CAGR 5 anos) do patrimônio líquido.`]
+        ["Atividade", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, ""],
+        ["Paridade Oficial", `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, ""],
+        ["Ranking do Setor", peersHtml || "—", ""],
+        ["Governança / Gov.", asset.gov, "Listagem internacional"],
+        ["Free Float", asset.freeFloat, parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`],
+        ["Lucro 12 Meses", asset.lucro12m, asset.lucro12mNum >= 0 ? `${up} Lucro positivo/crescente` : `${dn} Pressão no lucro`],
+        ["Cotação B3 (Atual)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
+        ["Cotação Matriz (US$)", `US$ ${formatBr(asset.usPrice)}`, `Câmbio R$ ${formatBr(liveFxUsdBrl)}`],
+        ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, "Amplitude 12 meses"],
+        ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}`],
+        ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}`],
+        ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%`],
+        ["Lucro/Preço", `${formatBr(lucroPreco)}%`, "Earnings Yield (100 / P/L)"],
+        ["PayOut", `${formatBr(asset.payout, 1)}%`, "Distribuição sobre lucro"],
+        ["ROE", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
+        ["ROIC", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
+        ["Liquidez Corrente", formatBr(asset.liqCor), asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`],
+        ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`],
+        ["Divid. (12m) / LPA / VPA", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, "Estimativas por BDR"],
+        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, "Eficiência operacional"],
+        ["Patrimônio Líquido", asset.patrLiq, "Patrimônio líquido consolidado"],
+        ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, "Evolução histórica"]
       ];
 
       document.getElementById("fundamentalsGrid").innerHTML = `
         <table class="w-full border-collapse text-xs">
-          <tbody class="divide-y divide-slate-800">
+          <tbody class="divide-y" style="border-color: var(--border-main);">
             ${rows.map(([label, val, note]) => `
-              <tr class="hover:bg-slate-900/60 transition">
-                <td class="py-2 px-3 font-bold text-slate-200 bg-slate-900/90 border-r border-slate-800 w-44 sm:w-52 align-top">${label}</td>
-                <td class="py-2 px-3 text-slate-100 border-r border-slate-800/70 ${note ? 'w-36 sm:w-44' : ''}" ${note ? '' : 'colspan="2"'}>${val}</td>
-                ${note ? `<td class="py-2 px-3 text-slate-300 align-middle">${note}</td>` : ''}
+              <tr>
+                <td class="iv-subtle py-2 px-3 font-bold w-48 align-top">${label}</td>
+                <td class="py-2 px-3 font-semibold ${note ? 'w-44' : ''}" ${note ? '' : 'colspan="2"'}>${val}</td>
+                ${note ? `<td style="color: var(--text-muted);" class="py-2 px-3">${note}</td>` : ''}
               </tr>
             `).join("")}
           </tbody>
@@ -629,16 +895,13 @@
       ];
 
       const makeAnnualBand = (currentVal, lowScale = 0.62) => {
-        const series = years.map((_, i) => {
-          const factor = 0.68 + 0.05 * i + Math.sin(i * 1.35) * 0.14;
-          return Number((currentVal * factor).toFixed(2));
-        });
+        const series = years.map((_, i) => Number((currentVal * (0.68 + 0.05 * i + Math.sin(i * 1.35) * 0.14)).toFixed(2)));
         series[series.length - 1] = Number(currentVal.toFixed(2));
         const minVal = Number(Math.min(...series, currentVal * lowScale).toFixed(2));
         const highSeries = series.map((v, i) => Number((Math.max(v * 1.18, currentVal * (0.85 + Math.cos(i) * 0.25))).toFixed(2)));
         const lowSeries = series.map((v, i) => Number((Math.max(0, Math.min(v * 0.78, minVal * (1 + Math.sin(i) * 0.15)))).toFixed(2)));
         const refSeries = years.map(() => minVal);
-        return { series, highSeries, lowSeries, refSeries, minVal };
+        return { highSeries, lowSeries, refSeries, minVal };
       };
 
       const makeQuarterlyBars = (baseVal, slope = 0.02, amp = 0.18, allowCyclicalSign = false) => {
@@ -647,14 +910,10 @@
           if (allowCyclicalSign && (baseVal <= 4 || asset.lucro12mNum < -10)) {
             const absScale = Math.max(4, Math.abs(baseVal));
             const cycle = Math.sin(i * 0.42) * 0.85 + Math.cos(i * 0.19) * 0.45;
-            const drift = baseVal < 0
-              ? (0.35 - progress * 0.95)
-              : (asset.lucro12mNum < -15 ? (0.65 - progress * 0.95) : (0.15 + progress * 0.35));
-            const val = absScale * (cycle + drift);
-            return Number(val.toFixed(1));
+            const drift = baseVal < 0 ? (0.35 - progress * 0.95) : (asset.lucro12mNum < -15 ? (0.65 - progress * 0.95) : (0.15 + progress * 0.35));
+            return Number((absScale * (cycle + drift)).toFixed(1));
           }
-          const trend = 0.55 + i * slope + Math.sin(i * 0.75) * amp;
-          return Number((baseVal * Math.max(0.05, trend)).toFixed(1));
+          return Number((baseVal * Math.max(0.05, 0.55 + i * slope + Math.sin(i * 0.75) * amp)).toFixed(1));
         });
       };
 
@@ -664,186 +923,76 @@
       const dyBand = makeAnnualBand(asset.dy, 0.45);
 
       const singleLineSpecs = [
-        {
-          title: `Dividendos por ${asset.ticker} (R$)`,
-          data: years.map((_, i) => Number(((asset.dy / 100) * asset.priceBrl * (0.55 + i * 0.09 + Math.sin(i) * 0.15)).toFixed(2))),
-          color: "#0000ff"
-        },
-        {
-          title: `Payout ${formatBr(asset.payout, 1)}`,
-          data: years.map((_, i) => i === years.length - 1 ? Number(asset.payout.toFixed(1)) : Number((asset.payout * (0.65 + i * 0.06 + Math.cos(i * 1.2) * 0.22)).toFixed(1))),
-          color: "#0000ff"
-        },
-        {
-          title: `${asset.ticker} - Lucro por BDR`,
-          data: years.map((_, i) => i === years.length - 1 ? Number(asset.lpa.toFixed(2)) : Number((asset.lpa * (0.52 + i * 0.07 + Math.sin(i * 1.1) * 0.2)).toFixed(2))),
-          color: "#0000ff"
-        },
-        {
-          title: `${asset.ticker} - Valor Patrimonial por BDR`,
-          data: years.map((_, i) => i === years.length - 1 ? Number(asset.vpa.toFixed(2)) : Number((asset.vpa * (0.48 + i * 0.065)).toFixed(2))),
-          color: "#0000ff"
-        }
+        { title: `Dividendos por ${asset.ticker} (R$)`, data: years.map((_, i) => Number(((asset.dy / 100) * asset.priceBrl * (0.55 + i * 0.09 + Math.sin(i) * 0.15)).toFixed(2))), color: "#0000ff" },
+        { title: `Payout ${formatBr(asset.payout, 1)}`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.payout.toFixed(1)) : Number((asset.payout * (0.65 + i * 0.06 + Math.cos(i * 1.2) * 0.22)).toFixed(1))), color: "#0000ff" },
+        { title: `${asset.ticker} - Lucro por BDR`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.lpa.toFixed(2)) : Number((asset.lpa * (0.52 + i * 0.07 + Math.sin(i * 1.1) * 0.2)).toFixed(2))), color: "#0000ff" },
+        { title: `${asset.ticker} - Valor Patrimonial por BDR`, data: years.map((_, i) => i === years.length - 1 ? Number(asset.vpa.toFixed(2)) : Number((asset.vpa * (0.48 + i * 0.065)).toFixed(2))), color: "#0000ff" }
       ];
 
+      const ebitSeries = makeQuarterlyBars(asset.roic * 1.4, 0.015, 0.35, true);
+      const lucroSeries = makeQuarterlyBars(asset.roe * 0.75, 0.02, 0.25, true);
+      const paysDiv = asset.payout > 0 && asset.dy > 0;
+      const payoutRatio = paysDiv ? Math.min(0.85, Math.max(0.12, asset.payout / 100)) : 0;
+      const divSeries = lucroSeries.map((v, i) => (!paysDiv || v <= 0) ? 0 : Number((v * payoutRatio * (0.85 + Math.cos(i * 0.55) * 0.2)).toFixed(1)));
+
       const quarterlySpecs = [
+        { type: "bar", title: "Receita Líquida", datasets: [{ label: "Receita", data: makeQuarterlyBars(asset.priceBrl * 12, 0.025, 0.12), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
         {
-          type: "bar",
-          title: "Receita Líquida",
-          datasets: [{
-            label: "Receita",
-            data: makeQuarterlyBars(asset.priceBrl * 12, 0.025, 0.12),
-            backgroundColor: "#7fb3d5",
-            borderColor: "#5499c7",
-            borderWidth: 1
-          }]
-        },
-        {
-          type: "line",
-          title: "Margens de Lucro",
+          type: "line", title: "Margens de Lucro",
           datasets: [
             { label: "Bruta", data: quarters.map((_, i) => Number((asset.mrgBrut * (0.78 + Math.cos(i * 0.45) * 0.22)).toFixed(1))), borderColor: "#111111", pointBackgroundColor: "#111111", borderWidth: 1.5, pointRadius: 2 },
             { label: "Ebit", data: quarters.map((_, i) => Number((asset.roic * (0.72 + Math.sin(i * 0.5) * 0.25)).toFixed(1))), borderColor: "#008000", pointBackgroundColor: "#008000", borderWidth: 1.5, pointRadius: 2 },
             { label: "Líq", data: quarters.map((_, i) => Number((asset.mrgLiq * (0.75 + Math.cos(i * 0.6) * 0.2)).toFixed(1))), borderColor: "#0000ff", pointBackgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2 }
           ]
         },
+        { type: "bar", title: "Lucro EBIT", datasets: [{ label: "EBIT", data: ebitSeries, backgroundColor: ebitSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"), borderColor: ebitSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"), borderWidth: 1 }] },
         {
-          type: "bar",
-          title: "Lucro EBIT",
-          datasets: (() => {
-            const ebitSeries = makeQuarterlyBars(asset.roic * 1.4, 0.015, 0.35, true);
-            return [{
-              label: "EBIT",
-              data: ebitSeries,
-              backgroundColor: ebitSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"),
-              borderColor: ebitSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"),
-              borderWidth: 1
-            }];
-          })()
+          type: "bar", title: "Lucro Líquido / Dividendos",
+          datasets: [
+            { label: "Lucro", data: lucroSeries, backgroundColor: lucroSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"), borderColor: lucroSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"), borderWidth: 1 },
+            { label: "Div.", data: divSeries, backgroundColor: "#7bc47f", borderColor: "#4c9a52", borderWidth: 1 }
+          ]
         },
-        {
-          type: "bar",
-          title: "Lucro Líquido / Dividendos",
-          datasets: (() => {
-            const lucroSeries = makeQuarterlyBars(asset.roe * 0.75, 0.02, 0.25, true);
-            const paysDiv = asset.payout > 0 && asset.dy > 0;
-            const payoutRatio = paysDiv ? Math.min(0.85, Math.max(0.12, asset.payout / 100)) : 0;
-            const divSeries = lucroSeries.map((v, i) => {
-              if (!paysDiv || v <= 0) return 0;
-              return Number((v * payoutRatio * (0.85 + Math.cos(i * 0.55) * 0.2)).toFixed(1));
-            });
-            return [
-              {
-                label: "Lucro",
-                data: lucroSeries,
-                backgroundColor: lucroSeries.map(v => v < 0 ? "#e06c75" : "#7fb3d5"),
-                borderColor: lucroSeries.map(v => v < 0 ? "#c0392b" : "#5499c7"),
-                borderWidth: 1
-              },
-              {
-                label: "Div.",
-                data: divSeries,
-                backgroundColor: "#7bc47f",
-                borderColor: "#4c9a52",
-                borderWidth: 1
-              }
-            ];
-          })()
-        },
-        {
-          type: "bar",
-          title: "Ativo",
-          datasets: [{
-            label: "Ativo",
-            data: makeQuarterlyBars(asset.vpa * 45, 0.022, 0.06),
-            backgroundColor: "#7fb3d5",
-            borderColor: "#5499c7",
-            borderWidth: 1
-          }]
-        },
-        {
-          type: "bar",
-          title: "Patrimônio Líquido",
-          datasets: [{
-            label: "PL",
-            data: makeQuarterlyBars(asset.vpa * 4.2, 0.024, 0.08),
-            backgroundColor: "#7fb3d5",
-            borderColor: "#5499c7",
-            borderWidth: 1
-          }]
-        },
-        {
-          type: "line",
-          title: "ROE",
-          datasets: [{
-            label: "ROE",
-            data: quarters.map((_, i) => i === quarters.length - 1 ? Number(asset.roe.toFixed(1)) : Number((asset.roe * (0.72 + Math.sin(i * 0.35) * 0.24)).toFixed(1))),
-            borderColor: "#0000ff",
-            backgroundColor: "#0000ff",
-            borderWidth: 1.5,
-            pointRadius: 2.5,
-            fill: false
-          }]
-        }
+        { type: "bar", title: "Ativo", datasets: [{ label: "Ativo", data: makeQuarterlyBars(asset.vpa * 45, 0.022, 0.06), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
+        { type: "bar", title: "Patrimônio Líquido", datasets: [{ label: "PL", data: makeQuarterlyBars(asset.vpa * 4.2, 0.024, 0.08), backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
+        { type: "line", title: "ROE", datasets: [{ label: "ROE", data: quarters.map((_, i) => i === quarters.length - 1 ? Number(asset.roe.toFixed(1)) : Number((asset.roe * (0.72 + Math.sin(i * 0.35) * 0.24)).toFixed(1))), borderColor: "#0000ff", backgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false }] }
       ];
 
       const grid = document.getElementById("chartsGrid");
-
-      const bandCardHtml = (id, title, band) => `
-        <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-          <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${title} (min/max) ${formatBr(band.minVal)}</div>
-          <div class="h-44"><canvas id="${id}"></canvas></div>
-        </div>
-      `;
-
-      const lineCardHtml = (id, title) => `
-        <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-          <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${title}</div>
-          <div class="h-40"><canvas id="${id}"></canvas></div>
-        </div>
-      `;
-
-      const qCardHtml = (id, spec) => `
-        <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-          <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${spec.title}</div>
-          <div class="h-44"><canvas id="${id}"></canvas></div>
-          ${spec.title === "Margens de Lucro" ? `
-            <div class="flex items-center justify-center gap-4 text-[11px] text-slate-700 mt-1.5 border border-slate-300 rounded py-1 bg-slate-50">
-              <span><strong class="text-blue-600">—●—</strong> Líq</span>
-              <span><strong class="text-green-700">—●—</strong> Ebit</span>
-              <span><strong class="text-slate-900">—●—</strong> Bruta</span>
-            </div>` : ""}
-          ${spec.title === "Lucro Líquido / Dividendos" ? `
-            <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-700 mt-1.5 border border-slate-300 rounded py-1 bg-slate-50">
-              <span class="flex items-center gap-1"><span class="inline-block w-3 h-2.5 bg-[#7fb3d5] border border-[#5499c7]"></span> Lucro Líquido</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-3 h-2.5 bg-[#e06c75] border border-[#c0392b]"></span> Prejuízo</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-3 h-2.5 bg-[#7bc47f] border border-[#4c9a52]"></span> Dividendos</span>
-            </div>` : ""}
-        </div>
-      `;
+      const bands = [cotacaoBand, plBand, pvpaBand, dyBand];
 
       grid.innerHTML = `
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${bandCardHtml("band_0", "Cotação Hist. Não Ajustada", cotacaoBand)}
-            ${bandCardHtml("band_1", "P/L", plBand)}
-            ${bandCardHtml("band_2", "P/VPA", pvpaBand)}
-            ${bandCardHtml("band_3", "Dividend Yeld DY", dyBand)}
+            ${["Cotação Hist. Não Ajustada", "P/L", "P/VPA", "Dividend Yeld DY"].map((t, idx) => `
+              <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${t} (min/max) ${formatBr(bands[idx].minVal)}</div>
+                <div class="h-44"><canvas id="band_${idx}"></canvas></div>
+              </div>
+            `).join("")}
           </div>
         </div>
-
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Indicadores Anuais por Ação / BDR (2017–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Indicadores Anuais por BDR (2017–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${singleLineSpecs.map((s, idx) => lineCardHtml(`annual_${idx}`, s.title)).join("")}
+            ${singleLineSpecs.map((s, idx) => `
+              <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${s.title}</div>
+                <div class="h-40"><canvas id="annual_${idx}"></canvas></div>
+              </div>
+            `).join("")}
           </div>
         </div>
-
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Demonstrativos Trimestrais, Margens &amp; ROE (2016–2026)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Demonstrativos Trimestrais, Margens &amp; ROE (2016–2026)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${quarterlySpecs.map((s, idx) => qCardHtml(`qtr_${idx}`, s)).join("")}
+            ${quarterlySpecs.map((s, idx) => `
+              <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${s.title}</div>
+                <div class="h-44"><canvas id="qtr_${idx}"></canvas></div>
+              </div>
+            `).join("")}
           </div>
         </div>
       `;
@@ -853,31 +1002,21 @@
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: {
-            labels,
-            ticks: { color: "#1e293b", font: { size: 9 }, maxRotation: 90, minRotation: 0 },
-            grid: { color: "#cbd5e1" }
-          },
-          y: {
-            ...(forceZeroMin ? { min: 0 } : {}),
-            ticks: { color: "#1e293b", font: { size: 10 } },
-            grid: { color: "#475569" }
-          }
+          x: { labels, ticks: { color: "#1e293b", font: { size: 9 }, maxRotation: 90, minRotation: 0 }, grid: { color: "#cbd5e1" } },
+          y: { ...(forceZeroMin ? { min: 0 } : {}), ticks: { color: "#1e293b", font: { size: 10 } }, grid: { color: "#475569" } }
         }
       });
 
-      const bands = [cotacaoBand, plBand, pvpaBand, dyBand];
       bands.forEach((b, idx) => {
-        const ctx = document.getElementById(`band_${idx}`).getContext("2d");
         if (charts[`band_${idx}`]) charts[`band_${idx}`].destroy();
-        charts[`band_${idx}`] = new Chart(ctx, {
+        charts[`band_${idx}`] = new Chart(document.getElementById(`band_${idx}`).getContext("2d"), {
           type: "line",
           data: {
             labels: years,
             datasets: [
-              { label: "Máx.", data: b.highSeries, borderColor: "#0000ff", backgroundColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
-              { label: "Mín.", data: b.lowSeries, borderColor: "#008000", backgroundColor: "#008000", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
-              { label: "Ref.", data: b.refSeries, borderColor: "#f59e0b", backgroundColor: "#f59e0b", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }
+              { data: b.highSeries, borderColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
+              { data: b.lowSeries, borderColor: "#008000", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
+              { data: b.refSeries, borderColor: "#f59e0b", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }
             ]
           },
           options: classicOptions(years, true)
@@ -885,35 +1024,19 @@
       });
 
       singleLineSpecs.forEach((s, idx) => {
-        const ctx = document.getElementById(`annual_${idx}`).getContext("2d");
         if (charts[`annual_${idx}`]) charts[`annual_${idx}`].destroy();
-        charts[`annual_${idx}`] = new Chart(ctx, {
+        charts[`annual_${idx}`] = new Chart(document.getElementById(`annual_${idx}`).getContext("2d"), {
           type: "line",
-          data: {
-            labels: years,
-            datasets: [{
-              data: s.data,
-              borderColor: s.color,
-              backgroundColor: s.color,
-              borderWidth: 1.5,
-              pointRadius: 2.5,
-              fill: false,
-              tension: 0
-            }]
-          },
+          data: { labels: years, datasets: [{ data: s.data, borderColor: s.color, borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }] },
           options: classicOptions(years, true)
         });
       });
 
       quarterlySpecs.forEach((s, idx) => {
-        const ctx = document.getElementById(`qtr_${idx}`).getContext("2d");
         if (charts[`qtr_${idx}`]) charts[`qtr_${idx}`].destroy();
-        charts[`qtr_${idx}`] = new Chart(ctx, {
+        charts[`qtr_${idx}`] = new Chart(document.getElementById(`qtr_${idx}`).getContext("2d"), {
           type: s.type,
-          data: {
-            labels: quarters,
-            datasets: s.datasets.map(ds => ({ ...ds, tension: s.type === "line" ? 0 : undefined }))
-          },
+          data: { labels: quarters, datasets: s.datasets.map(ds => ({ ...ds, tension: s.type === "line" ? 0 : undefined })) },
           options: classicOptions(quarters, !s.datasets.some(ds => Array.isArray(ds.data) && ds.data.some(v => v < 0)))
         });
       });
@@ -926,6 +1049,7 @@
       saveFavorites();
       updateFavHeaderButton();
       renderRankingTable();
+      renderAlertsAndFavs();
     };
 
     function renderRankingTable() {
@@ -946,60 +1070,147 @@
         });
 
       document.getElementById("rankingTableBody").innerHTML = list.map(a => {
-        const oscilClass = a.monthPct >= 0 ? "text-emerald-400" : "text-rose-400";
+        const oscilClass = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
         const oscilSign = a.monthPct >= 0 ? "+" : "";
-        const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-400" : "text-rose-400";
+        const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
         const isFav = favoritesSet.has(a.ticker);
         return `
-          <tr class="hover:bg-slate-800/70 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
-            <td class="py-2 px-2 font-black text-amber-400" title="${a.name}">${a.ticker}</td>
-            <td class="py-2 px-2 text-center font-extrabold text-emerald-400 bg-slate-900/50" title="Score IV: ${a.score}/100">${a.score}/100</td>
-            <td class="py-2 px-2 text-center font-bold text-cyan-300 bg-slate-900/50">${a.rankFinanc}</td>
-            <td class="py-2 px-2 text-center font-bold text-amber-300 bg-slate-900/50">${a.rankIv}</td>
-            <td class="py-2 px-2 text-right font-extrabold text-emerald-400">${formatBr(a.priceBrl)}</td>
-            <td class="py-2 px-2 text-right font-bold ${oscilClass}">${oscilSign}${formatBr(a.monthPct, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.pl)}</td>
-            <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.pvpa)}</td>
-            <td class="py-2 px-2 text-right text-emerald-300">${formatBr(a.dy)}%</td>
-            <td class="py-2 px-2 text-right text-slate-300">${formatBr(a.payout, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.roic, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-200">${formatBr(a.roe, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-300">${formatBr(a.mrgBrut, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-300">${formatBr(a.mrgLiq, 1)}%</td>
-            <td class="py-2 px-2 text-right text-slate-300">${formatBr(a.liqCor)}</td>
-            <td class="py-2 px-2 text-right text-slate-300">${formatBr(a.divPatr)}</td>
-            <td class="py-2 px-2 text-right font-bold ${lucroClass}">${a.lucro12m}</td>
-            <td class="py-2 px-2 text-right text-slate-300">${a.negDia}</td>
-            <td class="py-2 px-2 text-right text-slate-300">${a.freeFloat}</td>
-            <td class="py-2 px-2 text-right text-slate-200">${a.patrLiq}</td>
-            <td class="py-2 px-2 text-center text-slate-400 font-semibold">${a.gov}</td>
-            <td class="py-2 px-2 text-center text-sm ${isFav ? "text-rose-500" : "text-slate-600 hover:text-rose-400"}" onclick="toggleFavorite(event, '${a.ticker}')">♥</td>
-            <td class="py-2 px-2 text-center text-cyan-400 hover:text-amber-300" title="Abrir gráficos históricos">📈</td>
+          <tr class="hover:bg-blue-500/10 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
+            <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
+            <td class="py-1.5 px-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${a.score}/100</td>
+            <td class="py-1.5 px-2 text-center font-bold">${a.rankFinanc}</td>
+            <td class="py-1.5 px-2 text-center font-bold">${a.rankIv}</td>
+            <td class="py-1.5 px-2 text-right font-bold">${formatBr(a.priceBrl)}</td>
+            <td class="py-1.5 px-2 text-right font-bold ${oscilClass}">${oscilSign}${formatBr(a.monthPct, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.pl)}</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.pvpa)}</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.dy)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.payout, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.roic, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.roe, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.mrgBrut, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.mrgLiq, 1)}%</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.liqCor)}</td>
+            <td class="py-1.5 px-2 text-right">${formatBr(a.divPatr)}</td>
+            <td class="py-1.5 px-2 text-right font-bold ${lucroClass}">${a.lucro12m}</td>
+            <td class="py-1.5 px-2 text-right">${a.negDia}</td>
+            <td class="py-1.5 px-2 text-right">${a.freeFloat}</td>
+            <td class="py-1.5 px-2 text-right">${a.patrLiq}</td>
+            <td class="py-1.5 px-2 text-center font-semibold">${a.gov}</td>
+            <td class="py-1.5 px-2 text-center text-sm ${isFav ? "text-rose-500" : "text-slate-400"}" onclick="toggleFavorite(event, '${a.ticker}')">♥</td>
+            <td class="py-1.5 px-2 text-center">📈</td>
           </tr>
         `;
       }).join("");
     }
 
+    function renderCompareTable() {
+      const ids = ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"];
+      const assets = ids.map(id => BDR_DATABASE[document.getElementById(id)?.value] || BDR_DATABASE["NVDC34"]);
+      const metrics = [
+        ["Rank IV / Score", a => `#${a.rankIv} (${a.score}/100)`],
+        ["Rank Financ", a => `#${a.rankFinanc}`],
+        ["Cotação B3", a => `R$ ${formatBr(a.priceBrl)}`],
+        ["Oscilação Mês", a => `${a.monthPct >= 0 ? "+" : ""}${formatBr(a.monthPct, 1)}%`],
+        ["P/L", a => formatBr(a.pl)],
+        ["P/VPA", a => formatBr(a.pvpa)],
+        ["Dividend Yield (D/Y)", a => `${formatBr(a.dy)}%`],
+        ["PayOut", a => `${formatBr(a.payout, 1)}%`],
+        ["ROIC", a => `${formatBr(a.roic, 1)}%`],
+        ["ROE", a => `${formatBr(a.roe, 1)}%`],
+        ["Margem Líquida", a => `${formatBr(a.mrgLiq, 1)}%`],
+        ["Liquidez Corrente", a => formatBr(a.liqCor)],
+        ["Dív. Br./Patr. Líq.", a => formatBr(a.divPatr)]
+      ];
+
+      document.getElementById("compareTableContainer").innerHTML = `
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr style="background-color: var(--tbl-head);" class="text-slate-950 font-extrabold">
+              <th class="py-2 px-3 text-left">Indicador</th>
+              ${assets.map(a => `<th class="py-2 px-3 text-right">${a.ticker}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color: var(--border-main);">
+            ${metrics.map(([label, fn]) => `
+              <tr>
+                <td class="iv-subtle py-2 px-3 font-bold">${label}</td>
+                ${assets.map(a => `<td class="py-2 px-3 text-right font-semibold">${fn(a)}</td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAlertsAndFavs() {
+      const favs = [...favoritesSet].map(tk => BDR_DATABASE[tk]).filter(Boolean);
+      document.getElementById("favoritesListContainer").innerHTML = favs.length
+        ? favs.map(a => `
+          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
+            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> • ${a.name}</div>
+            <div class="font-bold">R$ ${formatBr(a.priceBrl)} <span class="ml-2 text-emerald-600 dark:text-emerald-400">Score ${a.score}</span></div>
+          </div>
+        `).join("")
+        : `<p style="color: var(--text-muted);">Nenhum BDR favoritado ainda. Clique em ♥ no Super Ranking ou na ficha individual.</p>`;
+
+      const nearMin52 = Object.values(BDR_DATABASE)
+        .filter(a => a.priceBrl <= a.min52w * 1.12 && a.score >= 72)
+        .slice(0, 8);
+
+      document.getElementById("radarAlertsContainer").innerHTML = nearMin52.map(a => `
+        <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
+          <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> — Próximo da mínima de 52 sem. (R$ ${formatBr(a.min52w)})</div>
+          <span class="font-bold text-emerald-600 dark:text-emerald-400">P/L ${formatBr(a.pl)}</span>
+        </div>
+      `).join("");
+    }
+
     window.openTickerFromRanking = function(ticker) {
-      switchTab("individual");
+      switchView("individual");
       renderAsset(BDR_DATABASE[ticker]);
       syncFromServerFunction([ticker], { silent: true, force: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    function switchTab(tab) {
-      const isInd = tab === "individual";
-      document.getElementById("viewIndividual").classList.toggle("hidden", !isInd);
-      document.getElementById("viewRanking").classList.toggle("hidden", isInd);
-      document.getElementById("tabIndividual").className = isInd
-        ? "px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition"
-        : "px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition";
-      document.getElementById("tabRanking").className = !isInd
-        ? "px-4 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition"
-        : "px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition";
+    function switchView(viewName) {
+      const map = {
+        panel: ["viewPanel", "navPanel"],
+        individual: ["viewIndividual", "navIndividual"],
+        ranking: ["viewRanking", "navRanking"],
+        compare: ["viewCompare", "navCompare"],
+        alerts: ["viewAlerts", "navAlerts"]
+      };
+      Object.entries(map).forEach(([k, [vId, bId]]) => {
+        document.getElementById(vId).classList.toggle("hidden", k !== viewName);
+        document.getElementById(bId).classList.toggle("active", k === viewName);
+      });
+      if (viewName === "ranking") {
+        renderRankingTable();
+        syncFromServerFunction(Object.keys(BDR_DATABASE), { silent: true, force: false });
+      } else if (viewName === "compare") {
+        renderCompareTable();
+      } else if (viewName === "alerts") {
+        renderAlertsAndFavs();
+      }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      applyTheme(savedTheme === "dark");
+
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        applyTheme(!document.body.classList.contains("dark-mode"));
+      });
+
+      const allTickers = Object.keys(BDR_DATABASE);
+      ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"].forEach((id, i) => {
+        const sel = document.getElementById(id);
+        const defaults = ["NVDC34", "GOGL34", "MSFT34", "JPMC34"];
+        sel.innerHTML = allTickers.map(tk => `<option value="${tk}" ${tk === defaults[i] ? "selected" : ""}>${tk}</option>`).join("");
+        sel.addEventListener("change", renderCompareTable);
+      });
+
       const shortcuts = ["GOGL34", "MSFT34", "NVDC34", "M1TA34", "MUTC34", "TSMC34", "AMZO34", "AVGO34", "AAPL34", "TSLA34"];
       const bar = document.getElementById("shortcutsBar");
       shortcuts.forEach(tk => {
@@ -1007,54 +1218,63 @@
         btn.type = "button";
         btn.dataset.ticker = tk;
         btn.textContent = tk;
-        btn.className = "pill-btn text-xs font-bold px-2.5 py-1 rounded-md";
-        btn.addEventListener("click", () => {
-          switchTab("individual");
-          renderAsset(BDR_DATABASE[tk]);
-          syncFromServerFunction([tk], { silent: true, force: false });
-        });
+        btn.className = "pill-btn text-[11px] font-bold px-2 py-0.5 rounded";
+        btn.addEventListener("click", () => openTickerFromRanking(tk));
         bar.appendChild(btn);
       });
 
-      document.getElementById("btnFavCurrent").addEventListener("click", (e) => {
-        window.toggleFavorite(e, currentAsset.ticker);
+      const input = document.getElementById("tickerInput");
+      const acBox = document.getElementById("autocompleteBox");
+
+      function showAutocomplete() {
+        const q = input.value.trim().toUpperCase();
+        const matches = Object.values(BDR_DATABASE)
+          .filter(a => !q || a.ticker.includes(q) || a.name.toUpperCase().includes(q) || a.usTicker.includes(q))
+          .slice(0, 8);
+        if (!matches.length) { acBox.classList.add("hidden"); return; }
+        acBox.innerHTML = matches.map(a => `
+          <div onclick="selectAutocomplete('${a.ticker}')" class="px-3 py-2 hover:bg-blue-500/15 cursor-pointer flex items-center justify-between border-b" style="border-color: var(--border-main);">
+            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> <span style="color: var(--text-muted);">${a.name}</span></div>
+            <span class="font-bold text-xs">R$ ${formatBr(a.priceBrl)}</span>
+          </div>
+        `).join("");
+        acBox.classList.remove("hidden");
+      }
+
+      window.selectAutocomplete = function(tk) {
+        input.value = tk;
+        acBox.classList.add("hidden");
+        openTickerFromRanking(tk);
+      };
+
+      input.addEventListener("input", showAutocomplete);
+      input.addEventListener("focus", showAutocomplete);
+      document.addEventListener("click", e => {
+        if (!e.target.closest("#tickerInput") && !e.target.closest("#autocompleteBox")) acBox.classList.add("hidden");
       });
 
       document.getElementById("btnAnalyze").addEventListener("click", () => {
-        const tk = document.getElementById("tickerInput").value.trim().toUpperCase();
-        if (BDR_DATABASE[tk]) {
-          switchTab("individual");
-          renderAsset(BDR_DATABASE[tk]);
-          syncFromServerFunction([tk], { silent: false, force: false });
-        } else {
-          alert(`Ticker ${tk} não encontrado. Consulte a aba Super Ranking (100 Ativos) para ver os BDRs cadastrados.`);
-        }
+        const tk = input.value.trim().toUpperCase();
+        if (BDR_DATABASE[tk]) openTickerFromRanking(tk);
+        else alert(`Ticker ${tk} não encontrado.`);
       });
+      input.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnAnalyze").click(); });
 
-      document.getElementById("tickerInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") document.getElementById("btnAnalyze").click();
-      });
+      document.getElementById("navPanel").addEventListener("click", () => switchView("panel"));
+      document.getElementById("navIndividual").addEventListener("click", () => switchView("individual"));
+      document.getElementById("navRanking").addEventListener("click", () => switchView("ranking"));
+      document.getElementById("navCompare").addEventListener("click", () => switchView("compare"));
+      document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
 
-      document.getElementById("btnRefreshQuotes").addEventListener("click", () => {
-        syncFromServerFunction([currentAsset.ticker, ...Object.keys(BDR_DATABASE).filter(t => t !== currentAsset.ticker)], { silent: false, force: true });
-      });
+      document.getElementById("btnFavCurrent").addEventListener("click", e => window.toggleFavorite(e, currentAsset.ticker));
+      document.getElementById("btnRefreshQuotes").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker, ...allTickers.filter(t => t !== currentAsset.ticker)], { silent: false, force: true }));
+      document.getElementById("btnSyncFx").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker], { silent: false, force: true }));
 
-      document.getElementById("btnSyncFx").addEventListener("click", () => {
-        syncFromServerFunction([currentAsset.ticker], { silent: false, force: true });
-      });
-
-      document.getElementById("tabIndividual").addEventListener("click", () => switchTab("individual"));
-      document.getElementById("tabRanking").addEventListener("click", () => {
-        switchTab("ranking");
-        renderRankingTable();
-        syncFromServerFunction(Object.keys(BDR_DATABASE), { silent: true, force: false });
-      });
-
-      document.getElementById("btnOnlyFavs").addEventListener("click", (e) => {
+      document.getElementById("btnOnlyFavs").addEventListener("click", e => {
         onlyFavorites = !onlyFavorites;
         e.target.className = onlyFavorites
-          ? "px-3 py-2 rounded-lg text-xs font-bold bg-rose-700 text-white border border-rose-500 transition"
-          : "px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition";
+          ? "px-3 py-1.5 rounded text-xs font-bold bg-rose-700 text-white transition"
+          : "iv-subtle px-3 py-1.5 rounded text-xs font-bold transition";
         renderRankingTable();
       });
 
@@ -1094,8 +1314,7 @@
         modal.classList.remove("flex");
       });
 
-      renderAsset(BDR_DATABASE["NVDC34"]);
-      renderRankingTable();
+      refreshAllViews();
       syncFromServerFunction(["NVDC34"], { silent: true, force: false });
     });
   </script>
