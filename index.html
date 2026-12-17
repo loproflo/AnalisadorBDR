@@ -691,6 +691,7 @@
       const impliedUsPrice = Number(((priceBrl * parity) / liveFxUsdBrl).toFixed(2));
       const lpa = pl > 0 ? Number((priceBrl / pl).toFixed(2)) : 0;
       const vpa = pvpa > 0 ? Number((priceBrl / pvpa).toFixed(2)) : 0;
+      const div12mRef = Number(((dy / 100) * priceBrl).toFixed(4));
 
       return {
         ticker, usTicker, name, sector, exchange, parity, parityRefDate,
@@ -701,9 +702,13 @@
         freeFloat, freeFloatNum: parseMetricNumber(freeFloat),
         patrLiq, patrLiqNum: parseMetricNumber(patrLiq),
         gov, rankFinanc, rankIv, score, lpa, vpa,
+        lpaRef: lpa,
+        vpaRef: vpa,
+        div12mRef,
         lastSyncTs: 0,
         sourceLabel: "Base Verificada",
-        fundamentalsSource: "Base Verificada"
+        fundamentalsSource: "Base Verificada",
+        multiplesRealtime: false
       };
     }
 
@@ -718,8 +723,14 @@
       if (Number.isFinite(q.min52w) && q.min52w > 0) asset.min52w = q.min52w;
       if (Number.isFinite(q.max52w) && q.max52w > 0) asset.max52w = q.max52w;
       asset.usPrice = Number(((asset.priceBrl * asset.parity) / liveFxUsdBrl).toFixed(2));
-      // Protege múltiplos e fundamentos (P/L, P/VPA, DY, ROIC, ROE, margens, dívida, etc.)
-      // quando apenas a cotação de mercado (priceBrl) é atualizada em tempo real.
+      // Recalcula múltiplos dependentes de preço em tempo real usando LPA, VPA e Divid. 12m de referência
+      const lpaBase = Number.isFinite(asset.lpaRef) ? asset.lpaRef : asset.lpa;
+      const vpaBase = Number.isFinite(asset.vpaRef) ? asset.vpaRef : asset.vpa;
+      const divBase = Number.isFinite(asset.div12mRef) ? asset.div12mRef : ((asset.dy / 100) * asset.priceBrl);
+      if (lpaBase > 0) asset.pl = Number((asset.priceBrl / lpaBase).toFixed(2));
+      if (vpaBase > 0) asset.pvpa = Number((asset.priceBrl / vpaBase).toFixed(2));
+      if (divBase > 0) asset.dy = Number(((divBase / asset.priceBrl) * 100).toFixed(2));
+      asset.multiplesRealtime = true;
       asset.lastSyncTs = ts;
       asset.sourceLabel = "Tempo Real B3";
     }
@@ -1013,10 +1024,10 @@
         ["Cotação B3 (BDR)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}${liveTag}`],
         ["Cotação Implícita EUA", `US$ ${formatBr(asset.usPrice)}`, `Derivada via paridade 1:${asset.parity} e USD R$ ${formatBr(liveFxUsdBrl)}${liveTag}`],
         ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, `Amplitude 12 meses (BDR)${liveTag}`],
-        ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}${fundTag}`],
-        ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}${fundTag}`],
-        ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%${fundTag}`],
-        ["Lucro/Preço", `${formatBr(lucroPreco)}%`, `Earnings Yield (100 / P/L)${fundTag}`],
+        ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}${asset.multiplesRealtime ? liveTag : fundTag}`],
+        ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}${asset.multiplesRealtime ? liveTag : fundTag}`],
+        ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%${asset.multiplesRealtime ? liveTag : fundTag}`],
+        ["Lucro/Preço", `${formatBr(lucroPreco)}%`, `Earnings Yield (100 / P/L)${asset.multiplesRealtime ? liveTag : fundTag}`],
         ["PayOut", `${formatBr(asset.payout, 1)}%`, `Distribuição sobre lucro${fundTag}`],
         ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
         ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
@@ -1552,6 +1563,9 @@
                   target.usPrice = Number(((target.priceBrl * target.parity) / liveFxUsdBrl).toFixed(2));
                   target.lpa = target.pl > 0 ? Number((target.priceBrl / target.pl).toFixed(2)) : 0;
                   target.vpa = target.pvpa > 0 ? Number((target.priceBrl / target.pvpa).toFixed(2)) : 0;
+                  target.lpaRef = target.lpa;
+                  target.vpaRef = target.vpa;
+                  target.div12mRef = Number(((target.dy / 100) * target.priceBrl).toFixed(4));
                   target.sourceLabel = "JSON Atualizado";
                   target.fundamentalsSource = "JSON Atualizado";
                 }
