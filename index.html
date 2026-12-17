@@ -124,15 +124,9 @@
         <button id="btnThemeToggle" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition" title="Alternar entre tema claro e dark mode">
           🌙 Dark Mode
         </button>
-        <button id="btnRefreshQuotes" type="button" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1" title="Atualizar cotações via servidor">
-          <span>↻</span><span>Preços</span>
-        </button>
-        <button id="btnSyncFx" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-white/10 hover:bg-white/20 text-cyan-200 border border-white/20 transition flex items-center gap-1">
+        <div id="fxSyncBadge" class="px-2.5 py-1.5 rounded text-xs font-bold bg-white/10 text-cyan-200 border border-white/20 flex items-center gap-1 select-none" title="Cotação de referência USD/BRL">
           <span>🌐</span><span id="fxHeaderLabel">USD R$ 5,94</span>
-        </button>
-        <button id="btnParityModal" type="button" class="px-2.5 py-1.5 rounded text-xs font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition">
-          Paridade
-        </button>
+        </div>
       </div>
     </div>
 
@@ -242,7 +236,10 @@
 
         <div class="iv-subtle grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg text-xs">
           <div>
-            <div style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Paridade Oficial B3</div>
+            <div class="flex items-center justify-between gap-2">
+              <span style="color: var(--text-muted);" class="uppercase font-semibold text-[10px]">Paridade Oficial B3</span>
+              <button id="btnParityModal" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-600/90 hover:bg-rose-500 text-white transition" title="Abrir calculadora de paridade BDR">Simular</button>
+            </div>
             <div id="assetParityText" class="text-cyan-700 dark:text-cyan-300 font-bold mt-0.5">1 NVDA = 48 NVDC34</div>
           </div>
           <div>
@@ -1565,8 +1562,6 @@
       document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
 
       document.getElementById("btnFavCurrent").addEventListener("click", e => window.toggleFavorite(e, currentAsset.ticker));
-      document.getElementById("btnRefreshQuotes").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker, ...allTickers.filter(t => t !== currentAsset.ticker)], { silent: false, force: true }));
-      document.getElementById("btnSyncFx").addEventListener("click", () => syncFromServerFunction([currentAsset.ticker], { silent: false, force: true }));
 
       document.getElementById("btnOnlyFavs").addEventListener("click", e => {
         onlyFavorites = !onlyFavorites;
