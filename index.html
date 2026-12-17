@@ -738,7 +738,9 @@
     let currentAsset = BDR_DATABASE["NVDC34"];
 
     function formatBr(val, dec = 2) {
-      return Number(val).toFixed(dec).replace(".", ",");
+      const n = Number(val);
+      if (!Number.isFinite(n)) return "—";
+      return n.toFixed(dec).replace(".", ",");
     }
 
     function refreshAllViews() {
@@ -957,6 +959,7 @@
       const pos52w = ((asset.priceBrl - asset.min52w) / Math.max(0.01, asset.max52w - asset.min52w)) * 100;
       const riskNotes = [];
       if (asset.lucro12mNum < 0 || asset.pl <= 0) riskNotes.push("Penalidade aplicada por prejuízo / retração relevante de lucro.");
+      if (asset.divPatr < 0) riskNotes.push(`Posição líquida negativa (Dív./Patr. ${formatBr(asset.divPatr)}x) indica caixa líquido / baixa alavancagem.`);
       if (asset.divPatr > 2.5) riskNotes.push(`Alavancagem elevada (Dív./Patr. ${formatBr(asset.divPatr)}x) descontada no Score IV.`);
       if (asset.pl > 60) riskNotes.push(`Múltiplo P/L esticado (${formatBr(asset.pl)}x) reduz margem de segurança.`);
       if (asset.roe > 45) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 45% no modelo para evitar distorção de PL reduzido.`);
@@ -1010,7 +1013,7 @@
         ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
         ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
         ["Liquidez Corrente", formatBr(asset.liqCor), asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`],
-        ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`],
+        ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)],
         ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, "Valores convertidos por BDR"],
         ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, "Eficiência da companhia"],
         ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}`],
@@ -1039,7 +1042,12 @@
     }
 
     function renderClassicCharts(asset, apiPayload) {
-      const hasReal = apiPayload && apiPayload.source === "real" && apiPayload.companySeries;
+      const rawCompanySeries = apiPayload && apiPayload.source === "real" && apiPayload.companySeries;
+      const hasReal = Boolean(
+        rawCompanySeries &&
+        ((Array.isArray(rawCompanySeries.revenue) && rawCompanySeries.revenue.length > 0) ||
+         (Array.isArray(rawCompanySeries.netIncome) && rawCompanySeries.netIncome.length > 0))
+      );
       const srcBadge = document.getElementById("fundamentalsSourceBadge");
 
       if (srcBadge) {
@@ -1096,8 +1104,10 @@
       let revSeries, ebitSeries, lucroSeries, divSeries, assetSeries, eqSeries, roeSeries, mrgBrutSeries, mrgEbitSeries, mrgLiqSeries;
 
       if (hasReal) {
-        const cs = apiPayload.companySeries;
-        const baseArr = cs.revenue.length >= cs.netIncome.length ? cs.revenue : cs.netIncome;
+        const cs = rawCompanySeries;
+        const revArr = Array.isArray(cs.revenue) ? cs.revenue : [];
+        const incArr = Array.isArray(cs.netIncome) ? cs.netIncome : [];
+        const baseArr = revArr.length >= incArr.length ? revArr : incArr;
         quarters = baseArr.map(x => x.period);
 
         const mapByPeriod = (arr) => {
@@ -1516,8 +1526,41 @@
         modal.classList.remove("flex");
       });
 
-      refreshAllViews();
-      syncFromServerFunction(["NVDC34"], { silent: true, force: false });
+      (async () => {
+        try {
+          const res = await fetch("./data/bdrs_data.json", { cache: "no-store" });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+              if (Number.isFinite(Number(payload.usdBrl)) && Number(payload.usdBrl) > 0) {
+                liveFxUsdBrl = Number(payload.usdBrl);
+                const fxLabel = document.getElementById("fxHeaderLabel");
+                if (fxLabel) fxLabel.textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
+              }
+              payload.items.forEach((item) => {
+                if (item && item.ticker && BDR_DATABASE[item.ticker]) {
+                  const target = BDR_DATABASE[item.ticker];
+                  Object.assign(target, item);
+                  target.usPrice = Number(((target.priceBrl * target.parity) / liveFxUsdBrl).toFixed(2));
+                  target.lpa = target.pl > 0 ? Number((target.priceBrl / target.pl).toFixed(2)) : 0;
+                  target.vpa = target.pvpa > 0 ? Number((target.priceBrl / target.pvpa).toFixed(2)) : 0;
+                  target.sourceLabel = "JSON Atualizado";
+                }
+              });
+              computeIvRanking(BDR_DATABASE);
+              if (currentAsset && BDR_DATABASE[currentAsset.ticker]) {
+                currentAsset = BDR_DATABASE[currentAsset.ticker];
+              }
+              const badge = document.getElementById("syncStatusBadge");
+              if (badge) {
+                badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • JSON atualizado (${payload.items.length} BDRs)`;
+              }
+            }
+          }
+        } catch (_) {}
+        refreshAllViews();
+        syncFromServerFunction(["NVDC34"], { silent: true, force: false });
+      })();
     });
   </script>
 </body>
