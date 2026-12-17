@@ -347,29 +347,29 @@
         <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
           <thead>
             <tr style="background-color: var(--tbl-head);" class="border-b border-slate-400 text-slate-950 font-extrabold select-none">
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv" title="Posição no Ranking IV"></th>
-              <th class="py-2 px-2 cursor-pointer" data-sort="ticker">Ação</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc">Rank<br>Financ</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Rank<br>IV</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl">Cot.</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct">Perc Oscil.</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl">P/L</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pvpa">P/VPA</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="dy">D/Y</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="payout">PayOut</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roic">ROIC</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roe">ROE</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgBrut">Mrg<br>Brut</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgLiq">Mrg<br>Liq</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="liqCor">Liq.<br>Cor</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="divPatr">Div/<br>Patr</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="lucro12mNum">Lucro 12Meses</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="negDiaNum">Neg.<br>Dia</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="freeFloatNum">Free<br>float</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="patrLiqNum">Patr Liq</th>
-              <th class="py-2 px-2 cursor-pointer text-center" data-sort="gov">Gov.</th>
-              <th class="py-2 px-2 cursor-pointer text-center" data-sort="fav">♥</th>
-              <th class="py-2 px-2 text-center">Graf.</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv" title="Posição ordinal no Super Ranking IV (1º ao 100º)"></th>
+              <th class="py-2 px-2 cursor-pointer" data-sort="ticker" title="Ticker do BDR negociado na B3">Ação</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc" title="Rank Financeiro: qualidade operacional e balanço da companhia (ROIC, ROE, margens, liquidez e dívida, sem cotação)">Rank<br>Financ</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score" title="Score IV (0 a 100): nota composta de qualidade financeira, consistência e valuation">Rank<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl" title="Cotação atual do BDR na B3 em reais (R$)">Cot.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct" title="Variação percentual da cotação no mês (%)">Perc Oscil.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl" title="Preço sobre Lucro (P/L): quantos anos de lucro líquido equivalem ao preço atual">P/L</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pvpa" title="Preço sobre Valor Patrimonial por BDR (P/VPA)">P/VPA</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="dy" title="Dividend Yield: dividendos dos últimos 12 meses divididos pela cotação (%)">D/Y</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="payout" title="Payout: percentual do lucro líquido distribuído como dividendos (%)">PayOut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roic" title="Retorno sobre o Capital Investido (ROIC) da companhia (%)">ROIC</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roe" title="Retorno sobre o Patrimônio Líquido (ROE) da companhia (%)">ROE</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgBrut" title="Margem Bruta: lucro bruto dividido pela receita líquida (%)">Mrg<br>Brut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgLiq" title="Margem Líquida: lucro líquido dividido pela receita líquida (%)">Mrg<br>Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="liqCor" title="Liquidez Corrente: ativo circulante dividido pelo passivo circulante">Liq.<br>Cor</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="divPatr" title="Dívida Bruta/Líquida sobre Patrimônio Líquido (valores negativos indicam caixa líquido)">Div/<br>Patr</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="lucro12mNum" title="Variação percentual do lucro líquido nos últimos 12 meses">Lucro 12Meses</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="negDiaNum" title="Liquidez média diária negociada">Neg.<br>Dia</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="freeFloatNum" title="Free Float: percentual das ações em livre circulação no mercado (%)">Free<br>float</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="patrLiqNum" title="Patrimônio Líquido estimado em reais (R$)">Patr Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="gov" title="Bolsa ou segmento de listagem/governança da matriz">Gov.</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="fav" title="Favoritar ou ordenar pelos seus BDRs favoritos">♥</th>
+              <th class="py-2 px-2 text-center" title="Clique na linha para abrir a ficha completa e os gráficos históricos">Graf.</th>
             </tr>
           </thead>
           <tbody id="rankingTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
@@ -452,7 +452,10 @@
     const STORAGE_KEY = "analisador_bdr_cf_pages_v9";
     const FAVS_KEY = "analisador_bdr_favs_v1";
     const THEME_KEY = "analisador_bdr_theme_v1";
-    const CLIENT_CACHE_TTL_MS = 30 * 1000;
+    const CLIENT_CACHE_TTL_MS = 120 * 1000; // 2 min de cache local por ativo
+    const FUNDAMENTALS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas para balanços SEC EDGAR
+    const FUNDAMENTALS_STORAGE_KEY = "analisador_bdr_fund_cache_v1";
+    const inFlightRequests = { quotes: null, fundamentals: {} };
     const SELIC_REF = 13.75;
 
     // Tabela central de referência de paridade (1 Ação Matriz = N BDRs)
@@ -763,85 +766,138 @@
       renderAlertsAndFavs();
     }
 
+    function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
     async function fetchRealFundamentals(asset) {
       const badge = document.getElementById("fundamentalsSourceBadge");
       const key = `${asset.usTicker}_${asset.parity}`;
-      if (fundamentalsMemoryCache[key]) {
+      const now = Date.now();
+
+      if (fundamentalsMemoryCache[key] && (now - (fundamentalsMemoryCache[key]._ts || 0) < FUNDAMENTALS_CACHE_TTL_MS)) {
         return fundamentalsMemoryCache[key];
+      }
+
+      try {
+        const storedFund = JSON.parse(localStorage.getItem(FUNDAMENTALS_STORAGE_KEY) || "{}");
+        if (storedFund[key] && (now - (storedFund[key]._ts || 0) < FUNDAMENTALS_CACHE_TTL_MS)) {
+          fundamentalsMemoryCache[key] = storedFund[key];
+          return storedFund[key];
+        }
+      } catch (_) {}
+
+      if (inFlightRequests.fundamentals[key]) {
+        return inFlightRequests.fundamentals[key];
       }
 
       if (badge) {
         badge.textContent = `Consultando SEC EDGAR (${asset.usTicker})...`;
       }
 
-      try {
-        const url = `/api/fundamentals?ticker=${encodeURIComponent(asset.usTicker)}&parity=${asset.parity}&fx=${liveFxUsdBrl}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          fundamentalsMemoryCache[key] = data;
-          return data;
-        }
-      } catch (_) {}
-
-      const fallbackObj = { source: "fallback", usTicker: asset.usTicker, bdrParity: { parity: asset.parity, fxRef: liveFxUsdBrl } };
-      fundamentalsMemoryCache[key] = fallbackObj;
-      return fallbackObj;
-    }
-
-    async function syncFromServerFunction(tickersList, { silent = false, force = false } = {}) {
-      const badge = document.getElementById("syncStatusBadge");
-      const now = Date.now();
-      const targets = force
-        ? tickersList
-        : tickersList.filter(tk => BDR_DATABASE[tk] && (now - (BDR_DATABASE[tk].lastSyncTs || 0) > CLIENT_CACHE_TTL_MS));
-
-      try {
-        const fxDirect = await fetch(`https://economia.awesomeapi.com.br/json/last/USD-BRL?_t=${now}`, { cache: "no-store" });
-        if (fxDirect.ok) {
-          const fxJson = await fxDirect.json();
-          const bid = parseFloat(fxJson?.USDBRL?.bid);
-          if (Number.isFinite(bid) && bid > 3 && bid < 10) liveFxUsdBrl = Number(bid.toFixed(2));
-        }
-      } catch (_) {}
-
-      if (targets.length === 0) {
-        Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
-        computeIvRanking(BDR_DATABASE);
-        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
-        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Cache ativo (${nowStr})`;
-        refreshAllViews();
-        return;
-      }
-
-      if (!silent) badge.textContent = `Sincronizando ${targets.length} ativo(s)...`;
-
-      const chunkSize = 25;
-      let totalUpdated = 0;
-      const savedQuotesPayload = {};
-
-      for (let i = 0; i < targets.length; i += chunkSize) {
-        const slice = targets.slice(i, i + chunkSize);
-        const query = encodeURIComponent(slice.join(","));
-        const cb = force ? `&_t=${now}` : "";
+      const promise = (async () => {
         try {
-          const res = await fetch(`/api/quotes?tickers=${query}${cb}`, { cache: force ? "no-store" : "default" });
+          const url = `/api/fundamentals?ticker=${encodeURIComponent(asset.usTicker)}&parity=${asset.parity}&fx=${liveFxUsdBrl}`;
+          const res = await fetchWithTimeout(url, {}, 8000);
           if (res.ok) {
             const data = await res.json();
-            if (!force && Number.isFinite(data.usdBrl) && data.usdBrl > 3 && data.usdBrl < 10) liveFxUsdBrl = Number(data.usdBrl.toFixed(2));
-            if (data.quotes) {
-              Object.entries(data.quotes).forEach(([tk, q]) => {
-                if (BDR_DATABASE[tk] && q && q.priceBrl > 0) {
-                  applyLiveQuote(BDR_DATABASE[tk], q, now);
-                  savedQuotesPayload[tk] = { ...q, ts: now };
-                  totalUpdated++;
-                }
-              });
-            }
+            data._ts = now;
+            fundamentalsMemoryCache[key] = data;
+            try {
+              const storedFund = JSON.parse(localStorage.getItem(FUNDAMENTALS_STORAGE_KEY) || "{}");
+              storedFund[key] = data;
+              localStorage.setItem(FUNDAMENTALS_STORAGE_KEY, JSON.stringify(storedFund));
+            } catch (_) {}
+            return data;
           }
         } catch (_) {}
+
+        const fallbackObj = { source: "fallback", usTicker: asset.usTicker, bdrParity: { parity: asset.parity, fxRef: liveFxUsdBrl }, _ts: now };
+        fundamentalsMemoryCache[key] = fallbackObj;
+        return fallbackObj;
+      })().finally(() => {
+        delete inFlightRequests.fundamentals[key];
+      });
+
+      inFlightRequests.fundamentals[key] = promise;
+      return promise;
+    }
+
+    let lastFxSyncTs = 0;
+    async function syncFromServerFunction(tickersList, { silent = false, force = false } = {}) {
+      if (inFlightRequests.quotes && !force) {
+        return inFlightRequests.quotes;
       }
+
+      const run = (async () => {
+        const badge = document.getElementById("syncStatusBadge");
+        const now = Date.now();
+        const targets = force
+          ? tickersList
+          : tickersList.filter(tk => BDR_DATABASE[tk] && (now - (BDR_DATABASE[tk].lastSyncTs || 0) > CLIENT_CACHE_TTL_MS));
+
+        // Evita martelar a AwesomeAPI a cada navegação (cache de 2 min no câmbio)
+        if (force || (now - lastFxSyncTs > CLIENT_CACHE_TTL_MS)) {
+          try {
+            const fxDirect = await fetchWithTimeout(`https://economia.awesomeapi.com.br/json/last/USD-BRL?_t=${force ? now : Math.floor(now / 60000)}`, { cache: force ? "no-store" : "default" }, 5000);
+            if (fxDirect.ok) {
+              const fxJson = await fxDirect.json();
+              const bid = parseFloat(fxJson?.USDBRL?.bid);
+              if (Number.isFinite(bid) && bid > 3 && bid < 10) {
+                liveFxUsdBrl = Number(bid.toFixed(2));
+                lastFxSyncTs = now;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (targets.length === 0) {
+          Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
+          computeIvRanking(BDR_DATABASE);
+          const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
+          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Cache ativo (${nowStr})`;
+          refreshAllViews();
+          return;
+        }
+
+        if (!silent) badge.textContent = `Sincronizando ${targets.length} ativo(s)...`;
+
+        const chunkSize = 25;
+        let totalUpdated = 0;
+        let hitRateLimit = false;
+        const savedQuotesPayload = {};
+
+        for (let i = 0; i < targets.length; i += chunkSize) {
+          const slice = targets.slice(i, i + chunkSize);
+          const query = encodeURIComponent(slice.join(","));
+          const cb = force ? `&_t=${now}` : "";
+          try {
+            const res = await fetchWithTimeout(`/api/quotes?tickers=${query}${cb}`, { cache: force ? "no-store" : "default" }, 8000);
+            if (res.status === 429) {
+              hitRateLimit = true;
+              break;
+            }
+            if (res.ok) {
+              const data = await res.json();
+              if (!force && Number.isFinite(data.usdBrl) && data.usdBrl > 3 && data.usdBrl < 10) liveFxUsdBrl = Number(data.usdBrl.toFixed(2));
+              if (data.quotes) {
+                Object.entries(data.quotes).forEach(([tk, q]) => {
+                  if (BDR_DATABASE[tk] && q && q.priceBrl > 0) {
+                    applyLiveQuote(BDR_DATABASE[tk], q, now);
+                    savedQuotesPayload[tk] = { ...q, ts: now };
+                    totalUpdated++;
+                  }
+                });
+              }
+            }
+          } catch (_) {}
+        }
+        if (hitRateLimit && badge) {
+          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Limite temporário da API (usando cache)`;
+        }
 
       Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
       computeIvRanking(BDR_DATABASE);
@@ -861,8 +917,13 @@
         badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
       }
 
-      document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
-      refreshAllViews();
+        document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
+        refreshAllViews();
+      })().finally(() => {
+        inFlightRequests.quotes = null;
+      });
+      inFlightRequests.quotes = run;
+      return run;
     }
 
     function renderPanel() {
