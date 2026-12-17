@@ -702,7 +702,8 @@
         patrLiq, patrLiqNum: parseMetricNumber(patrLiq),
         gov, rankFinanc, rankIv, score, lpa, vpa,
         lastSyncTs: 0,
-        sourceLabel: "Base Verificada"
+        sourceLabel: "Base Verificada",
+        fundamentalsSource: "Base Verificada"
       };
     }
 
@@ -717,8 +718,8 @@
       if (Number.isFinite(q.min52w) && q.min52w > 0) asset.min52w = q.min52w;
       if (Number.isFinite(q.max52w) && q.max52w > 0) asset.max52w = q.max52w;
       asset.usPrice = Number(((asset.priceBrl * asset.parity) / liveFxUsdBrl).toFixed(2));
-      if (asset.lpa > 0) asset.pl = Number((asset.priceBrl / asset.lpa).toFixed(2));
-      if (asset.vpa > 0) asset.pvpa = Number((asset.priceBrl / asset.vpa).toFixed(2));
+      // Protege múltiplos e fundamentos (P/L, P/VPA, DY, ROIC, ROE, margens, dívida, etc.)
+      // quando apenas a cotação de mercado (priceBrl) é atualizada em tempo real.
       asset.lastSyncTs = ts;
       asset.sourceLabel = "Tempo Real B3";
     }
@@ -994,30 +995,37 @@
 
       const up = `<span class="text-emerald-600 dark:text-emerald-400 font-bold mr-1">▲</span>`;
       const dn = `<span class="text-rose-600 dark:text-rose-400 font-bold mr-1">▼</span>`;
+      const fundTag = asset.fundamentalsSource === "JSON Atualizado"
+        ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">Atualizado</span>`
+        : `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300">Base</span>`;
+      const liveTag = asset.sourceLabel === "Tempo Real B3"
+        ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-600/15 text-cyan-700 dark:text-cyan-300">Tempo Real</span>`
+        : fundTag;
+      const estTag = `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Estimativa</span>`;
 
       const rows = [
         ["Atividade (Companhia)", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, "Métricas operacionais referem-se à matriz"],
         ["Paridade Oficial BDR", `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, `Ref. ${asset.parityRefDate}`],
         ["Ranking do Setor", peersHtml || "—", "Ordenado por Rank IV"],
         ["Governança / Listagem", asset.gov, "Bolsa de origem"],
-        ["Free Float", asset.freeFloat, parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`],
-        ["Variação Lucro 12m", asset.lucro12m, asset.lucro12mNum >= 0 ? `${up} Crescimento positivo` : `${dn} Retração no lucro`],
-        ["Cotação B3 (BDR)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}`],
-        ["Cotação Implícita EUA", `US$ ${formatBr(asset.usPrice)}`, `Derivada via paridade 1:${asset.parity} e USD R$ ${formatBr(liveFxUsdBrl)}`],
-        ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, "Amplitude 12 meses (BDR)"],
-        ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}`],
-        ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}`],
-        ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%`],
-        ["Lucro/Preço", `${formatBr(lucroPreco)}%`, "Earnings Yield (100 / P/L)"],
-        ["PayOut", `${formatBr(asset.payout, 1)}%`, "Distribuição sobre lucro"],
-        ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
-        ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%`],
-        ["Liquidez Corrente", formatBr(asset.liqCor), asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`],
-        ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)],
-        ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, "Valores convertidos por BDR"],
-        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, "Eficiência da companhia"],
-        ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}`],
-        ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, "Evolução histórica"]
+        ["Free Float", asset.freeFloat, `${parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`}${fundTag}`],
+        ["Variação Lucro 12m", asset.lucro12m, `${asset.lucro12mNum >= 0 ? `${up} Crescimento positivo` : `${dn} Retração no lucro`}${fundTag}`],
+        ["Cotação B3 (BDR)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}${liveTag}`],
+        ["Cotação Implícita EUA", `US$ ${formatBr(asset.usPrice)}`, `Derivada via paridade 1:${asset.parity} e USD R$ ${formatBr(liveFxUsdBrl)}${liveTag}`],
+        ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, `Amplitude 12 meses (BDR)${liveTag}`],
+        ["P/L", formatBr(asset.pl), `${asset.pl > 0 && asset.pl <= avg2yPl ? up : dn} Ref. 2a: ${formatBr(avg2yPl)}${fundTag}`],
+        ["P/VPA", formatBr(asset.pvpa), `${asset.pvpa > 0 && asset.pvpa <= avg2yPvpa ? up : dn} Ref. 2a: ${formatBr(avg2yPvpa)}${fundTag}`],
+        ["D/Y", `${formatBr(asset.dy)}%`, `${asset.dy >= avg2yDy ? up : dn} Ref. 2a: ${formatBr(avg2yDy)}%${fundTag}`],
+        ["Lucro/Preço", `${formatBr(lucroPreco)}%`, `Earnings Yield (100 / P/L)${fundTag}`],
+        ["PayOut", `${formatBr(asset.payout, 1)}%`, `Distribuição sobre lucro${fundTag}`],
+        ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
+        ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
+        ["Liquidez Corrente", formatBr(asset.liqCor), `${asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`}${fundTag}`],
+        ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), `${asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)}${fundTag}`],
+        ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, `Valores derivados do BDR${estTag}`],
+        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, `Bruta/Líq. da base • EBIT estimado${estTag}`],
+        ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}${fundTag}`],
+        ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, `Evolução histórica estimada${estTag}`]
       ];
 
       document.getElementById("fundamentalsGrid").innerHTML = `
@@ -1545,6 +1553,7 @@
                   target.lpa = target.pl > 0 ? Number((target.priceBrl / target.pl).toFixed(2)) : 0;
                   target.vpa = target.pvpa > 0 ? Number((target.priceBrl / target.pvpa).toFixed(2)) : 0;
                   target.sourceLabel = "JSON Atualizado";
+                  target.fundamentalsSource = "JSON Atualizado";
                 }
               });
               computeIvRanking(BDR_DATABASE);
