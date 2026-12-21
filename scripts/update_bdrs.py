@@ -212,6 +212,7 @@ def main():
     stats = {
         "total": len(BDR_MAP),
         "live_b3": 0,
+        "alias_live": 0,
         "fallback_prev": 0,
         "missing_quote": 0,
         "errors": 0,
@@ -230,6 +231,8 @@ def main():
             preco_bdr, quote_sym, quote_status = fetch_bdr_price(bdr_ticker)
             if preco_bdr is not None:
                 stats["live_b3"] += 1
+                if quote_status == "alias_live":
+                    stats["alias_live"] += 1
             elif prev.get("preco") is not None:
                 preco_bdr = prev["preco"]
                 quote_sym = prev.get("quoteSymbol")
@@ -361,7 +364,7 @@ def main():
     print(f"Data/Hora (UTC): {updated_at}")
     print(f"USD/BRL usado:   {usd_brl}")
     print(f"Total no mapa:   {stats['total']}")
-    print(f"Cotação live B3: {stats['live_b3']}")
+    print(f"Cotação live B3: {stats['live_b3']} (via alias: {stats['alias_live']})")
     print(f"Fallback cache:  {stats['fallback_prev']}" + (f" -> {', '.join(fallback_tickers)}" if fallback_tickers else ""))
     print(f"Sem cotação:     {stats['missing_quote']}" + (f" -> {', '.join(missing_tickers)}" if missing_tickers else ""))
     print(f"Erros exceção:   {stats['errors']}" + (f" -> {', '.join(error_tickers)}" if error_tickers else ""))
