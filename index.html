@@ -1199,6 +1199,9 @@
         ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-600/15 text-cyan-700 dark:text-cyan-300">Tempo Real</span>`
         : fundTag;
       const estTag = `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Estimativa</span>`;
+      const roicTag = asset.roicSource === "roa_proxy_yf"
+        ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Proxy ROA</span>`
+        : fundTag;
 
       const rows = [
         ["Atividade (Companhia)", `${escapeHtml(asset.sector)} (${escapeHtml(asset.exchange)}: ${escapeHtml(asset.usTicker)})`, "Métricas operacionais referem-se à matriz"],
@@ -1216,12 +1219,12 @@
         ["Lucro/Preço", `${formatBr(lucroPreco)}%`, `Earnings Yield (100 / P/L)${asset.multiplesRealtime ? liveTag : fundTag}`],
         ["PayOut", `${formatBr(asset.payout, 1)}%`, `Distribuição sobre lucro${fundTag}`],
         ["ROE (Companhia)", `${formatBr(asset.roe)}%`, `${asset.roe >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
-        ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${fundTag}`],
+        ["ROIC (Companhia)", `${formatBr(asset.roic)}%`, `${asset.roic >= SELIC_REF ? up : dn} vs SELIC ${formatBr(SELIC_REF)}%${roicTag}`],
         ["Liquidez Corrente", formatBr(asset.liqCor), `${Number.isFinite(Number(asset.liqCor)) && Number(asset.liqCor) > 0 ? (Number(asset.liqCor) >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`) : "Sem dado"}${fundTag}`],
         ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), `${asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)}${fundTag}`],
         ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, `Valores derivados do BDR${estTag}`],
         ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, jEbitNum !== null ? `Bruta/Líq. da base • EBIT reportado${fundTag}` : `Bruta/Líq. da base • EBIT estimado${estTag}`],
-        ["Patrimônio Líquido", escapeHtml(asset.patrLiq), `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}${fundTag}`],
+        ["Patrimônio Líquido", escapeHtml(asset.patrLiq), `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300">Base</span>`],
         ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, `Evolução histórica estimada${estTag}`]
       ];
 
@@ -1382,7 +1385,7 @@
 
       grid.innerHTML = `
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026 • BDR)</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026 • BDR — Série aproximada ancorada no valor atual)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
@@ -1804,6 +1807,16 @@
 
                   const jPrice = toValidNum(item.preco) ?? toValidNum(item.priceBrl);
                   target.priceBrl = (jPrice !== null && jPrice > 0) ? jPrice : prevPrice;
+
+                  const jDayLow = toValidNum(item.dayLow);
+                  if (jDayLow !== null && jDayLow > 0) target.dayLow = jDayLow;
+                  const jDayHigh = toValidNum(item.dayHigh);
+                  if (jDayHigh !== null && jDayHigh > 0) target.dayHigh = jDayHigh;
+                  const jMin52 = toValidNum(item.min52w);
+                  if (jMin52 !== null && jMin52 > 0) target.min52w = jMin52;
+                  const jMax52 = toValidNum(item.max52w);
+                  if (jMax52 !== null && jMax52 > 0) target.max52w = jMax52;
+                  target.roicSource = item.roicSource || null;
 
                   const jRoe = toValidNum(item.roe);
                   target.roe = jRoe !== null ? jRoe : prevRoe;
