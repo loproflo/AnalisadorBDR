@@ -186,18 +186,33 @@ def fetch_usd_brl(prev_fx=None):
     return prev_fx
 
 
-def fetch_bdr_price(bdr_ticker):
+def fetch_bdr_quote_bundle(bdr_ticker):
     primary = f"{bdr_ticker}.SA"
     candidates = [primary] + [a for a in B3_ALIASES.get(bdr_ticker, []) if a != primary]
     for sym in candidates:
         try:
-            hist = yf.Ticker(sym).history(period="5d")
-            if not hist.empty:
+            t_b3 = yf.Ticker(sym)
+            hist_1y = t_b3.history(period="1y")
+            if not hist_1y.empty:
+                last_row = hist_1y.iloc[-1]
+                close_val = round(float(last_row["Close"]), 2)
+                day_low = round(float(last_row["Low"]), 2) if last_row.get("Low") is not None else close_val
+                day_high = round(float(last_row["High"]), 2) if last_row.get("High") is not None else close_val
+                min_52w = round(float(hist_1y["Low"].min()), 2)
+                max_52w = round(float(hist_1y["High"].max()), 2)
                 status = "live" if sym == primary else "alias_live"
-                return round(float(hist["Close"].iloc[-1]), 2), sym, status
+                return {
+                    "price": close_val,
+                    "dayLow": day_low,
+                    "dayHigh": day_high,
+                    "min52w": min_52w,
+                    "max52w": max_52w,
+                    "symbol": sym,
+                    "status": status,
+                }
         except Exception:
             continue
-    return None, None, "missing"
+    return None
 
 
 def main():
@@ -206,6 +221,7 @@ def main():
     prev_map, prev_fx = load_previous_data(out_path)
 
     usd_brl = fetch_usd_brl(prev_fx=prev_fx)
+    fx_updated_at = datetime.now(timezone.utc).isoformat()
     print(f"USD/BRL de referência: {usd_brl if usd_brl is not None else 'indisponível'}")
 
     items = []
@@ -228,18 +244,35 @@ def main():
             t_us = yf.Ticker(us_tk)
             info = t_us.info or {}
 
-            preco_bdr, quote_sym, quote_status = fetch_bdr_price(bdr_ticker)
-            if preco_bdr is not None:
+            qb = fetch_bdr_quote_bundle(bdr_ticker)
+            if qb is not None:
+                preco_bdr = qb["price"]
+                day_low = qb["dayLow"]
+                day_high = qb["dayHigh"]
+                min_52w = qb["min52w"]
+                max_52w = qb["max52w"]
+                quote_sym = qb["symbol"]
+                quote_status = qb["status"]
                 stats["live_b3"] += 1
                 if quote_status == "alias_live":
                     stats["alias_live"] += 1
             elif prev.get("preco") is not None:
                 preco_bdr = prev["preco"]
+                day_low = prev.get("dayLow")
+                day_high = prev.get("dayHigh")
+                min_52w = prev.get("min52w")
+                max_52w = prev.get("max52w")
                 quote_sym = prev.get("quoteSymbol")
                 quote_status = "fallback_prev"
                 stats["fallback_prev"] += 1
                 fallback_tickers.append(bdr_ticker)
             else:
+                preco_bdr = None
+                day_low = None
+                day_high = None
+                min_52w = None
+                max_52w = None
+                quote_sym = None
                 quote_status = "missing"
                 stats["missing_quote"] += 1
                 missing_tickers.append(bdr_ticker)
@@ -248,7 +281,14 @@ def main():
             marg_liq = safe_pct(info.get("profitMargins")) if info.get("profitMargins") is not None else prev.get("margLiq")
             marg_ebit = safe_pct(info.get("operatingMargins")) if info.get("operatingMargins") is not None else prev.get("margEbit")
             liq_corr = safe_num(info.get("currentRatio")) if info.get("currentRatio") is not None else prev.get("liqCorr")
-            payout = safe_pct(info.get("payoutRatio")) if info.get("payoutRatio") is not None else prev.get("payout")
+
+            # Proteção contra payout em decimal fora de padrão (ex.: > 500%)
+            raw_payout = info.get("payoutRatio")
+            payout_candidate = safe_pct(raw_payout) if raw_payout is not None else None
+            if payout_candidate is not None and 0 <= payout_candidate <= 500:
+                payout = payout_candidate
+            else:
+                payout = prev.get("payout")
 
             debt_to_equity = info.get("debtToEquity")
             div_bruta_pl = (
@@ -269,7 +309,14 @@ def main():
 
             net_income = info.get("netIncomeToCommon")
             lucro_12m_bi = round(float(net_income) / 1e9, 2) if net_income else prev.get("lucro12mBi")
-            roic = safe_pct(info.get("returnOnAssets")) if info.get("returnOnAssets") is not None else prev.get("roic")
+
+            # Marcação explícita: yfinance não expõe ROIC direto, usa ROA como proxy
+            if info.get("returnOnAssets") is not None:
+                roic = safe_pct(info.get("returnOnAssets"))
+                roic_source = "roa_proxy_yf"
+            else:
+                roic = prev.get("roic")
+                roic_source = prev.get("roicSource", "fallback_prev")
 
             parity = PARITY_MAP.get(bdr_ticker, prev.get("parity", 1))
             trailing_pe = info.get("trailingPE")
@@ -325,13 +372,38 @@ def main():
             is_estimated = reported_count < 4 or quote_status != "live"
 
             record = {
-                "ticker": bdr_ticker, "usTicker": us_tk, "nome": meta["nome"], "setor": meta["setor"],
-                "parity": parity, "fxCutoff": usd_brl, "quoteStatus": quote_status, "quoteSymbol": quote_sym,
-                "divCutoffNote": f"Corte 12m/FX ({div_source})", "divSource": div_source,
-                "isEstimated": is_estimated, "dataConfidence": data_confidence, "preco": preco_bdr,
-                "lpaRef": lpa_ref, "vpaRef": vpa_ref, "div12mRef": div12m_ref, "roe": roe, "roic": roic,
-                "margLiq": marg_liq, "margEbit": marg_ebit, "liqCorr": liq_corr, "payout": payout,
-                "divPatr": div_bruta_pl, "divBrutaPl": div_bruta_pl, "divLiqPl": div_liq_pl, "lucro12mBi": lucro_12m_bi,
+                "ticker": bdr_ticker,
+                "usTicker": us_tk,
+                "nome": meta["nome"],
+                "setor": meta["setor"],
+                "parity": parity,
+                "fxCutoff": usd_brl,
+                "fxUpdatedAt": fx_updated_at,
+                "quoteStatus": quote_status,
+                "quoteSymbol": quote_sym,
+                "divCutoffNote": f"Corte 12m/FX ({div_source})",
+                "divSource": div_source,
+                "roicSource": roic_source,
+                "isEstimated": is_estimated,
+                "dataConfidence": data_confidence,
+                "preco": preco_bdr,
+                "dayLow": day_low,
+                "dayHigh": day_high,
+                "min52w": min_52w,
+                "max52w": max_52w,
+                "lpaRef": lpa_ref,
+                "vpaRef": vpa_ref,
+                "div12mRef": div12m_ref,
+                "roe": roe,
+                "roic": roic,
+                "margLiq": marg_liq,
+                "margEbit": marg_ebit,
+                "liqCorr": liq_corr,
+                "payout": payout,
+                "divPatr": div_bruta_pl,
+                "divBrutaPl": div_bruta_pl,
+                "divLiqPl": div_liq_pl,
+                "lucro12mBi": lucro_12m_bi,
             }
             stats["div_sources"][div_source] = stats["div_sources"].get(div_source, 0) + 1
             items.append({k: v for k, v in record.items() if v is not None})
@@ -353,7 +425,13 @@ def main():
         )
 
     updated_at = datetime.now(timezone.utc).isoformat()
-    payload = {"updatedAt": updated_at, "usdBrl": usd_brl, "summary": stats, "bdrs": items}
+    payload = {
+        "updatedAt": updated_at,
+        "fxUpdatedAt": fx_updated_at,
+        "usdBrl": usd_brl,
+        "summary": stats,
+        "bdrs": items,
+    }
 
     tmp_path = out_path + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
