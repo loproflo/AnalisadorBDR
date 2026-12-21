@@ -158,6 +158,9 @@
     </div>
   </div>
 
+  <!-- NOTIFICAÇÃO NON-BLOCKING (TOAST) -->
+  <div id="toastBanner" role="status" aria-live="polite" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg shadow-xl border text-xs font-bold transition-opacity"></div>
+
   <!-- VIEW 1: PAINEL INICIAL (VITRINE ESTILO IV) -->
   <main id="viewPanel" class="space-y-4">
     <section class="iv-card p-4">
@@ -335,6 +338,7 @@
           <p style="color: var(--text-muted);" class="text-xs mt-0.5">Clique em qualquer cabeçalho para ordenar, em ♥ para favoritar ou na linha para abrir os gráficos.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSyncRanking" type="button" class="iv-subtle px-3 py-1.5 rounded text-xs font-bold hover:border-blue-500 transition" title="Sincronizar cotações dos ativos exibidos na tabela">🔄 Atualizar Cotações</button>
           <button id="btnOnlyFavs" type="button" class="iv-subtle px-3 py-1.5 rounded text-xs font-bold transition">♥ Só Favoritos</button>
           <input id="rankingSearch" type="text" placeholder="Filtrar ticker, empresa ou setor..." style="background-color: var(--bg-subtle); color: var(--text-main); border-color: var(--border-main);" class="border text-xs rounded px-3 py-1.5 w-60 focus:outline-none focus:border-blue-500" />
         </div>
@@ -452,10 +456,41 @@
     const CLIENT_CACHE_TTL_MS = 120 * 1000; // 2 min de cache local por ativo
     const FUNDAMENTALS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas para balanços SEC EDGAR
     const FUNDAMENTALS_STORAGE_KEY = "analisador_bdr_fund_cache_v1";
+    const RANKING_AUTO_SYNC_LIMIT = 25; // Evita disparar 4 lotes automáticos (rate limit 429)
     const inFlightRequests = { quotes: null, fundamentals: {} };
     const SELIC_REF = 13.75;
 
-    // Tabela central de referência de paridade (1 Ação Matriz = N BDRs)
+    let toastTimer = null;
+
+    // Utilitário de sanitização para prevenir injeção HTML/XSS em dados externos
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Notificação não-bloqueante (substitui alert())
+    function showToast(message, type = "info") {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      const styles = {
+        error: "bg-rose-950/95 border-rose-700 text-rose-200",
+        success: "bg-emerald-950/95 border-emerald-700 text-emerald-200",
+        warn: "bg-amber-950/95 border-amber-700 text-amber-200",
+        info: "bg-slate-900/95 border-slate-700 text-slate-100"
+      };
+      el.textContent = message;
+      el.className = `fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg shadow-xl border text-xs font-bold transition-opacity ${styles[type] || styles.info}`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 3200);
+    }
+
+    // Tabela central de referência de paridade (1 Ação Matriz = N BDRs) — 100 ativos cobertos
     const BDR_PARITY_TABLE = {
       NVDC34: { usTicker: "NVDA", parity: 48, refDate: "2026-12" },
       GOGL34: { usTicker: "GOOGL", parity: 8, refDate: "2026-12" },
@@ -472,8 +507,91 @@
       MSCD34: { usTicker: "MA", parity: 20, refDate: "2026-12" },
       EXXO34: { usTicker: "XOM", parity: 6, refDate: "2026-12" },
       AMZO34: { usTicker: "AMZN", parity: 10, refDate: "2026-12" },
+      UNHH34: { usTicker: "UNH", parity: 35, refDate: "2026-12" },
+      MUTC34: { usTicker: "MU", parity: 6, refDate: "2026-12" },
+      WALM34: { usTicker: "WMT", parity: 6, refDate: "2026-12" },
       AAPL34: { usTicker: "AAPL", parity: 10, refDate: "2026-12" },
-      TSLA34: { usTicker: "TSLA", parity: 32, refDate: "2026-12" }
+      NFLX34: { usTicker: "NFLX", parity: 50, refDate: "2026-12" },
+      COCA34: { usTicker: "KO", parity: 6, refDate: "2026-12" },
+      ORCL34: { usTicker: "ORCL", parity: 10, refDate: "2026-12" },
+      JNJB34: { usTicker: "JNJ", parity: 15, refDate: "2026-12" },
+      PGCO34: { usTicker: "PG", parity: 15, refDate: "2026-12" },
+      LLYB34: { usTicker: "LLY", parity: 45, refDate: "2026-12" },
+      ADBE34: { usTicker: "ADBE", parity: 35, refDate: "2026-12" },
+      ACNB34: { usTicker: "ACN", parity: 25, refDate: "2026-12" },
+      AMGN34: { usTicker: "AMGN", parity: 25, refDate: "2026-12" },
+      ABBV34: { usTicker: "ABBV", parity: 15, refDate: "2026-12" },
+      CSCO34: { usTicker: "CSCO", parity: 5, refDate: "2026-12" },
+      CRM334: { usTicker: "CRM", parity: 25, refDate: "2026-12" },
+      TXSA34: { usTicker: "TXN", parity: 15, refDate: "2026-12" },
+      DISB34: { usTicker: "DIS", parity: 6, refDate: "2026-12" },
+      HOME34: { usTicker: "HD", parity: 30, refDate: "2026-12" },
+      PEP334: { usTicker: "PEP", parity: 15, refDate: "2026-12" },
+      TMOS34: { usTicker: "TMO", parity: 45, refDate: "2026-12" },
+      ABTT34: { usTicker: "ABT", parity: 10, refDate: "2026-12" },
+      DHER34: { usTicker: "DHR", parity: 20, refDate: "2026-12" },
+      INTU34: { usTicker: "INTU", parity: 50, refDate: "2026-12" },
+      AMAT34: { usTicker: "AMAT", parity: 15, refDate: "2026-12" },
+      LRCX34: { usTicker: "LRCX", parity: 10, refDate: "2026-12" },
+      KLAC34: { usTicker: "KLAC", parity: 60, refDate: "2026-12" },
+      CATP34: { usTicker: "CAT", parity: 30, refDate: "2026-12" },
+      DEEC34: { usTicker: "DE", parity: 35, refDate: "2026-12" },
+      HONB34: { usTicker: "HON", parity: 18, refDate: "2026-12" },
+      GEOO34: { usTicker: "GE", parity: 15, refDate: "2026-12" },
+      LMTB34: { usTicker: "LMT", parity: 40, refDate: "2026-12" },
+      UNPAC34: { usTicker: "UNP", parity: 20, refDate: "2026-12" },
+      BACO34: { usTicker: "BAC", parity: 4, refDate: "2026-12" },
+      WFCO34: { usTicker: "WFC", parity: 6, refDate: "2026-12" },
+      GSGI34: { usTicker: "GS", parity: 45, refDate: "2026-12" },
+      MSBR34: { usTicker: "MS", parity: 10, refDate: "2026-12" },
+      BLK134: { usTicker: "BLK", parity: 80, refDate: "2026-12" },
+      AXPB34: { usTicker: "AXP", parity: 25, refDate: "2026-12" },
+      SCHW34: { usTicker: "SCHW", parity: 6, refDate: "2026-12" },
+      CTGP34: { usTicker: "C", parity: 6, refDate: "2026-12" },
+      SPGI34: { usTicker: "SPGI", parity: 40, refDate: "2026-12" },
+      MCO134: { usTicker: "MCO", parity: 40, refDate: "2026-12" },
+      COWC34: { usTicker: "COST", parity: 80, refDate: "2026-12" },
+      MCDC34: { usTicker: "MCD", parity: 25, refDate: "2026-12" },
+      SBUB34: { usTicker: "SBUX", parity: 8, refDate: "2026-12" },
+      NIKE34: { usTicker: "NKE", parity: 6, refDate: "2026-12" },
+      LOWC34: { usTicker: "LOW", parity: 20, refDate: "2026-12" },
+      TGTB34: { usTicker: "TGT", parity: 12, refDate: "2026-12" },
+      BKNG34: { usTicker: "BKNG", parity: 350, refDate: "2026-12" },
+      AIRB34: { usTicker: "ABNB", parity: 10, refDate: "2026-12" },
+      U1BE34: { usTicker: "UBER", parity: 6, refDate: "2026-12" },
+      PYPL34: { usTicker: "PYPL", parity: 6, refDate: "2026-12" },
+      SHOP34: { usTicker: "SHOP", parity: 8, refDate: "2026-12" },
+      SNOW34: { usTicker: "SNOW", parity: 12, refDate: "2026-12" },
+      PLTR34: { usTicker: "PLTR", parity: 4, refDate: "2026-12" },
+      CRWD34: { usTicker: "CRWD", parity: 25, refDate: "2026-12" },
+      P2LT34: { usTicker: "PANW", parity: 30, refDate: "2026-12" },
+      SNPS34: { usTicker: "SNPS", parity: 40, refDate: "2026-12" },
+      CDNS34: { usTicker: "CDNS", parity: 25, refDate: "2026-12" },
+      A1MD34: { usTicker: "AMD", parity: 12, refDate: "2026-12" },
+      ITLC34: { usTicker: "INTC", parity: 2, refDate: "2026-12" },
+      IBMB34: { usTicker: "IBM", parity: 18, refDate: "2026-12" },
+      CHVX34: { usTicker: "CVX", parity: 12, refDate: "2026-12" },
+      COPH34: { usTicker: "COP", parity: 8, refDate: "2026-12" },
+      SLBG34: { usTicker: "SLB", parity: 4, refDate: "2026-12" },
+      NEXT34: { usTicker: "NEE", parity: 6, refDate: "2026-12" },
+      DUKB34: { usTicker: "DUK", parity: 10, refDate: "2026-12" },
+      SOUB34: { usTicker: "SO", parity: 8, refDate: "2026-12" },
+      VERZ34: { usTicker: "VZ", parity: 4, refDate: "2026-12" },
+      ATTB34: { usTicker: "T", parity: 2, refDate: "2026-12" },
+      TMUS34: { usTicker: "TMUS", parity: 18, refDate: "2026-12" },
+      CMCS34: { usTicker: "CMCSA", parity: 4, refDate: "2026-12" },
+      BOEI34: { usTicker: "BA", parity: 15, refDate: "2026-12" },
+      FDXB34: { usTicker: "FDX", parity: 25, refDate: "2026-12" },
+      UPSS34: { usTicker: "UPS", parity: 12, refDate: "2026-12" },
+      GMCO34: { usTicker: "GM", parity: 4, refDate: "2026-12" },
+      FDMO34: { usTicker: "F", parity: 1, refDate: "2026-12" },
+      TSLA34: { usTicker: "TSLA", parity: 32, refDate: "2026-12" },
+      BABA34: { usTicker: "BABA", parity: 8, refDate: "2026-12" },
+      JDCO34: { usTicker: "JD", parity: 4, refDate: "2026-12" },
+      BIDU34: { usTicker: "BIDU", parity: 8, refDate: "2026-12" },
+      SONY34: { usTicker: "SONY", parity: 2, refDate: "2026-12" },
+      TMCO34: { usTicker: "TM", parity: 15, refDate: "2026-12" },
+      VALE3: { usTicker: "VALE", parity: 1, refDate: "2026-12" }
     };
 
     let liveFxUsdBrl = 5.94;
@@ -533,9 +651,6 @@
     };
 
     // METODOLOGIA IV (ESTILO SUPER RANKING IV):
-    // 1) Rank Financ: baseado puramente na qualidade operacional e balanço da companhia (ROIC, ROE, Margens, Liquidez, Dív/Patr, Lucro 12m).
-    // 2) Rank IV (Score 0 a 100, referência fixa calibrada): combina qualidade financeira + consistência de lucros/proventos + valuation/oportunidade (P/L, P/VPA, D/Y e Perc Oscil.).
-    // 3) Posição ordinal (1..100) ordenada pelo Rank IV.
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
@@ -551,7 +666,6 @@
         const cappedRoic = clamp(a.roic, cfg.roicCap[0], cfg.roicCap[1]);
         const cappedRoe = clamp(a.roe, cfg.roeCap[0], cfg.roeCap[1]);
 
-        // Índice exclusivo do Rank Financ (saúde operacional e balanço da companhia, sem cotação)
         const finIndex =
           (cappedRoic * 1.35) +
           (cappedRoe * 0.90) +
@@ -563,7 +677,6 @@
           (isLoss ? 28 : 0) -
           (isNegativeEquity ? 22 : 0);
 
-        // Pilar 1: Qualidade Financeira (0 a 40 pts)
         const roicPts = clamp((cappedRoic / 45) * 15, -8, 15);
         const roePts = clamp((cappedRoe / 50) * 12, -8, 12);
         const mrgLiqPts = clamp((a.mrgLiq / 35) * 7, -6, 7);
@@ -571,7 +684,6 @@
         const levPts = a.divPatr <= 0.5 ? 3 : (a.divPatr <= 1.5 ? 1 : (a.divPatr <= 3.0 ? -2.5 : -6));
         const qualityPts = roicPts + roePts + mrgLiqPts + liqPts + levPts;
 
-        // Pilar 2: Consistência de Lucros e Proventos (0 a 22 pts)
         let profitPts = 0;
         if (lucroNum >= 35) profitPts = 11;
         else if (lucroNum >= 15) profitPts = 8.5;
@@ -583,7 +695,6 @@
         const payoutPts = (a.payout > 0 && a.payout <= 85) ? 4 : (a.payout > 85 && a.payout <= 110 ? 1.5 : (a.payout > 110 ? -2 : 0));
         const consistencyPts = profitPts + dyPts + payoutPts;
 
-        // Pilar 3: Valuation & Oportunidade de Preço (P/L, P/VPA e correção em Perc Oscil.)
         let plPts = 0;
         if (a.pl > 0) {
           if (a.pl <= 12) plPts = 16;
@@ -607,7 +718,6 @@
           pvpaPts = -7;
         }
 
-        // Bônus/desconto por oscilação de preço (quedas em empresas lucrativas melhoram relação Preço/Valor)
         const oscilPts = !isLoss ? clamp((-a.monthPct / 25) * 6, -4, 7) : clamp((-a.monthPct / 30) * 2, -4, 2);
         const valuationPts = plPts + pvpaPts + oscilPts;
 
@@ -622,7 +732,6 @@
         return { asset: a, rawComposite: rawComposite - estimatePenalty, finIndex, isLoss, isNegativeEquity, isEstimated };
       });
 
-      // Escala de referência fixa 0..100 calibrada sobre o universo da base
       const scored = rawScored.map(item => {
         const safeRaw = clamp(item.rawComposite, cfg.refFloor, 100);
         const refNorm = clamp((safeRaw - cfg.refFloor) / Math.max(1, cfg.refBenchmark - cfg.refFloor), 0, 1);
@@ -631,7 +740,6 @@
         return { ...item, score: Math.round(clamp(scoreVal, 0, 100)) };
       });
 
-      // Ordenação Rank IV (1..N)
       [...scored].sort((x, y) => {
         if (y.score !== x.score) return y.score - x.score;
         if (Math.abs(y.rawComposite - x.rawComposite) > 0.05) return y.rawComposite - x.rawComposite;
@@ -642,7 +750,6 @@
         item.asset.rankIv = idx + 1;
       });
 
-      // Ordenação Rank Financ (1..N) — empresas iguais (mesmo usTicker) recebem o mesmo Rank Financ
       const finSorted = [...scored].sort((x, y) => {
         if (Math.abs(y.finIndex - x.finIndex) > 0.05) return y.finIndex - x.finIndex;
         return y.asset.roic - x.asset.roic;
@@ -731,7 +838,6 @@
       if (Number.isFinite(q.min52w) && q.min52w > 0) asset.min52w = q.min52w;
       if (Number.isFinite(q.max52w) && q.max52w > 0) asset.max52w = q.max52w;
       asset.usPrice = Number(((asset.priceBrl * asset.parity) / liveFxUsdBrl).toFixed(2));
-      // Recalcula múltiplos dependentes de preço em tempo real usando LPA, VPA e Divid. 12m de referência
       const lpaBase = (Number.isFinite(asset.lpaRef) && asset.lpaRef > 0) ? asset.lpaRef : asset.lpa;
       const vpaBase = (Number.isFinite(asset.vpaRef) && asset.vpaRef > 0) ? asset.vpaRef : asset.vpa;
       const divBase = (Number.isFinite(asset.div12mRef) && asset.div12mRef >= 0) ? asset.div12mRef : ((asset.dy / 100) * asset.priceBrl);
@@ -847,7 +953,6 @@
           ? tickersList
           : tickersList.filter(tk => BDR_DATABASE[tk] && (now - (BDR_DATABASE[tk].lastSyncTs || 0) > CLIENT_CACHE_TTL_MS));
 
-        // Evita martelar a AwesomeAPI a cada navegação (cache de 2 min no câmbio)
         if (force || (now - lastFxSyncTs > CLIENT_CACHE_TTL_MS)) {
           try {
             const fxDirect = await fetchWithTimeout(`https://economia.awesomeapi.com.br/json/last/USD-BRL?_t=${force ? now : Math.floor(now / 60000)}`, { cache: force ? "no-store" : "default" }, 5000);
@@ -906,25 +1011,26 @@
         }
         if (hitRateLimit && badge) {
           badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Limite temporário da API (usando cache)`;
+          showToast("Limite temporário de requisições atingido (429). Mantendo dados em cache.", "warn");
         }
 
-      Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
-      computeIvRanking(BDR_DATABASE);
+        Object.values(BDR_DATABASE).forEach(a => { a.usPrice = Number(((a.priceBrl * a.parity) / liveFxUsdBrl).toFixed(2)); });
+        computeIvRanking(BDR_DATABASE);
 
-      if (totalUpdated > 0) {
-        if (targets.length >= 50) lastBatchSyncTs = now;
-        try {
-          const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"quotes":{}}');
-          existing.usdBrl = liveFxUsdBrl;
-          existing.lastBatchSyncTs = lastBatchSyncTs;
-          existing.quotes = { ...(existing.quotes || {}), ...savedQuotesPayload };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-        } catch (_) {}
-        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • ${totalUpdated} BDR(s) sincronizados (${nowStr})`;
-      } else {
-        badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
-      }
+        if (totalUpdated > 0) {
+          if (targets.length >= 50) lastBatchSyncTs = now;
+          try {
+            const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"quotes":{}}');
+            existing.usdBrl = liveFxUsdBrl;
+            existing.lastBatchSyncTs = lastBatchSyncTs;
+            existing.quotes = { ...(existing.quotes || {}), ...savedQuotesPayload };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+          } catch (_) {}
+          const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • ${totalUpdated} BDR(s) sincronizados (${nowStr})`;
+        } else if (!hitRateLimit) {
+          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Verificada (100 BDRs)`;
+        }
 
         document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
         refreshAllViews();
@@ -943,10 +1049,11 @@
       document.getElementById("panelHighlightsGrid").innerHTML = top6.map(a => {
         const sign = a.monthPct >= 0 ? "+" : "";
         const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        const tk = escapeHtml(a.ticker);
         return `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-3 rounded cursor-pointer hover:border-blue-500 transition">
+          <div onclick="openTickerFromRanking('${tk}')" class="iv-subtle p-3 rounded cursor-pointer hover:border-blue-500 transition">
             <div class="flex items-center justify-between mb-1">
-              <span class="font-black text-xs text-blue-700 dark:text-amber-400">${a.ticker}</span>
+              <span class="font-black text-xs text-blue-700 dark:text-amber-400">${tk}</span>
               <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">#${a.rankIv} • ${a.score}</span>
             </div>
             <div class="text-sm font-extrabold">R$ ${formatBr(a.priceBrl)}</div>
@@ -958,10 +1065,12 @@
         `;
       }).join("");
 
-      document.getElementById("panelTopTableBody").innerHTML = top12.map(a => `
-        <tr onclick="openTickerFromRanking('${a.ticker}')" class="cursor-pointer hover:bg-blue-500/10 transition">
+      document.getElementById("panelTopTableBody").innerHTML = top12.map(a => {
+        const tk = escapeHtml(a.ticker);
+        return `
+        <tr onclick="openTickerFromRanking('${tk}')" class="cursor-pointer hover:bg-blue-500/10 transition">
           <td class="py-1.5 px-2 font-bold">#${a.rankIv}</td>
-          <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
+          <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${tk}</td>
           <td class="py-1.5 px-2 text-center font-extrabold text-emerald-600 dark:text-emerald-400">${a.score}${renderSpeedometer(a.score)}</td>
           <td class="py-1.5 px-2 text-right font-bold">R$ ${formatBr(a.priceBrl)}</td>
           <td class="py-1.5 px-2 text-right">${formatBr(a.pl)}</td>
@@ -969,7 +1078,8 @@
           <td class="py-1.5 px-2 text-right">${formatBr(a.roe, 1)}%</td>
           <td class="py-1.5 px-2 text-right">${formatBr(a.dy)}%</td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
 
       const movers = [...Object.values(BDR_DATABASE)]
         .sort((a, b) => Math.abs(b.monthPct) - Math.abs(a.monthPct))
@@ -978,11 +1088,12 @@
       document.getElementById("panelMoversList").innerHTML = movers.map(a => {
         const sign = a.monthPct >= 0 ? "+" : "";
         const cls = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
+        const tk = escapeHtml(a.ticker);
         return `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle px-3 py-2 rounded flex items-center justify-between cursor-pointer hover:border-blue-500 transition">
+          <div onclick="openTickerFromRanking('${tk}')" class="iv-subtle px-3 py-2 rounded flex items-center justify-between cursor-pointer hover:border-blue-500 transition">
             <div>
-              <span class="font-black text-blue-700 dark:text-amber-400">${a.ticker}</span>
-              <span style="color: var(--text-muted);" class="ml-1.5 truncate">${a.name}</span>
+              <span class="font-black text-blue-700 dark:text-amber-400">${tk}</span>
+              <span style="color: var(--text-muted);" class="ml-1.5 truncate">${escapeHtml(a.name)}</span>
             </div>
             <div class="text-right shrink-0 ml-2">
               <span class="font-bold">R$ ${formatBr(a.priceBrl)}</span>
@@ -1002,6 +1113,10 @@
     }
 
     async function renderAsset(asset) {
+      if (!asset || !asset.ticker) {
+        showToast("Ativo inválido ou não encontrado na base.", "error");
+        return;
+      }
       currentAsset = asset;
       document.getElementById("tickerInput").value = asset.ticker;
       updateFavHeaderButton();
@@ -1033,8 +1148,8 @@
       document.getElementById("assetDayRangeHeader").textContent = `R$ ${formatBr(asset.dayLow)} – R$ ${formatBr(asset.dayHigh)}`;
 
       document.getElementById("opinionContainer").innerHTML = `
-        <p><strong>${asset.ticker}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, com paridade oficial de <strong>1 ${asset.usTicker} = ${asset.parity} BDRs</strong> (valor implícito da matriz em US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
-        <p>Na operação da companhia, entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e evolução de lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${asset.lucro12m}</strong>.</p>
+        <p><strong>${escapeHtml(asset.ticker)}</strong> está cotada a <strong class="text-emerald-600 dark:text-emerald-400">R$ ${formatBr(asset.priceBrl)}</strong>, com paridade oficial de <strong>1 ${escapeHtml(asset.usTicker)} = ${asset.parity} BDRs</strong> (valor implícito da matriz em US$ ${formatBr(asset.usPrice)} ao câmbio de R$ ${formatBr(liveFxUsdBrl)}). Negocia a <strong>P/L de ${formatBr(asset.pl)}x</strong> e <strong>P/VPA de ${formatBr(asset.pvpa)}x</strong>.</p>
+        <p>Na operação da companhia, entrega <strong>ROE de ${formatBr(asset.roe)}%</strong> e <strong>ROIC de ${formatBr(asset.roic)}%</strong> (frente à SELIC de ${formatBr(SELIC_REF)}%), margem bruta de ${formatBr(asset.mrgBrut, 1)}%, margem líquida de ${formatBr(asset.mrgLiq, 1)}% e evolução de lucro 12m em <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(asset.lucro12m)}</strong>.</p>
         <p><strong>Veredito IV:</strong> Posição <strong>#${asset.rankIv}</strong> no Rank IV e <strong>#${asset.rankFinanc}</strong> no Rank Financ, Score IV <strong class="text-emerald-600 dark:text-emerald-400">${asset.score}/100</strong> e D/Y de ${formatBr(asset.dy)}%.</p>
       `;
 
@@ -1049,19 +1164,19 @@
       document.getElementById("alertsContainer").innerHTML = `
         <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
         <li class="iv-subtle p-2 rounded"><strong>Faixa de 52 semanas:</strong> R$ ${formatBr(asset.min52w)} – R$ ${formatBr(asset.max52w)} (posição em ${formatBr(pos52w, 0)}%).</li>
-        ${riskNotes.length ? riskNotes.map(n => `<li class="iv-subtle p-2 rounded border-l-4 border-amber-500"><strong>Calibragem IV:</strong> ${n}</li>`).join("") : `<li class="iv-subtle p-2 rounded"><strong>Equilíbrio Fundamentalista:</strong> Sem alertas de prejuízo, alavancagem crítica ou múltiplo extremo.</li>`}
+        ${riskNotes.length ? riskNotes.map(n => `<li class="iv-subtle p-2 rounded border-l-4 border-amber-500"><strong>Calibragem IV:</strong> ${escapeHtml(n)}</li>`).join("") : `<li class="iv-subtle p-2 rounded"><strong>Equilíbrio Fundamentalista:</strong> Sem alertas de prejuízo, alavancagem crítica ou múltiplo extremo.</li>`}
       `;
 
       document.getElementById("factsContainer").innerHTML = `
-        <li class="iv-subtle p-2 rounded"><strong>Paridade B3 (${asset.parityRefDate}):</strong> 1 ${asset.usTicker} = ${asset.parity} ${asset.ticker} • Preço US$ calculado de forma implícita pela cotação B3 e câmbio R$ ${formatBr(liveFxUsdBrl)}.</li>
-        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Balanço:</strong> Neg./dia ${asset.negDia} • Free Float ${asset.freeFloat} • Liquidez Corrente ${formatBr(asset.liqCor)}x • Dív./Patr. ${formatBr(asset.divPatr)}.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Paridade B3 (${escapeHtml(asset.parityRefDate)}):</strong> 1 ${escapeHtml(asset.usTicker)} = ${asset.parity} ${escapeHtml(asset.ticker)} • Preço US$ calculado de forma implícita pela cotação B3 e câmbio R$ ${formatBr(liveFxUsdBrl)}.</li>
+        <li class="iv-subtle p-2 rounded"><strong>Liquidez &amp; Balanço:</strong> Neg./dia ${escapeHtml(asset.negDia)} • Free Float ${escapeHtml(asset.freeFloat)} • Liquidez Corrente ${formatBr(asset.liqCor)}x • Dív./Patr. ${formatBr(asset.divPatr)}.</li>
       `;
 
       const peersSameSector = Object.values(BDR_DATABASE)
         .filter(p => p.ticker !== asset.ticker && p.sector.split("/")[0].trim() === asset.sector.split("/")[0].trim())
         .sort((a, b) => a.rankIv - b.rankIv)
         .slice(0, 12);
-      const peersHtml = peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${p.ticker}')" class="pill-btn inline-flex items-center gap-1 mr-1.5 mb-1 px-1.5 py-0.5 rounded font-bold text-[11px]">${p.ticker} <span>#${p.rankIv}</span></button>`).join("");
+      const peersHtml = peersSameSector.map(p => `<button type="button" onclick="openTickerFromRanking('${escapeHtml(p.ticker)}')" class="pill-btn inline-flex items-center gap-1 mr-1.5 mb-1 px-1.5 py-0.5 rounded font-bold text-[11px]">${escapeHtml(p.ticker)} <span>#${p.rankIv}</span></button>`).join("");
 
       const lucroPreco = asset.pl > 0 ? Number((100 / asset.pl).toFixed(2)) : 0;
       const divid12m = Number(((asset.dy / 100) * asset.priceBrl).toFixed(4));
@@ -1086,12 +1201,12 @@
       const estTag = `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">Estimativa</span>`;
 
       const rows = [
-        ["Atividade (Companhia)", `${asset.sector} (${asset.exchange}: ${asset.usTicker})`, "Métricas operacionais referem-se à matriz"],
-        ["Paridade Oficial BDR", `1 ${asset.usTicker} = ${asset.parity} ${asset.ticker}`, `Ref. ${asset.parityRefDate}`],
+        ["Atividade (Companhia)", `${escapeHtml(asset.sector)} (${escapeHtml(asset.exchange)}: ${escapeHtml(asset.usTicker)})`, "Métricas operacionais referem-se à matriz"],
+        ["Paridade Oficial BDR", `1 ${escapeHtml(asset.usTicker)} = ${asset.parity} ${escapeHtml(asset.ticker)}`, `Ref. ${escapeHtml(asset.parityRefDate)}`],
         ["Ranking do Setor", peersHtml || "—", "Ordenado por Rank IV"],
-        ["Governança / Listagem", asset.gov, "Bolsa de origem"],
-        ["Free Float", asset.freeFloat, `${parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`}${fundTag}`],
-        ["Variação Lucro 12m", asset.lucro12m, `${asset.lucro12mNum >= 0 ? `${up} Crescimento positivo` : `${dn} Retração no lucro`}${fundTag}`],
+        ["Governança / Listagem", escapeHtml(asset.gov), "Bolsa de origem"],
+        ["Free Float", escapeHtml(asset.freeFloat), `${parseMetricNumber(asset.freeFloat) >= 50 ? `${up} Boa liquidez em circulação` : `${dn} Free float moderado`}${fundTag}`],
+        ["Variação Lucro 12m", escapeHtml(asset.lucro12m), `${asset.lucro12mNum >= 0 ? `${up} Crescimento positivo` : `${dn} Retração no lucro`}${fundTag}`],
         ["Cotação B3 (BDR)", `<strong>R$ ${formatBr(asset.priceBrl)}</strong>`, `${asset.priceBrl <= avg2yPrice ? up : dn} Ref. 2a: R$ ${formatBr(avg2yPrice)} • Hoje: R$ ${formatBr(asset.dayLow)}–${formatBr(asset.dayHigh)}${liveTag}`],
         ["Cotação Implícita EUA", `US$ ${formatBr(asset.usPrice)}`, `Derivada via paridade 1:${asset.parity} e USD R$ ${formatBr(liveFxUsdBrl)}${liveTag}`],
         ["Mín. / Máx. 52 Semanas", `R$ ${formatBr(asset.min52w)} / R$ ${formatBr(asset.max52w)}`, `Amplitude 12 meses (BDR)${liveTag}`],
@@ -1106,7 +1221,7 @@
         ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), `${asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)}${fundTag}`],
         ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, `Valores derivados do BDR${estTag}`],
         ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, jEbitNum !== null ? `Bruta/Líq. da base • EBIT reportado${fundTag}` : `Bruta/Líq. da base • EBIT estimado${estTag}`],
-        ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}${fundTag}`],
+        ["Patrimônio Líquido", escapeHtml(asset.patrLiq), `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}${fundTag}`],
         ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, `Evolução histórica estimada${estTag}`]
       ];
 
@@ -1271,7 +1386,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${t} (min/max) ${formatBr(bands[idx].minVal)}</div>
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(t)} (min/max) ${formatBr(bands[idx].minVal)}</div>
                 <div class="h-44"><canvas id="band_${idx}"></canvas></div>
               </div>
             `).join("")}
@@ -1282,7 +1397,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${singleLineSpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${s.title}</div>
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(s.title)}</div>
                 <div class="h-40"><canvas id="annual_${idx}"></canvas></div>
               </div>
             `).join("")}
@@ -1293,7 +1408,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${quarterlySpecs.map((s, idx) => `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${s.title}</div>
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(s.title)}</div>
                 <div class="h-44"><canvas id="qtr_${idx}"></canvas></div>
               </div>
             `).join("")}
@@ -1356,12 +1471,11 @@
       renderAlertsAndFavs();
     };
 
-    function renderRankingTable() {
+    function getFilteredSortedRanking() {
       const term = (document.getElementById("rankingSearch").value || "").trim().toUpperCase();
       const allAssets = Object.values(BDR_DATABASE);
-      const totalAssets = allAssets.length || 100;
 
-      const list = allAssets
+      return allAssets
         .filter(a => (!onlyFavorites || favoritesSet.has(a.ticker)))
         .filter(a => !term || a.ticker.includes(term) || a.name.toUpperCase().includes(term) || a.sector.toUpperCase().includes(term))
         .sort((a, b) => {
@@ -1375,6 +1489,11 @@
           if (typeof va === "string") return currentSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
           return currentSort.asc ? va - vb : vb - va;
         });
+    }
+
+    function renderRankingTable() {
+      const list = getFilteredSortedRanking();
+      const totalAssets = Object.values(BDR_DATABASE).length || 100;
 
       document.getElementById("rankingTableBody").innerHTML = list.map(a => {
         const oscilClass = a.monthPct >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
@@ -1382,10 +1501,11 @@
         const lucroClass = a.lucro12mNum >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400";
         const isFav = favoritesSet.has(a.ticker);
         const scoreColor = a.score >= 75 ? "text-emerald-600 dark:text-emerald-400" : (a.score >= 50 ? "text-amber-600 dark:text-amber-300" : "text-rose-600 dark:text-rose-400");
+        const tk = escapeHtml(a.ticker);
         return `
-          <tr class="hover:bg-blue-500/10 transition cursor-pointer" onclick="openTickerFromRanking('${a.ticker}')">
+          <tr class="hover:bg-blue-500/10 transition cursor-pointer" onclick="openTickerFromRanking('${tk}')">
             <td class="py-1.5 px-2 text-center font-extrabold text-slate-600 dark:text-slate-300">${a.rankIv}</td>
-            <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${a.ticker}</td>
+            <td class="py-1.5 px-2 font-black text-blue-700 dark:text-amber-400">${tk}</td>
             <td class="py-1.5 px-2 text-center font-bold">${a.rankFinanc}${renderFinancStars(a.rankFinanc, totalAssets)}</td>
             <td class="py-1.5 px-2 text-center font-extrabold ${scoreColor}">${a.score}${renderSpeedometer(a.score)}</td>
             <td class="py-1.5 px-2 text-right font-bold">${formatBr(a.priceBrl)}</td>
@@ -1400,12 +1520,12 @@
             <td class="py-1.5 px-2 text-right">${formatBr(a.mrgLiq, 1)}%</td>
             <td class="py-1.5 px-2 text-right">${formatBr(a.liqCor)}</td>
             <td class="py-1.5 px-2 text-right">${formatBr(a.divPatr)}</td>
-            <td class="py-1.5 px-2 text-right font-bold ${lucroClass}">${a.lucro12m}</td>
-            <td class="py-1.5 px-2 text-right">${a.negDia}</td>
-            <td class="py-1.5 px-2 text-right">${a.freeFloat}</td>
-            <td class="py-1.5 px-2 text-right">${a.patrLiq}</td>
-            <td class="py-1.5 px-2 text-center font-semibold">${a.gov}</td>
-            <td class="py-1.5 px-2 text-center text-sm ${isFav ? "text-rose-500" : "text-slate-400"}" onclick="toggleFavorite(event, '${a.ticker}')">♥</td>
+            <td class="py-1.5 px-2 text-right font-bold ${lucroClass}">${escapeHtml(a.lucro12m)}</td>
+            <td class="py-1.5 px-2 text-right">${escapeHtml(a.negDia)}</td>
+            <td class="py-1.5 px-2 text-right">${escapeHtml(a.freeFloat)}</td>
+            <td class="py-1.5 px-2 text-right">${escapeHtml(a.patrLiq)}</td>
+            <td class="py-1.5 px-2 text-center font-semibold">${escapeHtml(a.gov)}</td>
+            <td class="py-1.5 px-2 text-center text-sm ${isFav ? "text-rose-500" : "text-slate-400"}" onclick="toggleFavorite(event, '${tk}')">♥</td>
             <td class="py-1.5 px-2 text-center">📈</td>
           </tr>
         `;
@@ -1436,14 +1556,14 @@
           <thead>
             <tr style="background-color: var(--tbl-head);" class="text-slate-950 font-extrabold">
               <th class="py-2 px-3 text-left">Indicador</th>
-              ${assets.map(a => `<th class="py-2 px-3 text-right">${a.ticker}</th>`).join("")}
+              ${assets.map(a => `<th class="py-2 px-3 text-right">${escapeHtml(a.ticker)}</th>`).join("")}
             </tr>
           </thead>
           <tbody class="divide-y" style="border-color: var(--border-main);">
             ${metrics.map(([label, fn]) => `
               <tr>
                 <td class="iv-subtle py-2 px-3 font-bold">${label}</td>
-                ${assets.map(a => `<td class="py-2 px-3 text-right font-semibold">${fn(a)}</td>`).join("")}
+                ${assets.map(a => `<td class="py-2 px-3 text-right font-semibold">${escapeHtml(fn(a))}</td>`).join("")}
               </tr>
             `).join("")}
           </tbody>
@@ -1454,30 +1574,42 @@
     function renderAlertsAndFavs() {
       const favs = [...favoritesSet].map(tk => BDR_DATABASE[tk]).filter(Boolean);
       document.getElementById("favoritesListContainer").innerHTML = favs.length
-        ? favs.map(a => `
-          <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
-            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> • ${a.name}</div>
+        ? favs.map(a => {
+          const tk = escapeHtml(a.ticker);
+          return `
+          <div onclick="openTickerFromRanking('${tk}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
+            <div><strong class="text-blue-700 dark:text-amber-400">${tk}</strong> • ${escapeHtml(a.name)}</div>
             <div class="font-bold">R$ ${formatBr(a.priceBrl)} <span class="ml-2 text-emerald-600 dark:text-emerald-400">Score ${a.score}</span></div>
           </div>
-        `).join("")
+        `;
+        }).join("")
         : `<p style="color: var(--text-muted);">Nenhum BDR favoritado ainda. Clique em ♥ no Super Ranking ou na ficha individual.</p>`;
 
       const nearMin52 = Object.values(BDR_DATABASE)
         .filter(a => a.priceBrl <= a.min52w * 1.12 && a.score >= 70)
         .slice(0, 8);
 
-      document.getElementById("radarAlertsContainer").innerHTML = nearMin52.map(a => `
-        <div onclick="openTickerFromRanking('${a.ticker}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
-          <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> — Próximo da mínima de 52 sem. (R$ ${formatBr(a.min52w)})</div>
+      document.getElementById("radarAlertsContainer").innerHTML = nearMin52.map(a => {
+        const tk = escapeHtml(a.ticker);
+        return `
+        <div onclick="openTickerFromRanking('${tk}')" class="iv-subtle p-2.5 rounded flex items-center justify-between cursor-pointer hover:border-blue-500">
+          <div><strong class="text-blue-700 dark:text-amber-400">${tk}</strong> — Próximo da mínima de 52 sem. (R$ ${formatBr(a.min52w)})</div>
           <span class="font-bold text-emerald-600 dark:text-emerald-400">P/L ${formatBr(a.pl)}</span>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     window.openTickerFromRanking = function(ticker) {
+      const key = String(ticker || "").trim().toUpperCase();
+      const asset = BDR_DATABASE[key];
+      if (!asset) {
+        showToast(`Ticker "${key || ticker}" não encontrado na base de 100 BDRs.`, "error");
+        return;
+      }
       switchView("individual");
-      renderAsset(BDR_DATABASE[ticker]);
-      syncFromServerFunction([ticker], { silent: true, force: false });
+      renderAsset(asset);
+      syncFromServerFunction([key], { silent: true, force: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -1495,7 +1627,11 @@
       });
       if (viewName === "ranking") {
         renderRankingTable();
-        syncFromServerFunction(Object.keys(BDR_DATABASE), { silent: true, force: false });
+        // Atualiza apenas um lote enxuto (top visíveis) para evitar rate limit 429 ao trocar de aba
+        const visibleTopTickers = getFilteredSortedRanking().slice(0, RANKING_AUTO_SYNC_LIMIT).map(a => a.ticker);
+        if (visibleTopTickers.length > 0) {
+          syncFromServerFunction(visibleTopTickers, { silent: true, force: false });
+        }
       } else if (viewName === "compare") {
         renderCompareTable();
       } else if (viewName === "alerts") {
@@ -1515,7 +1651,7 @@
       ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"].forEach((id, i) => {
         const sel = document.getElementById(id);
         const defaults = ["NVDC34", "GOGL34", "MSFT34", "JPMC34"];
-        sel.innerHTML = allTickers.map(tk => `<option value="${tk}" ${tk === defaults[i] ? "selected" : ""}>${tk}</option>`).join("");
+        sel.innerHTML = allTickers.map(tk => `<option value="${escapeHtml(tk)}" ${tk === defaults[i] ? "selected" : ""}>${escapeHtml(tk)}</option>`).join("");
         sel.addEventListener("change", renderCompareTable);
       });
 
@@ -1540,12 +1676,15 @@
           .filter(a => !q || a.ticker.includes(q) || a.name.toUpperCase().includes(q) || a.usTicker.includes(q))
           .slice(0, 8);
         if (!matches.length) { acBox.classList.add("hidden"); return; }
-        acBox.innerHTML = matches.map(a => `
-          <div onclick="selectAutocomplete('${a.ticker}')" class="px-3 py-2 hover:bg-blue-500/15 cursor-pointer flex items-center justify-between border-b" style="border-color: var(--border-main);">
-            <div><strong class="text-blue-700 dark:text-amber-400">${a.ticker}</strong> <span style="color: var(--text-muted);">${a.name}</span></div>
+        acBox.innerHTML = matches.map(a => {
+          const tk = escapeHtml(a.ticker);
+          return `
+          <div onclick="selectAutocomplete('${tk}')" class="px-3 py-2 hover:bg-blue-500/15 cursor-pointer flex items-center justify-between border-b" style="border-color: var(--border-main);">
+            <div><strong class="text-blue-700 dark:text-amber-400">${tk}</strong> <span style="color: var(--text-muted);">${escapeHtml(a.name)}</span></div>
             <span class="font-bold text-xs">R$ ${formatBr(a.priceBrl)}</span>
           </div>
-        `).join("");
+        `;
+        }).join("");
         acBox.classList.remove("hidden");
       }
 
@@ -1564,7 +1703,7 @@
       document.getElementById("btnAnalyze").addEventListener("click", () => {
         const tk = input.value.trim().toUpperCase();
         if (BDR_DATABASE[tk]) openTickerFromRanking(tk);
-        else alert(`Ticker ${tk} não encontrado.`);
+        else showToast(`Ticker "${tk}" não encontrado na base.`, "warn");
       });
       input.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnAnalyze").click(); });
 
@@ -1575,6 +1714,14 @@
       document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
 
       document.getElementById("btnFavCurrent").addEventListener("click", e => window.toggleFavorite(e, currentAsset.ticker));
+
+      document.getElementById("btnSyncRanking").addEventListener("click", () => {
+        const visibleTickers = getFilteredSortedRanking().slice(0, RANKING_AUTO_SYNC_LIMIT).map(a => a.ticker);
+        if (visibleTickers.length > 0) {
+          syncFromServerFunction(visibleTickers, { silent: false, force: true });
+          showToast(`Atualizando cotações dos ${visibleTickers.length} ativos no topo do filtro...`, "info");
+        }
+      });
 
       document.getElementById("btnOnlyFavs").addEventListener("click", e => {
         onlyFavorites = !onlyFavorites;
@@ -1661,7 +1808,6 @@
                   const jRoe = toValidNum(item.roe);
                   target.roe = jRoe !== null ? jRoe : prevRoe;
 
-                  // Preserva ROIC da base verificada quando o JSON trouxer proxy/ROA fora da faixa (evita queda em NVDC34 e outros)
                   const jRoic = toValidNum(item.roic);
                   const roicLooksLikeProxy = jRoic !== null && prevRoic > 0 && (jRoic < prevRoic * 0.80 || jRoic > prevRoic * 1.25);
                   target.roic = (jRoic !== null && jRoic > 0 && !roicLooksLikeProxy) ? jRoic : prevRoic;
@@ -1709,7 +1855,6 @@
                     target.vpaRef = target.vpa;
                   }
 
-                  // Protege D/Y contra distorções de dividendRate/FX (ex.: 0,70% vs 0,35% em NVDC34)
                   const jDiv12m = toValidNum(item.div12mRef);
                   const impliedDy = (jDiv12m !== null && jDiv12m >= 0 && target.priceBrl > 0) ? Number(((jDiv12m / target.priceBrl) * 100).toFixed(2)) : null;
                   const dyLooksDistorted = impliedDy !== null && prevDy > 0 && (impliedDy > prevDy * 1.65 || impliedDy < prevDy * 0.45);
