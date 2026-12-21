@@ -726,9 +726,9 @@
       if (Number.isFinite(q.max52w) && q.max52w > 0) asset.max52w = q.max52w;
       asset.usPrice = Number(((asset.priceBrl * asset.parity) / liveFxUsdBrl).toFixed(2));
       // Recalcula múltiplos dependentes de preço em tempo real usando LPA, VPA e Divid. 12m de referência
-      const lpaBase = Number.isFinite(asset.lpaRef) ? asset.lpaRef : asset.lpa;
-      const vpaBase = Number.isFinite(asset.vpaRef) ? asset.vpaRef : asset.vpa;
-      const divBase = Number.isFinite(asset.div12mRef) ? asset.div12mRef : ((asset.dy / 100) * asset.priceBrl);
+      const lpaBase = (Number.isFinite(asset.lpaRef) && asset.lpaRef > 0) ? asset.lpaRef : asset.lpa;
+      const vpaBase = (Number.isFinite(asset.vpaRef) && asset.vpaRef > 0) ? asset.vpaRef : asset.vpa;
+      const divBase = (Number.isFinite(asset.div12mRef) && asset.div12mRef >= 0) ? asset.div12mRef : ((asset.dy / 100) * asset.priceBrl);
       if (lpaBase > 0) asset.pl = Number((asset.priceBrl / lpaBase).toFixed(2));
       if (vpaBase > 0) asset.pvpa = Number((asset.priceBrl / vpaBase).toFixed(2));
       if (divBase > 0) asset.dy = Number(((divBase / asset.priceBrl) * 100).toFixed(2));
@@ -737,13 +737,17 @@
       asset.sourceLabel = "Tempo Real B3";
     }
 
+    let cachedLocalQuotes = null;
+    let cachedLocalTs = 0;
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved && saved.quotes) {
+        cachedLocalQuotes = saved.quotes;
+        cachedLocalTs = Number(saved.lastBatchSyncTs || 0);
         if (saved.usdBrl) liveFxUsdBrl = saved.usdBrl;
-        if (saved.lastBatchSyncTs) lastBatchSyncTs = saved.lastBatchSyncTs;
+        lastBatchSyncTs = cachedLocalTs;
         Object.entries(saved.quotes).forEach(([tk, q]) => {
-          if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || saved.lastBatchSyncTs || 0);
+          if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || cachedLocalTs || 0);
         });
         computeIvRanking(BDR_DATABASE);
       }
@@ -1034,7 +1038,7 @@
       if (asset.divPatr < 0) riskNotes.push(`Posição líquida negativa (Dív./Patr. ${formatBr(asset.divPatr)}x) indica caixa líquido / baixa alavancagem.`);
       if (asset.divPatr > 2.5) riskNotes.push(`Alavancagem elevada (Dív./Patr. ${formatBr(asset.divPatr)}x) descontada no Score IV.`);
       if (asset.pl > 60) riskNotes.push(`Múltiplo P/L esticado (${formatBr(asset.pl)}x) reduz margem de segurança.`);
-      if (asset.roe > 45) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 45% no modelo para evitar distorção de PL reduzido.`);
+      if (asset.roe > 50) riskNotes.push(`ROE de ${formatBr(asset.roe)}% limitado pelo teto de 50% no modelo (roeCap: -25% a 50%) para evitar distorção de PL reduzido.`);
 
       document.getElementById("alertsContainer").innerHTML = `
         <li class="iv-subtle p-2 rounded"><strong>Faixa intradiária:</strong> Cotação R$ ${formatBr(asset.priceBrl)} (Mín.: R$ ${formatBr(asset.dayLow)} | Máx.: R$ ${formatBr(asset.dayHigh)}).</li>
@@ -1055,7 +1059,7 @@
 
       const lucroPreco = asset.pl > 0 ? Number((100 / asset.pl).toFixed(2)) : 0;
       const divid12m = Number(((asset.dy / 100) * asset.priceBrl).toFixed(4));
-      const mrgEbit = Number((asset.roic * 0.82).toFixed(2));
+      const mrgEbit = Number.isFinite(Number(asset.margEbit)) ? Number(asset.margEbit) : Number((asset.roic * 0.82).toFixed(2));
       const txCrRec5a = Number((Math.max(4.2, asset.lucro12mNum * 0.38)).toFixed(2));
       const txCrLuc5a = Number((asset.lucro12mNum * 0.45).toFixed(2));
       const txCrPatr5a = Number((Math.max(3.5, asset.roe * 0.34)).toFixed(2));
@@ -1094,7 +1098,7 @@
         ["Liquidez Corrente", formatBr(asset.liqCor), `${asset.liqCor >= 1 ? `${up} >= 1,00` : `${dn} < 1,00`}${fundTag}`],
         ["Dív. Br./Patr. Líq.", formatBr(asset.divPatr), `${asset.divPatr < 0 ? `${up} Caixa líquido / dívida líquida negativa` : (asset.divPatr <= 1 ? `${up} Endividamento contido` : `${dn} Alavancagem elevada`)}${fundTag}`],
         ["Divid. / LPA / VPA (por BDR)", `R$ ${formatBr(divid12m, 4)} • R$ ${formatBr(asset.lpa)} • R$ ${formatBr(asset.vpa)}`, `Valores derivados do BDR${estTag}`],
-        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, `Bruta/Líq. da base • EBIT estimado${estTag}`],
+        ["Margens (Bruta / EBIT / Líq.)", `${formatBr(asset.mrgBrut, 1)}% / ${formatBr(mrgEbit, 1)}% / ${formatBr(asset.mrgLiq, 1)}%`, Number.isFinite(Number(asset.margEbit)) ? `Bruta/Líq. da base • EBIT reportado${fundTag}` : `Bruta/Líq. da base • EBIT estimado${estTag}`],
         ["Patrimônio Líquido", asset.patrLiq, `Ref. câmbio atual R$ ${formatBr(liveFxUsdBrl)}${fundTag}`],
         ["CAGR 5a (Rec / Luc / PL)", `${formatBr(txCrRec5a, 1)}% / ${formatBr(txCrLuc5a, 1)}% / ${formatBr(txCrPatr5a, 1)}%`, `Evolução histórica estimada${estTag}`]
       ];
@@ -1614,33 +1618,85 @@
           const res = await fetch("./data/bdrs_data.json", { cache: "no-store" });
           if (res.ok) {
             const payload = await res.json();
-            if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+            const rawItems = Array.isArray(payload?.bdrs) ? payload.bdrs : (Array.isArray(payload?.items) ? payload.items : []);
+            if (payload && rawItems.length > 0) {
               if (Number.isFinite(Number(payload.usdBrl)) && Number(payload.usdBrl) > 0) {
                 liveFxUsdBrl = Number(payload.usdBrl);
                 const fxLabel = document.getElementById("fxHeaderLabel");
                 if (fxLabel) fxLabel.textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
               }
-              payload.items.forEach((item) => {
+              rawItems.forEach((item) => {
                 if (item && item.ticker && BDR_DATABASE[item.ticker]) {
                   const target = BDR_DATABASE[item.ticker];
+                  const prevPrice = target.priceBrl;
+                  const prevPl = target.pl;
+                  const prevPvpa = target.pvpa;
+                  const prevDy = target.dy;
+                  const prevParity = target.parity;
+                  const prevRoe = target.roe;
+                  const prevRoic = target.roic;
+                  const prevMrgLiq = target.mrgLiq;
+                  const prevLiqCor = target.liqCor;
+                  const prevPayout = target.payout;
+                  const prevDivPatr = target.divPatr;
+                  const prevLucro12m = target.lucro12m;
+
                   Object.assign(target, item);
+                  target.parity = Number.isFinite(Number(item.parity)) && Number(item.parity) > 0 ? Number(item.parity) : (BDR_PARITY_TABLE[item.ticker]?.parity || prevParity);
+                  target.priceBrl = Number.isFinite(Number(item.preco)) && Number(item.preco) > 0 ? Number(item.preco) : (Number.isFinite(Number(item.priceBrl)) && Number(item.priceBrl) > 0 ? Number(item.priceBrl) : prevPrice);
+                  target.roe = Number.isFinite(Number(item.roe)) ? Number(item.roe) : prevRoe;
+                  target.roic = Number.isFinite(Number(item.roic)) ? Number(item.roic) : prevRoic;
+                  target.mrgLiq = Number.isFinite(Number(item.margLiq)) ? Number(item.margLiq) : (Number.isFinite(Number(item.mrgLiq)) ? Number(item.mrgLiq) : prevMrgLiq);
+                  target.margEbit = Number.isFinite(Number(item.margEbit)) ? Number(item.margEbit) : target.margEbit;
+                  target.liqCor = Number.isFinite(Number(item.liqCorr)) ? Number(item.liqCor) : (Number.isFinite(Number(item.liqCor)) ? Number(item.liqCor) : prevLiqCor);
+                  target.payout = Number.isFinite(Number(item.payout)) ? Number(item.payout) : prevPayout;
+                  target.divPatr = Number.isFinite(Number(item.divBrutaPl)) ? Number(item.divBrutaPl) : (Number.isFinite(Number(item.divPatr)) ? Number(item.divPatr) : prevDivPatr);
+                  target.divLiqPl = Number.isFinite(Number(item.divLiqPl)) ? Number(item.divLiqPl) : target.divLiqPl;
+                  target.lucro12m = item.lucro12m || prevLucro12m;
+                  target.lucro12mNum = parseMetricNumber(target.lucro12m);
+
                   target.usPrice = Number(((target.priceBrl * target.parity) / liveFxUsdBrl).toFixed(2));
-                  target.lpa = target.pl > 0 ? Number((target.priceBrl / target.pl).toFixed(2)) : 0;
-                  target.vpa = target.pvpa > 0 ? Number((target.priceBrl / target.pvpa).toFixed(2)) : 0;
-                  target.lpaRef = target.lpa;
-                  target.vpaRef = target.vpa;
-                  target.div12mRef = Number(((target.dy / 100) * target.priceBrl).toFixed(4));
-                  target.sourceLabel = "JSON Atualizado";
-                  target.fundamentalsSource = "JSON Atualizado";
+                  if (Number.isFinite(Number(item.lpaRef)) && Number(item.lpaRef) > 0) {
+                    target.lpaRef = Number(item.lpaRef);
+                    target.lpa = target.lpaRef;
+                    target.pl = Number((target.priceBrl / target.lpaRef).toFixed(2));
+                  } else {
+                    target.lpa = prevPl > 0 ? Number((target.priceBrl / prevPl).toFixed(2)) : 0;
+                    target.lpaRef = target.lpa;
+                  }
+                  if (Number.isFinite(Number(item.vpaRef)) && Number(item.vpaRef) > 0) {
+                    target.vpaRef = Number(item.vpaRef);
+                    target.vpa = target.vpaRef;
+                    target.pvpa = Number((target.priceBrl / target.vpaRef).toFixed(2));
+                  } else {
+                    target.vpa = prevPvpa > 0 ? Number((target.priceBrl / prevPvpa).toFixed(2)) : 0;
+                    target.vpaRef = target.vpa;
+                  }
+                  if (Number.isFinite(Number(item.div12mRef)) && Number(item.div12mRef) >= 0) {
+                    target.div12mRef = Number(item.div12mRef);
+                    target.dy = target.priceBrl > 0 ? Number(((target.div12mRef / target.priceBrl) * 100).toFixed(2)) : prevDy;
+                  } else {
+                    target.div12mRef = Number(((target.dy / 100) * target.priceBrl).toFixed(4));
+                  }
+
+                  target.isEstimated = Boolean(item.isEstimated);
+                  target.sourceLabel = item.quoteStatus === "fallback_prev" ? "Fallback JSON" : "JSON Atualizado";
+                  target.fundamentalsSource = target.isEstimated ? "Estimativa" : "JSON Atualizado";
                 }
               });
+              const jsonTs = payload.updatedAt ? Date.parse(payload.updatedAt) : 0;
+              if (cachedLocalQuotes && cachedLocalTs > jsonTs) {
+                Object.entries(cachedLocalQuotes).forEach(([tk, q]) => {
+                  if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || cachedLocalTs);
+                });
+              }
               computeIvRanking(BDR_DATABASE);
               if (currentAsset && BDR_DATABASE[currentAsset.ticker]) {
                 currentAsset = BDR_DATABASE[currentAsset.ticker];
               }
               const badge = document.getElementById("syncStatusBadge");
               if (badge) {
-                badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • JSON atualizado (${payload.items.length} BDRs)`;
+                badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • JSON atualizado (${rawItems.length} BDRs)`;
               }
             }
           }
