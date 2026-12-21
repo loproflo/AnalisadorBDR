@@ -108,121 +108,40 @@ BDR_MAP = {
     "VALE3": {"usTicker": "VALE", "nome": "VALE S.A. (REF. B3 / ADR)", "setor": "Mineração / Minério de Ferro e Níquel"},
 }
 
-# Paridade padrão (1 Stock = N BDRs) para ativos com fator conhecido
 PARITY_MAP = {
-    "NVDC34": 48,
-    "GOGL34": 8,
-    "TSMC34": 8,
-    "M1TA34": 20,
-    "BERK34": 35,
-    "JPMC34": 12,
-    "ASML34": 50,
-    "MSFT34": 20,
-    "VISA34": 15,
-    "QCOM34": 12,
-    "AVGO34": 8,
-    "MELI34": 120,
-    "MSCD34": 20,
-    "EXXO34": 6,
-    "AMZO34": 10,
-    "UNHH34": 35,
-    "MUTC34": 6,
-    "WALM34": 6,
-    "AAPL34": 10,
-    "NFLX34": 50,
-    "COCA34": 6,
-    "ORCL34": 10,
-    "JNJB34": 15,
-    "PGCO34": 15,
-    "LLYB34": 45,
-    "ADBE34": 35,
-    "ACNB34": 25,
-    "AMGN34": 25,
-    "ABBV34": 15,
-    "CSCO34": 5,
-    "CRM334": 25,
-    "TXSA34": 15,
-    "DISB34": 6,
-    "HOME34": 30,
-    "PEP334": 15,
-    "TMOS34": 45,
-    "ABTT34": 10,
-    "DHER34": 20,
-    "INTU34": 50,
-    "AMAT34": 15,
-    "LRCX34": 10,
-    "KLAC34": 60,
-    "CATP34": 30,
-    "DEEC34": 35,
-    "HONB34": 18,
-    "GEOO34": 15,
-    "LMTB34": 40,
-    "UNPAC34": 20,
-    "BACO34": 4,
-    "WFCO34": 6,
-    "GSGI34": 45,
-    "MSBR34": 10,
-    "BLK134": 80,
-    "AXPB34": 25,
-    "SCHW34": 6,
-    "CTGP34": 6,
-    "SPGI34": 40,
-    "MCO134": 40,
-    "COWC34": 80,
-    "MCDC34": 25,
-    "SBUB34": 8,
-    "NIKE34": 6,
-    "LOWC34": 20,
-    "TGTB34": 12,
-    "BKNG34": 350,
-    "AIRB34": 10,
-    "U1BE34": 6,
-    "PYPL34": 6,
-    "SHOP34": 8,
-    "SNOW34": 12,
-    "PLTR34": 4,
-    "CRWD34": 25,
-    "P2LT34": 30,
-    "SNPS34": 40,
-    "CDNS34": 25,
-    "A1MD34": 12,
-    "ITLC34": 2,
-    "IBMB34": 18,
-    "CHVX34": 12,
-    "COPH34": 8,
-    "SLBG34": 4,
-    "NEXT34": 6,
-    "DUKB34": 10,
-    "SOUB34": 8,
-    "VERZ34": 4,
-    "ATTB34": 2,
-    "TMUS34": 18,
-    "CMCS34": 4,
-    "BOEI34": 15,
-    "FDXB34": 25,
-    "UPSS34": 12,
-    "GMCO34": 4,
-    "FDMO34": 1,
-    "TSLA34": 32,
-    "BABA34": 8,
-    "JDCO34": 4,
-    "BIDU34": 8,
-    "SONY34": 2,
-    "TMCO34": 15,
-    "VALE3": 1,
+    "NVDC34": 48, "GOGL34": 8, "TSMC34": 8, "M1TA34": 20, "BERK34": 35, "JPMC34": 12,
+    "ASML34": 50, "MSFT34": 20, "VISA34": 15, "QCOM34": 12, "AVGO34": 8, "MELI34": 120,
+    "MSCD34": 20, "EXXO34": 6, "AMZO34": 10, "UNHH34": 35, "MUTC34": 6, "WALM34": 6,
+    "AAPL34": 10, "NFLX34": 50, "COCA34": 6, "ORCL34": 10, "JNJB34": 15, "PGCO34": 15,
+    "LLYB34": 45, "ADBE34": 35, "ACNB34": 25, "AMGN34": 25, "ABBV34": 15, "CSCO34": 5,
+    "CRM334": 25, "TXSA34": 15, "DISB34": 6, "HOME34": 30, "PEP334": 15, "TMOS34": 45,
+    "ABTT34": 10, "DHER34": 20, "INTU34": 50, "AMAT34": 15, "LRCX34": 10, "KLAC34": 60,
+    "CATP34": 30, "DEEC34": 35, "HONB34": 18, "GEOO34": 15, "LMTB34": 40, "UNPAC34": 20,
+    "BACO34": 4, "WFCO34": 6, "GSGI34": 45, "MSBR34": 10, "BLK134": 80, "AXPB34": 25,
+    "SCHW34": 6, "CTGP34": 6, "SPGI34": 40, "MCO134": 40, "COWC34": 80, "MCDC34": 25,
+    "SBUB34": 8, "NIKE34": 6, "LOWC34": 20, "TGTB34": 12, "BKNG34": 350, "AIRB34": 10,
+    "U1BE34": 6, "PYPL34": 6, "SHOP34": 8, "SNOW34": 12, "PLTR34": 4, "CRWD34": 25,
+    "P2LT34": 30, "SNPS34": 40, "CDNS34": 25, "A1MD34": 12, "ITLC34": 2, "IBMB34": 18,
+    "CHVX34": 12, "COPH34": 8, "SLBG34": 4, "NEXT34": 6, "DUKB34": 10, "SOUB34": 8,
+    "VERZ34": 4, "ATTB34": 2, "TMUS34": 18, "CMCS34": 4, "BOEI34": 15, "FDXB34": 25,
+    "UPSS34": 12, "GMCO34": 4, "FDMO34": 1, "TSLA34": 32, "BABA34": 8, "JDCO34": 4,
+    "BIDU34": 8, "SONY34": 2, "TMCO34": 15, "VALE3": 1,
 }
 
-# Aliases alternativos no Yahoo Finance (.SA) caso o ticker principal não retorne dados
+# Aliases alinhados aos tickers presentes no BDR_MAP
 B3_ALIASES = {
-    "I1NT34": ["INTU34.SA", "I1NT34.SA"],
-    "P1LT34": ["PLTR34.SA", "P2LT34.SA"],
-    "S1HP34": ["S2HO34.SA", "SHOP34.SA"],
-    "A1IR34": ["AIRB34.SA", "ABNB34.SA"],
-    "XPIN34": ["XPBR31.SA", "XPIN34.SA"],
-    "S1TO34": ["STOC31.SA", "STOC34.SA"],
-    "P1AG34": ["PAGS34.SA", "P1AG34.SA"],
-    "S1PG34": ["S1PG34.SA", "SPGI34.SA"],
-    "C1BX34": ["C1BX34.SA", "CHUB34.SA"],
+    "CRM334": ["CRM34.SA"],
+    "BLK134": ["BLAK34.SA"],
+    "MCO134": ["MCO34.SA"],
+    "BACO34": ["BAC34.SA"],
+    "UNPAC34": ["UNP34.SA"],
+    "SOUB34": ["SO34.SA"],
+    "LLYB34": ["LLY34.SA"],
+    "PEP334": ["PEPB34.SA"],
+    "PLTR34": ["P2LT34.SA"],
+    "AIRB34": ["ABNB34.SA"],
+    "INTU34": ["I1NT34.SA"],
+    "SHOP34": ["S2HO34.SA"],
 }
 
 
@@ -251,8 +170,7 @@ def load_previous_data(path):
         with open(path, "r", encoding="utf-8") as f:
             payload = json.load(f)
         prev_map = {item["ticker"]: item for item in payload.get("bdrs", []) if "ticker" in item}
-        prev_fx = payload.get("usdBrl")
-        return prev_map, prev_fx
+        return prev_map, payload.get("usdBrl")
     except Exception as e:
         print(f"[WARN] Não foi possível ler cache anterior ({path}): {e}")
         return {}, None
@@ -269,14 +187,14 @@ def fetch_usd_brl(prev_fx=None):
 
 
 def fetch_bdr_price(bdr_ticker):
-    candidates = [f"{bdr_ticker}.SA"] + [
-        a for a in B3_ALIASES.get(bdr_ticker, []) if a != f"{bdr_ticker}.SA"
-    ]
+    primary = f"{bdr_ticker}.SA"
+    candidates = [primary] + [a for a in B3_ALIASES.get(bdr_ticker, []) if a != primary]
     for sym in candidates:
         try:
             hist = yf.Ticker(sym).history(period="5d")
             if not hist.empty:
-                return round(float(hist["Close"].iloc[-1]), 2), sym, "live"
+                status = "live" if sym == primary else "alias_live"
+                return round(float(hist["Close"].iloc[-1]), 2), sym, status
         except Exception:
             continue
     return None, None, "missing"
@@ -287,7 +205,6 @@ def main():
     out_path = os.path.join("data", "bdrs_data.json")
     prev_map, prev_fx = load_previous_data(out_path)
 
-    # Busca USD/BRL apenas 1 vez por execução (evita 100 chamadas extras)
     usd_brl = fetch_usd_brl(prev_fx=prev_fx)
     print(f"USD/BRL de referência: {usd_brl if usd_brl is not None else 'indisponível'}")
 
@@ -300,9 +217,7 @@ def main():
         "errors": 0,
         "div_sources": {},
     }
-    fallback_tickers = []
-    missing_tickers = []
-    error_tickers = []
+    fallback_tickers, missing_tickers, error_tickers = [], [], []
 
     for idx, (bdr_ticker, meta) in enumerate(BDR_MAP.items(), start=1):
         us_tk = meta["usTicker"]
@@ -326,28 +241,19 @@ def main():
                 stats["missing_quote"] += 1
                 missing_tickers.append(bdr_ticker)
 
-            roe = safe_pct(info.get("returnOnEquity"))
-            if roe is None:
-                roe = prev.get("roe")
-            marg_liq = safe_pct(info.get("profitMargins"))
-            if marg_liq is None:
-                marg_liq = prev.get("margLiq")
-            marg_ebit = safe_pct(info.get("operatingMargins"))
-            if marg_ebit is None:
-                marg_ebit = prev.get("margEbit")
-            liq_corr = safe_num(info.get("currentRatio"))
-            if liq_corr is None:
-                liq_corr = prev.get("liqCorr")
-            payout = safe_pct(info.get("payoutRatio"))
-            if payout is None:
-                payout = prev.get("payout")
+            roe = safe_pct(info.get("returnOnEquity")) if info.get("returnOnEquity") is not None else prev.get("roe")
+            marg_liq = safe_pct(info.get("profitMargins")) if info.get("profitMargins") is not None else prev.get("margLiq")
+            marg_ebit = safe_pct(info.get("operatingMargins")) if info.get("operatingMargins") is not None else prev.get("margEbit")
+            liq_corr = safe_num(info.get("currentRatio")) if info.get("currentRatio") is not None else prev.get("liqCorr")
+            payout = safe_pct(info.get("payoutRatio")) if info.get("payoutRatio") is not None else prev.get("payout")
 
-            # Padrão Investidor10: separa Dívida Bruta / PL e Dívida Líquida / PL
+            debt_to_equity = info.get("debtToEquity")
             div_bruta_pl = (
-                safe_num(info.get("debtToEquity") / 100.0)
-                if info.get("debtToEquity") is not None
+                safe_num(float(debt_to_equity) / 100.0)
+                if debt_to_equity is not None
                 else prev.get("divBrutaPl", prev.get("divPatr"))
             )
+
             total_debt = info.get("totalDebt")
             total_cash = info.get("totalCash")
             book_val = info.get("bookValue")
@@ -359,15 +265,8 @@ def main():
                 div_liq_pl = prev.get("divLiqPl")
 
             net_income = info.get("netIncomeToCommon")
-            lucro_12m_bi = (
-                round(float(net_income) / 1e9, 2)
-                if net_income
-                else prev.get("lucro12mBi")
-            )
-
-            roic = safe_pct(info.get("returnOnAssets"))
-            if roic is None:
-                roic = prev.get("roic")
+            lucro_12m_bi = round(float(net_income) / 1e9, 2) if net_income else prev.get("lucro12mBi")
+            roic = safe_pct(info.get("returnOnAssets")) if info.get("returnOnAssets") is not None else prev.get("roic")
 
             parity = PARITY_MAP.get(bdr_ticker, prev.get("parity", 1))
             trailing_pe = info.get("trailingPE")
@@ -375,21 +274,11 @@ def main():
             dy_us = info.get("dividendYield")
             div_rate_us = info.get("dividendRate")
 
-            lpa_ref = (
-                round(preco_bdr / trailing_pe, 4)
-                if (preco_bdr and trailing_pe and trailing_pe > 0)
-                else prev.get("lpaRef")
-            )
-            vpa_ref = (
-                round(preco_bdr / price_to_book, 4)
-                if (preco_bdr and price_to_book and price_to_book > 0)
-                else prev.get("vpaRef")
-            )
+            lpa_ref = round(preco_bdr / trailing_pe, 4) if (preco_bdr and trailing_pe and trailing_pe > 0) else prev.get("lpaRef")
+            vpa_ref = round(preco_bdr / price_to_book, 4) if (preco_bdr and price_to_book and price_to_book > 0) else prev.get("vpaRef")
 
-            # Proventos/12m (TTM real) por BDR: soma t_us.dividends nos últimos 365 dias convertido por FX e paridade
             now_utc = datetime.now(timezone.utc)
             cutoff_12m = now_utc - timedelta(days=365)
-
             div_ttm_usd = None
             try:
                 divs = t_us.dividends
@@ -409,10 +298,9 @@ def main():
 
             if div_ttm_usd is not None and fx_factor and parity > 0:
                 candidate_brl = (div_ttm_usd * fx_factor) / parity
-                dy_impl_brl = (preco_bdr * float(dy_us)) if (preco_bdr and dy_us is not None and float(dy_us) >= 0) else None
-
-                # Guarda contra anomalias de histórico/split (TTM acima de 2,5x o D/Y implícito)
-                if dy_impl_brl and dy_impl_brl > 0 and candidate_brl > dy_impl_brl * 2.5:
+                dy_val = float(dy_us) if dy_us is not None else None
+                dy_impl_brl = (preco_bdr * dy_val) if (preco_bdr and dy_val is not None and 0 < dy_val < 0.25) else None
+                if dy_impl_brl and candidate_brl > dy_impl_brl * 2.5:
                     div12m_ref = round(dy_impl_brl, 4)
                     div_source = "dy_implicito_guard"
                 else:
@@ -434,32 +322,13 @@ def main():
             is_estimated = reported_count < 4 or quote_status != "live"
 
             record = {
-                "ticker": bdr_ticker,
-                "usTicker": us_tk,
-                "nome": meta["nome"],
-                "setor": meta["setor"],
-                "parity": parity,
-                "fxCutoff": usd_brl,
-                "quoteStatus": quote_status,
-                "quoteSymbol": quote_sym,
-                "divCutoffNote": f"Corte 12m/FX ({div_source})",
-                "divSource": div_source,
-                "isEstimated": is_estimated,
-                "dataConfidence": data_confidence,
-                "preco": preco_bdr,
-                "lpaRef": lpa_ref,
-                "vpaRef": vpa_ref,
-                "div12mRef": div12m_ref,
-                "roe": roe,
-                "roic": roic,
-                "margLiq": marg_liq,
-                "margEbit": marg_ebit,
-                "liqCorr": liq_corr,
-                "payout": payout,
-                "divPatr": div_bruta_pl,
-                "divBrutaPl": div_bruta_pl,
-                "divLiqPl": div_liq_pl,
-                "lucro12mBi": lucro_12m_bi,
+                "ticker": bdr_ticker, "usTicker": us_tk, "nome": meta["nome"], "setor": meta["setor"],
+                "parity": parity, "fxCutoff": usd_brl, "quoteStatus": quote_status, "quoteSymbol": quote_sym,
+                "divCutoffNote": f"Corte 12m/FX ({div_source})", "divSource": div_source,
+                "isEstimated": is_estimated, "dataConfidence": data_confidence, "preco": preco_bdr,
+                "lpaRef": lpa_ref, "vpaRef": vpa_ref, "div12mRef": div12m_ref, "roe": roe, "roic": roic,
+                "margLiq": marg_liq, "margEbit": marg_ebit, "liqCorr": liq_corr, "payout": payout,
+                "divPatr": div_bruta_pl, "divBrutaPl": div_bruta_pl, "divLiqPl": div_liq_pl, "lucro12mBi": lucro_12m_bi,
             }
             stats["div_sources"][div_source] = stats["div_sources"].get(div_source, 0) + 1
             items.append({k: v for k, v in record.items() if v is not None})
@@ -475,16 +344,18 @@ def main():
 
         time.sleep(0.15)
 
-    updated_at = datetime.now(timezone.utc).isoformat()
-    payload = {
-        "updatedAt": updated_at,
-        "usdBrl": usd_brl,
-        "summary": stats,
-        "bdrs": items,
-    }
+    if len(items) != len(BDR_MAP):
+        raise RuntimeError(
+            f"Gravação abortada: esperados {len(BDR_MAP)} BDRs, obtidos {len(items)}."
+        )
 
-    with open(out_path, "w", encoding="utf-8") as f:
+    updated_at = datetime.now(timezone.utc).isoformat()
+    payload = {"updatedAt": updated_at, "usdBrl": usd_brl, "summary": stats, "bdrs": items}
+
+    tmp_path = out_path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, out_path)
 
     print("\n===== RESUMO DA ATUALIZAÇÃO =====")
     print(f"Data/Hora (UTC): {updated_at}")
