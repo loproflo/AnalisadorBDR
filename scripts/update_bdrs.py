@@ -508,6 +508,11 @@ BDR_MAP = {
     }
 }
 
+# Paridade padrão (1 Stock = N BDRs) para ativos com fator conhecido
+PARITY_MAP = {
+    "NVDC34": 48,
+}
+
 def safe_pct(val):
     if val is None:
         return None
@@ -549,23 +554,65 @@ def main():
             marg_ebit = safe_pct(info.get("operatingMargins"))
             liq_corr = safe_num(info.get("currentRatio"))
             payout = safe_pct(info.get("payoutRatio"))
-            div_patr = safe_num(info.get("debtToEquity") / 100.0) if info.get("debtToEquity") is not None else None
+            # Padrão Investidor10: separa Dívida Bruta / PL e Dívida Líquida / PL
+            div_bruta_pl = safe_num(info.get("debtToEquity") / 100.0) if info.get("debtToEquity") is not None else None
+            total_debt = info.get("totalDebt")
+            total_cash = info.get("totalCash")
+            book_val = info.get("bookValue")
+            shares = info.get("sharesOutstanding")
+            patr_liq = (book_val * shares) if (book_val and shares) else None
+            if total_debt is not None and total_cash is not None and patr_liq and patr_liq > 0:
+                div_liq_pl = round((float(total_debt) - float(total_cash)) / float(patr_liq), 2)
+            else:
+                div_liq_pl = None
+            div_patr = div_bruta_pl
             net_income = info.get("netIncomeToCommon")
             lucro_12m_bi = round(float(net_income) / 1e9, 2) if net_income else None
 
+            parity = PARITY_MAP.get(bdr_ticker, 1)
             trailing_pe = info.get("trailingPE")
             price_to_book = info.get("priceToBook")
             dy_us = info.get("dividendYield")
+            div_rate_us = info.get("dividendRate")
+
+            # FX USD/BRL via yfinance para rastrear corte cambial nos proventos
+            usd_brl = None
+            try:
+                fx_hist = yf.Ticker("BRL=X").history(period="5d")
+                if not fx_hist.empty:
+                    usd_brl = round(float(fx_hist["Close"].iloc[-1]), 4)
+            except Exception:
+                pass
 
             lpa_ref = round(preco_bdr / trailing_pe, 4) if (preco_bdr and trailing_pe and trailing_pe > 0) else None
             vpa_ref = round(preco_bdr / price_to_book, 4) if (preco_bdr and price_to_book and price_to_book > 0) else None
-            div12m_ref = round(preco_bdr * dy_us, 4) if (preco_bdr and dy_us is not None) else None
+
+            # Proventos/12m por BDR: prioriza dividendRate US convertido por paridade e câmbio; fallback por DY
+            div12m_ref = None
+            div_source = "estimativa"
+            if div_rate_us is not None and parity > 0:
+                fx_factor = usd_brl if usd_brl else 1.0
+                div12m_ref = round((float(div_rate_us) * fx_factor) / parity, 4)
+                div_source = "reportado_fx_paridade" if usd_brl else "paridade_sem_fx"
+            elif preco_bdr and dy_us is not None:
+                div12m_ref = round(preco_bdr * float(dy_us), 4)
+                div_source = "dy_implicito"
+
+            reported_fields = [roe, marg_liq, marg_ebit, liq_corr, payout, div_bruta_pl, lucro_12m_bi]
+            reported_count = sum(1 for x in reported_fields if x is not None)
+            data_confidence = round(reported_count / len(reported_fields), 2)
+            is_estimated = reported_count < 4
 
             record = {
                 "ticker": bdr_ticker,
                 "usTicker": us_tk,
                 "nome": meta["nome"],
                 "setor": meta["setor"],
+                "parity": parity,
+                "fxCutoff": usd_brl,
+                "divCutoffNote": f"Corte 12m/FX ({div_source})",
+                "isEstimated": is_estimated,
+                "dataConfidence": data_confidence,
                 "preco": preco_bdr,
                 "lpaRef": lpa_ref,
                 "vpaRef": vpa_ref,
@@ -576,7 +623,9 @@ def main():
                 "margEbit": marg_ebit,
                 "liqCorr": liq_corr,
                 "payout": payout,
-                "divPatr": div_patr,
+                "divPatr": div_bruta_pl,
+                "divBrutaPl": div_bruta_pl,
+                "divLiqPl": div_liq_pl,
                 "lucro12mBi": lucro_12m_bi,
             }
             items.append({k: v for k, v in record.items() if v is not None})
