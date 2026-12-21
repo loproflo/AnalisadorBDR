@@ -1,0 +1,140 @@
+{
+  "auditedAt": "2026-12-21",
+  "targetTotal": 100,
+  "missingQuoteCount": 19,
+  "tickers": {
+    "CRM334": {
+      "yahooCandidates": [
+        "CRM34.SA",
+        "CRM"
+      ],
+      "notes": "Verificar ticker B3 ativo vs US"
+    },
+    "BLK134": {
+      "yahooCandidates": [
+        "BLAK34.SA",
+        "BLK"
+      ],
+      "notes": "BlackRock"
+    },
+    "MCO134": {
+      "yahooCandidates": [
+        "MCO34.SA",
+        "MCO"
+      ],
+      "notes": "Moody's"
+    },
+    "BACO34": {
+      "yahooCandidates": [
+        "BAC34.SA",
+        "BAC"
+      ],
+      "notes": "Bank of America"
+    },
+    "UNPAC34": {
+      "yahooCandidates": [
+        "UNP34.SA",
+        "UNP"
+      ],
+      "notes": "Union Pacific"
+    },
+    "SOUB34": {
+      "yahooCandidates": [
+        "SO34.SA",
+        "SO"
+      ],
+      "notes": "Southern Company"
+    },
+    "LLYB34": {
+      "yahooCandidates": [
+        "LLY34.SA",
+        "LLY"
+      ],
+      "notes": "Eli Lilly"
+    },
+    "PEP334": {
+      "yahooCandidates": [
+        "PEPB34.SA",
+        "PEP"
+      ],
+      "notes": "PepsiCo"
+    },
+    "AMAT34": {
+      "yahooCandidates": [
+        "AMAT34.SA",
+        "AMAT"
+      ],
+      "notes": "Applied Materials"
+    },
+    "LRCX34": {
+      "yahooCandidates": [
+        "LRCX34.SA",
+        "LRCX"
+      ],
+      "notes": "Lam Research"
+    },
+    "KLAC34": {
+      "yahooCandidates": [
+        "KLAC34.SA",
+        "KLAC"
+      ],
+      "notes": "KLA Corp"
+    },
+    "TMUS34": {
+      "yahooCandidates": [
+        "TMUS34.SA",
+        "TMUS"
+      ],
+      "notes": "T-Mobile"
+    },
+    "SONY34": {
+      "yahooCandidates": [
+        "SONY34.SA",
+        "SONY"
+      ],
+      "notes": "Sony"
+    },
+    "SHOP34": {
+      "yahooCandidates": [
+        "SHOP34.SA",
+        "SHOP"
+      ],
+      "notes": "Shopify"
+    },
+    "SNOW34": {
+      "yahooCandidates": [
+        "SNOW34.SA",
+        "SNOW"
+      ],
+      "notes": "Snowflake"
+    },
+    "PLTR34": {
+      "yahooCandidates": [
+        "P2LT34.SA",
+        "PLTR"
+      ],
+      "notes": "Palantir"
+    },
+    "CRWD34": {
+      "yahooCandidates": [
+        "CRWD34.SA",
+        "CRWD"
+      ],
+      "notes": "CrowdStrike"
+    },
+    "SNPS34": {
+      "yahooCandidates": [
+        "SNPS34.SA",
+        "SNPS"
+      ],
+      "notes": "Synopsys"
+    },
+    "CDNS34": {
+      "yahooCandidates": [
+        "CDNS34.SA",
+        "CDNS"
+      ],
+      "notes": "Cadence"
+    }
+  }
+}
