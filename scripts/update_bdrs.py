@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import yfinance as yf
 
 # Mapa completo com 100 BDRs -> ticker na bolsa dos EUA (matriz)
@@ -286,14 +286,42 @@ def main():
                 else prev.get("vpaRef")
             )
 
-            # Proventos/12m por BDR: prioriza dividendRate US convertido por paridade e câmbio; fallback por DY ou valor anterior
+            # Proventos/12m (TTM real) por BDR: soma t_us.dividends nos últimos 365 dias convertido por FX e paridade
+            now_utc = datetime.now(timezone.utc)
+            cutoff_12m = now_utc - timedelta(days=365)
+
+            div_ttm_usd = None
+            try:
+                divs = t_us.dividends
+                if divs is not None and not divs.empty:
+                    idx_tz = divs.index.tz_localize("UTC") if divs.index.tz is None else divs.index.tz_convert("UTC")
+                    divs_ttm = divs[idx_tz >= cutoff_12m]
+                    if not divs_ttm.empty:
+                        val = float(divs_ttm.sum())
+                        if val >= 0:
+                            div_ttm_usd = val
+            except Exception:
+                div_ttm_usd = None
+
             div12m_ref = None
             div_source = "estimativa"
-            if div_rate_us is not None and parity > 0:
-                fx_factor = usd_brl if usd_brl else 1.0
+            fx_factor = usd_brl if (usd_brl and usd_brl > 0) else None
+
+            if div_ttm_usd is not None and fx_factor and parity > 0:
+                candidate_brl = (div_ttm_usd * fx_factor) / parity
+                dy_impl_brl = (preco_bdr * float(dy_us)) if (preco_bdr and dy_us is not None and float(dy_us) >= 0) else None
+
+                # Guarda contra anomalias de histórico/split (TTM acima de 2,5x o D/Y implícito)
+                if dy_impl_brl and dy_impl_brl > 0 and candidate_brl > dy_impl_brl * 2.5:
+                    div12m_ref = round(dy_impl_brl, 4)
+                    div_source = "dy_implicito_guard"
+                else:
+                    div12m_ref = round(candidate_brl, 4)
+                    div_source = "ttm_dividends_fx_paridade"
+            elif div_rate_us is not None and fx_factor and parity > 0:
                 div12m_ref = round((float(div_rate_us) * fx_factor) / parity, 4)
-                div_source = "reportado_fx_paridade" if usd_brl else "paridade_sem_fx"
-            elif preco_bdr and dy_us is not None:
+                div_source = "reportado_fx_paridade"
+            elif preco_bdr and dy_us is not None and float(dy_us) >= 0:
                 div12m_ref = round(preco_bdr * float(dy_us), 4)
                 div_source = "dy_implicito"
             elif prev.get("div12mRef") is not None:
@@ -315,6 +343,7 @@ def main():
                 "quoteStatus": quote_status,
                 "quoteSymbol": quote_sym,
                 "divCutoffNote": f"Corte 12m/FX ({div_source})",
+                "divSource": div_source,
                 "isEstimated": is_estimated,
                 "dataConfidence": data_confidence,
                 "preco": preco_bdr,
