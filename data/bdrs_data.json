@@ -1,0 +1,749 @@
+{
+  "updatedAt": "2026-12-21T17:13:39.982405+00:00",
+  "bdrs": [
+    {
+      "ticker": "NVDC34",
+      "nome": "NVIDIA Corp",
+      "setor": "Tecnologia / Semicondutores",
+      "usTicker": "NVDA",
+      "preco": 14.8,
+      "lpaRef": 0.31,
+      "vpaRef": 0.49,
+      "div12mRef": 0.004,
+      "roe": 118.4,
+      "roic": 82.6,
+      "margLiq": 55.8,
+      "margEbit": 62.1,
+      "liqCorr": 4.1,
+      "payout": 1.3,
+      "divPatr": 0.16,
+      "lucro12mBi": 63
+    },
+    {
+      "ticker": "AAPL34",
+      "nome": "Apple Inc",
+      "setor": "Tecnologia",
+      "usTicker": "AAPL",
+      "preco": 66.5,
+      "lpaRef": 1.78,
+      "vpaRef": 1.12,
+      "div12mRef": 0.27,
+      "roe": 148.2,
+      "roic": 56.4,
+      "margLiq": 24.3,
+      "margEbit": 31.2,
+      "liqCorr": 0.94,
+      "payout": 15.2,
+      "divPatr": 1.45,
+      "lucro12mBi": 99.8
+    },
+    {
+      "ticker": "MSFT34",
+      "nome": "Microsoft Corp",
+      "setor": "Tecnologia",
+      "usTicker": "MSFT",
+      "preco": 103.2,
+      "lpaRef": 3.12,
+      "vpaRef": 11.4,
+      "div12mRef": 0.78,
+      "roe": 34.6,
+      "roic": 26.8,
+      "margLiq": 35.9,
+      "margEbit": 44.6,
+      "liqCorr": 1.3,
+      "payout": 24.8,
+      "divPatr": 0.28,
+      "lucro12mBi": 92.5
+    },
+    {
+      "ticker": "GOGL34",
+      "nome": "Alphabet Inc",
+      "setor": "Tecnologia / Mídia",
+      "usTicker": "GOOGL",
+      "preco": 88.4,
+      "lpaRef": 3.92,
+      "vpaRef": 13.8,
+      "div12mRef": 0.42,
+      "roe": 31.4,
+      "roic": 25.1,
+      "margLiq": 27.6,
+      "margEbit": 32.1,
+      "liqCorr": 2.08,
+      "payout": 10.6,
+      "divPatr": 0.09,
+      "lucro12mBi": 94.3
+    },
+    {
+      "ticker": "AMZO34",
+      "nome": "Amazon.com Inc",
+      "setor": "Varejo / Cloud",
+      "usTicker": "AMZN",
+      "preco": 61.1,
+      "lpaRef": 1.54,
+      "vpaRef": 7.4,
+      "div12mRef": 0,
+      "roe": 22.9,
+      "roic": 16.4,
+      "margLiq": 8.6,
+      "margEbit": 10.9,
+      "liqCorr": 1.07,
+      "payout": 0,
+      "divPatr": 0.31,
+      "lucro12mBi": 54
+    },
+    {
+      "ticker": "M1TA34",
+      "nome": "Meta Platforms",
+      "setor": "Tecnologia / Mídia",
+      "usTicker": "META",
+      "preco": 106.5,
+      "lpaRef": 3.88,
+      "vpaRef": 12.1,
+      "div12mRef": 0.36,
+      "roe": 36.1,
+      "roic": 29.4,
+      "margLiq": 35.6,
+      "margEbit": 41.8,
+      "liqCorr": 2.75,
+      "payout": 9.2,
+      "divPatr": 0.22,
+      "lucro12mBi": 56.1
+    },
+    {
+      "ticker": "AVGO34",
+      "nome": "Broadcom Inc",
+      "setor": "Tecnologia / Semicondutores",
+      "usTicker": "AVGO",
+      "preco": 49.3,
+      "lpaRef": 0.98,
+      "vpaRef": 3.2,
+      "div12mRef": 0.46,
+      "roe": 31.2,
+      "roic": 18.4,
+      "margLiq": 29.8,
+      "margEbit": 36.5,
+      "liqCorr": 1.15,
+      "payout": 47,
+      "divPatr": 1.1,
+      "lucro12mBi": 14.2
+    },
+    {
+      "ticker": "TSLA34",
+      "nome": "Tesla Inc",
+      "setor": "Automotivo / Energia",
+      "usTicker": "TSLA",
+      "preco": 48.2,
+      "lpaRef": 0.56,
+      "vpaRef": 4.9,
+      "div12mRef": 0,
+      "roe": 12.4,
+      "roic": 10.1,
+      "margLiq": 7.4,
+      "margEbit": 8.1,
+      "liqCorr": 1.84,
+      "payout": 0,
+      "divPatr": 0.17,
+      "lucro12mBi": 7.2
+    },
+    {
+      "ticker": "BERK34",
+      "nome": "Berkshire Hathaway",
+      "setor": "Financeiro / Holding",
+      "usTicker": "BRK-B",
+      "preco": 118,
+      "lpaRef": 5.4,
+      "vpaRef": 74.5,
+      "div12mRef": 0,
+      "roe": 14.2,
+      "roic": 9.8,
+      "margLiq": 21.5,
+      "margEbit": 25,
+      "liqCorr": 1.95,
+      "payout": 0,
+      "divPatr": 0.21,
+      "lucro12mBi": 88
+    },
+    {
+      "ticker": "JPMC34",
+      "nome": "JPMorgan Chase",
+      "setor": "Financeiro",
+      "usTicker": "JPM",
+      "preco": 132.4,
+      "lpaRef": 9.8,
+      "vpaRef": 65.2,
+      "div12mRef": 2.95,
+      "roe": 16.5,
+      "roic": 12.1,
+      "margLiq": 31.4,
+      "margEbit": 39,
+      "liqCorr": 1,
+      "payout": 30.1,
+      "divPatr": 1.15,
+      "lucro12mBi": 54.1
+    },
+    {
+      "ticker": "VISA34",
+      "nome": "Visa Inc",
+      "setor": "Financeiro / Pagamentos",
+      "usTicker": "V",
+      "preco": 84.9,
+      "lpaRef": 2.75,
+      "vpaRef": 5.6,
+      "div12mRef": 0.62,
+      "roe": 51.2,
+      "roic": 33.4,
+      "margLiq": 54.8,
+      "margEbit": 66.9,
+      "liqCorr": 1.38,
+      "payout": 22.5,
+      "divPatr": 0.54,
+      "lucro12mBi": 19.7
+    },
+    {
+      "ticker": "COCA34",
+      "nome": "Coca-Cola Co",
+      "setor": "Consumo Básico",
+      "usTicker": "KO",
+      "preco": 62.1,
+      "lpaRef": 2.55,
+      "vpaRef": 5.8,
+      "div12mRef": 1.88,
+      "roe": 42.3,
+      "roic": 18.2,
+      "margLiq": 23.4,
+      "margEbit": 29.5,
+      "liqCorr": 1.08,
+      "payout": 73.7,
+      "divPatr": 1.62,
+      "lucro12mBi": 10.7
+    },
+    {
+      "ticker": "TSMC34",
+      "usTicker": "TSM",
+      "nome": "TSMC",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "A1MD34",
+      "usTicker": "AMD",
+      "nome": "Advanced Micro Devices",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "ITLC34",
+      "usTicker": "INTC",
+      "nome": "Intel Corp",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "QCOM34",
+      "usTicker": "QCOM",
+      "nome": "Qualcomm Inc",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "TXSA34",
+      "usTicker": "TXN",
+      "nome": "Texas Instruments",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "A1MT34",
+      "usTicker": "AMAT",
+      "nome": "Applied Materials",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "L1RC34",
+      "usTicker": "LRCX",
+      "nome": "Lam Research",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "ASML34",
+      "usTicker": "ASML",
+      "nome": "ASML Holding",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "MUTC34",
+      "usTicker": "MU",
+      "nome": "Micron Technology",
+      "setor": "Tecnologia / Semicondutores"
+    },
+    {
+      "ticker": "ADBE34",
+      "usTicker": "ADBE",
+      "nome": "Adobe Inc",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "ORCL34",
+      "usTicker": "ORCL",
+      "nome": "Oracle Corp",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "SSFO34",
+      "usTicker": "CRM",
+      "nome": "Salesforce Inc",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "IBMB34",
+      "usTicker": "IBM",
+      "nome": "IBM Corp",
+      "setor": "Tecnologia"
+    },
+    {
+      "ticker": "CSCO34",
+      "usTicker": "CSCO",
+      "nome": "Cisco Systems",
+      "setor": "Tecnologia / Redes"
+    },
+    {
+      "ticker": "N1OW34",
+      "usTicker": "NOW",
+      "nome": "ServiceNow Inc",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "I1NT34",
+      "usTicker": "INTU",
+      "nome": "Intuit Inc",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "S1NP34",
+      "usTicker": "SNPS",
+      "nome": "Synopsys Inc",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "P2AN34",
+      "usTicker": "PANW",
+      "nome": "Palo Alto Networks",
+      "setor": "Tecnologia / Cibersegurança"
+    },
+    {
+      "ticker": "C2RW34",
+      "usTicker": "CRWD",
+      "nome": "CrowdStrike Holdings",
+      "setor": "Tecnologia / Cibersegurança"
+    },
+    {
+      "ticker": "P1LT34",
+      "usTicker": "PLTR",
+      "nome": "Palantir Technologies",
+      "setor": "Tecnologia / Software"
+    },
+    {
+      "ticker": "S1HP34",
+      "usTicker": "SHOP",
+      "nome": "Shopify Inc",
+      "setor": "Tecnologia / E-commerce"
+    },
+    {
+      "ticker": "U1BE34",
+      "usTicker": "UBER",
+      "nome": "Uber Technologies",
+      "setor": "Tecnologia / Mobilidade"
+    },
+    {
+      "ticker": "A1IR34",
+      "usTicker": "ABNB",
+      "nome": "Airbnb Inc",
+      "setor": "Tecnologia / Turismo"
+    },
+    {
+      "ticker": "BKNG34",
+      "usTicker": "BKNG",
+      "nome": "Booking Holdings",
+      "setor": "Tecnologia / Turismo"
+    },
+    {
+      "ticker": "NFLX34",
+      "usTicker": "NFLX",
+      "nome": "Netflix Inc",
+      "setor": "Mídia / Streaming"
+    },
+    {
+      "ticker": "S1PO34",
+      "usTicker": "SPOT",
+      "nome": "Spotify Technology",
+      "setor": "Mídia / Streaming"
+    },
+    {
+      "ticker": "DISB34",
+      "usTicker": "DIS",
+      "nome": "Walt Disney Co",
+      "setor": "Mídia / Entretenimento"
+    },
+    {
+      "ticker": "MELI34",
+      "usTicker": "MELI",
+      "nome": "MercadoLibre Inc",
+      "setor": "Varejo / E-commerce"
+    },
+    {
+      "ticker": "ROXO34",
+      "usTicker": "NU",
+      "nome": "Nu Holdings",
+      "setor": "Financeiro / Fintech"
+    },
+    {
+      "ticker": "XPIN34",
+      "usTicker": "XP",
+      "nome": "XP Inc",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "S1TO34",
+      "usTicker": "STNE",
+      "nome": "StoneCo Ltd",
+      "setor": "Financeiro / Fintech"
+    },
+    {
+      "ticker": "P1AG34",
+      "usTicker": "PAGS",
+      "nome": "PagSeguro Digital",
+      "setor": "Financeiro / Fintech"
+    },
+    {
+      "ticker": "BOAC34",
+      "usTicker": "BAC",
+      "nome": "Bank of America",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "WFCO34",
+      "usTicker": "WFC",
+      "nome": "Wells Fargo",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "CTGP34",
+      "usTicker": "C",
+      "nome": "Citigroup Inc",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "GSGI34",
+      "usTicker": "GS",
+      "nome": "Goldman Sachs",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "MSBR34",
+      "usTicker": "MS",
+      "nome": "Morgan Stanley",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "BLAK34",
+      "usTicker": "BLK",
+      "nome": "BlackRock Inc",
+      "setor": "Financeiro / Asset"
+    },
+    {
+      "ticker": "MSCD34",
+      "usTicker": "MA",
+      "nome": "Mastercard Inc",
+      "setor": "Financeiro / Pagamentos"
+    },
+    {
+      "ticker": "AXPB34",
+      "usTicker": "AXP",
+      "nome": "American Express",
+      "setor": "Financeiro / Pagamentos"
+    },
+    {
+      "ticker": "PYPL34",
+      "usTicker": "PYPL",
+      "nome": "PayPal Holdings",
+      "setor": "Financeiro / Pagamentos"
+    },
+    {
+      "ticker": "S1PG34",
+      "usTicker": "SPGI",
+      "nome": "S&P Global Inc",
+      "setor": "Financeiro / Dados"
+    },
+    {
+      "ticker": "C1BX34",
+      "usTicker": "CB",
+      "nome": "Chubb Ltd",
+      "setor": "Financeiro / Seguros"
+    },
+    {
+      "ticker": "S1CH34",
+      "usTicker": "SCHW",
+      "nome": "Charles Schwab",
+      "setor": "Financeiro"
+    },
+    {
+      "ticker": "LILY34",
+      "usTicker": "LLY",
+      "nome": "Eli Lilly and Co",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "N1VO34",
+      "usTicker": "NVO",
+      "nome": "Novo Nordisk",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "UNHH34",
+      "usTicker": "UNH",
+      "nome": "UnitedHealth Group",
+      "setor": "Saúde"
+    },
+    {
+      "ticker": "JNJB34",
+      "usTicker": "JNJ",
+      "nome": "Johnson & Johnson",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "ABBV34",
+      "usTicker": "ABBV",
+      "nome": "AbbVie Inc",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "MRCK34",
+      "usTicker": "MRK",
+      "nome": "Merck & Co",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "PFIZ34",
+      "usTicker": "PFE",
+      "nome": "Pfizer Inc",
+      "setor": "Saúde / Farmacêutica"
+    },
+    {
+      "ticker": "TMOS34",
+      "usTicker": "TMO",
+      "nome": "Thermo Fisher",
+      "setor": "Saúde / Equipamentos"
+    },
+    {
+      "ticker": "ABTT34",
+      "usTicker": "ABT",
+      "nome": "Abbott Laboratories",
+      "setor": "Saúde / Equipamentos"
+    },
+    {
+      "ticker": "D1HR34",
+      "usTicker": "DHR",
+      "nome": "Danaher Corp",
+      "setor": "Saúde / Equipamentos"
+    },
+    {
+      "ticker": "AMGN34",
+      "usTicker": "AMGN",
+      "nome": "Amgen Inc",
+      "setor": "Saúde / Biotecnologia"
+    },
+    {
+      "ticker": "I1SR34",
+      "usTicker": "ISRG",
+      "nome": "Intuitive Surgical",
+      "setor": "Saúde / Equipamentos"
+    },
+    {
+      "ticker": "WALM34",
+      "usTicker": "WMT",
+      "nome": "Walmart Inc",
+      "setor": "Varejo / Consumo Básico"
+    },
+    {
+      "ticker": "COWC34",
+      "usTicker": "COST",
+      "nome": "Costco Wholesale",
+      "setor": "Varejo / Consumo Básico"
+    },
+    {
+      "ticker": "HOME34",
+      "usTicker": "HD",
+      "nome": "Home Depot Inc",
+      "setor": "Varejo / Construção"
+    },
+    {
+      "ticker": "PEPB34",
+      "usTicker": "PEP",
+      "nome": "PepsiCo Inc",
+      "setor": "Consumo Básico"
+    },
+    {
+      "ticker": "PGCO34",
+      "usTicker": "PG",
+      "nome": "Procter & Gamble",
+      "setor": "Consumo Básico"
+    },
+    {
+      "ticker": "MCDC34",
+      "usTicker": "MCD",
+      "nome": "McDonald's Corp",
+      "setor": "Consumo / Restaurantes"
+    },
+    {
+      "ticker": "SBUB34",
+      "usTicker": "SBUX",
+      "nome": "Starbucks Corp",
+      "setor": "Consumo / Restaurantes"
+    },
+    {
+      "ticker": "NIKE34",
+      "usTicker": "NKE",
+      "nome": "Nike Inc",
+      "setor": "Consumo / Vestuário"
+    },
+    {
+      "ticker": "COLG34",
+      "usTicker": "CL",
+      "nome": "Colgate-Palmolive",
+      "setor": "Consumo Básico"
+    },
+    {
+      "ticker": "PMBR34",
+      "usTicker": "PM",
+      "nome": "Philip Morris Intl",
+      "setor": "Consumo Básico"
+    },
+    {
+      "ticker": "MDLZ34",
+      "usTicker": "MDLZ",
+      "nome": "Mondelez Intl",
+      "setor": "Consumo Básico"
+    },
+    {
+      "ticker": "TGTB34",
+      "usTicker": "TGT",
+      "nome": "Target Corp",
+      "setor": "Varejo"
+    },
+    {
+      "ticker": "EXXO34",
+      "usTicker": "XOM",
+      "nome": "Exxon Mobil Corp",
+      "setor": "Energia / Petróleo"
+    },
+    {
+      "ticker": "CHVX34",
+      "usTicker": "CVX",
+      "nome": "Chevron Corp",
+      "setor": "Energia / Petróleo"
+    },
+    {
+      "ticker": "C1OP34",
+      "usTicker": "COP",
+      "nome": "ConocoPhillips",
+      "setor": "Energia / Petróleo"
+    },
+    {
+      "ticker": "SLBG34",
+      "usTicker": "SLB",
+      "nome": "SLB (Schlumberger)",
+      "setor": "Energia / Serviços"
+    },
+    {
+      "ticker": "N1EE34",
+      "usTicker": "NEE",
+      "nome": "NextEra Energy",
+      "setor": "Energia / Utilities"
+    },
+    {
+      "ticker": "GEOO34",
+      "usTicker": "GE",
+      "nome": "GE Aerospace",
+      "setor": "Indústria / Aeroespacial"
+    },
+    {
+      "ticker": "CATP34",
+      "usTicker": "CAT",
+      "nome": "Caterpillar Inc",
+      "setor": "Indústria / Máquinas"
+    },
+    {
+      "ticker": "DEEC34",
+      "usTicker": "DE",
+      "nome": "Deere & Company",
+      "setor": "Indústria / Máquinas"
+    },
+    {
+      "ticker": "HONB34",
+      "usTicker": "HON",
+      "nome": "Honeywell Intl",
+      "setor": "Indústria"
+    },
+    {
+      "ticker": "BOEI34",
+      "usTicker": "BA",
+      "nome": "Boeing Co",
+      "setor": "Indústria / Aeroespacial"
+    },
+    {
+      "ticker": "L1MT34",
+      "usTicker": "LMT",
+      "nome": "Lockheed Martin",
+      "setor": "Indústria / Defesa"
+    },
+    {
+      "ticker": "R1TX34",
+      "usTicker": "RTX",
+      "nome": "RTX Corp",
+      "setor": "Indústria / Defesa"
+    },
+    {
+      "ticker": "UPAC34",
+      "usTicker": "UNP",
+      "nome": "Union Pacific",
+      "setor": "Indústria / Logística"
+    },
+    {
+      "ticker": "FDXB34",
+      "usTicker": "FDX",
+      "nome": "FedEx Corp",
+      "setor": "Indústria / Logística"
+    },
+    {
+      "ticker": "UPSS34",
+      "usTicker": "UPS",
+      "nome": "United Parcel Service",
+      "setor": "Indústria / Logística"
+    },
+    {
+      "ticker": "VERZ34",
+      "usTicker": "VZ",
+      "nome": "Verizon Communications",
+      "setor": "Telecomunicações"
+    },
+    {
+      "ticker": "ATTB34",
+      "usTicker": "T",
+      "nome": "AT&T Inc",
+      "setor": "Telecomunicações"
+    },
+    {
+      "ticker": "T1MU34",
+      "usTicker": "TMUS",
+      "nome": "T-Mobile US",
+      "setor": "Telecomunicações"
+    },
+    {
+      "ticker": "CMCS34",
+      "usTicker": "CMCSA",
+      "nome": "Comcast Corp",
+      "setor": "Mídia / Telecom"
+    },
+    {
+      "ticker": "FCXO34",
+      "usTicker": "FCX",
+      "nome": "Freeport-McMoRan",
+      "setor": "Materiais Básicos"
+    }
+  ]
+}
