@@ -514,7 +514,7 @@
           : "—";
         box.innerHTML = `
           <div class="chart-head">
-            <span class="chart-title">${d.title} — Atual: <strong>${displayVal}</strong></span>
+            <span class="chart-title">${d.title}</span>
             <span class="chart-val">${displayVal}</span>
           </div>
           <div class="chart-wrap"><canvas id="chart_${idx}"></canvas></div>
@@ -531,12 +531,12 @@
               label: d.title,
               data: dataSeries,
               borderColor: "#0f766e",
-              backgroundColor: d.type === "bar" ? labels.map((_, i) => i === labels.length - 1 ? "rgba(15, 23, 42, 0.85)" : "rgba(15, 118, 110, 0.75)") : "rgba(15, 118, 110, 0.14)",
+              backgroundColor: d.type === "bar" ? "rgba(15, 118, 110, 0.75)" : "rgba(15, 118, 110, 0.14)",
               borderWidth: 2,
               tension: 0.25,
               fill: d.type === "line",
-              pointRadius: labels.map((_, i) => i === labels.length - 1 ? 5 : 3),
-              pointBackgroundColor: labels.map((_, i) => i === labels.length - 1 ? "#dc2626" : "#0f766e"),
+              pointRadius: 3.5,
+              pointBackgroundColor: labels.map((_, i) => i === labels.length - 1 ? "#0f172a" : "#0f766e"),
             }],
           },
           options: {
