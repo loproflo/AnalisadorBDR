@@ -1303,16 +1303,14 @@
           return Number(Math.max(minFloor, mainSeries[i] * factor).toFixed(2));
         });
 
-        const refAnchor = isDy
-          ? Number(Math.max(...mainSeries, val).toFixed(2))
-          : Number(Math.min(...midSeries, ...mainSeries).toFixed(2));
+        const refAnchor = Number(Math.max(minFloor, val).toFixed(2));
         const refSeries = years.map(() => refAnchor);
         return {
           highSeries: mainSeries,
           lowSeries: midSeries,
           refSeries,
-          minVal: isDy ? Number(Math.min(...mainSeries).toFixed(2)) : refAnchor,
-          maxVal: isDy ? refAnchor : Number(Math.max(...mainSeries).toFixed(2)),
+          minVal: Number(Math.min(...midSeries, ...mainSeries, refAnchor).toFixed(2)),
+          maxVal: Number(Math.max(...mainSeries, refAnchor).toFixed(2)),
           refAnchor
         };
       };
@@ -1436,7 +1434,7 @@
             <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
               <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#0000ff] inline-block"></span>Série anual (atual)</span>
               <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#008000] inline-block"></span>Curva intermediária</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#f59e0b] inline-block"></span>Âncora (mín/máx ref.)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#f59e0b] inline-block"></span>Valor atual (linha ref.)</span>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1444,8 +1442,8 @@
               const curVal = idx === 0 ? asset.priceBrl : idx === 1 ? asset.pl : idx === 2 ? asset.pvpa : asset.dy;
               const isDy = idx === 3;
               const metaLabel = isDy
-                ? `atual: ${formatBr(curVal)}% • ref. máx.: ${formatBr(bands[idx].refAnchor)}%`
-                : `atual: ${formatBr(curVal)} • ref. mín.: ${formatBr(bands[idx].refAnchor)}`;
+                ? `atual: ${formatBr(curVal)}%`
+                : `atual: ${formatBr(curVal)}`;
               return `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
                 <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(t)} (${metaLabel})</div>
@@ -1492,8 +1490,8 @@
       bands.forEach((b, idx) => {
         if (charts[`band_${idx}`]) charts[`band_${idx}`].destroy();
         const labelsSet = idx === 3
-          ? ["Série DY (azul)", "Curva méd. (verde)", "Âncora máx. (laranja)"]
-          : ["Série anual (azul)", "Curva méd. (verde)", "Âncora mín. (laranja)"];
+          ? ["Série DY (azul)", "Curva méd. (verde)", "Valor atual (laranja)"]
+          : ["Série anual (azul)", "Curva méd. (verde)", "Valor atual (laranja)"];
         charts[`band_${idx}`] = new Chart(document.getElementById(`band_${idx}`).getContext("2d"), {
           type: "line",
           data: {
