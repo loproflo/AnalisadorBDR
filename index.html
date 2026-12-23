@@ -25,7 +25,7 @@
     body.dark-mode {
       --bg-page: #0b0f19;
       --bg-card: #111827;
-      --bg-subtle: #0f17a;
+      --bg-subtle: #0f172a;
       --bg-header: #111827;
       --bg-subnav: #172033;
       --border-main: #1f2937;
@@ -89,6 +89,7 @@
       color: var(--text-main);
       border: 1px solid var(--border-main);
       transition: all 0.15s;
+      cursor: pointer;
     }
     .pill-btn:hover { background-color: var(--accent-soft); }
     .pill-btn.active {
@@ -161,7 +162,7 @@
   <!-- NOTIFICAÇÃO NON-BLOCKING (TOAST) -->
   <div id="toastBanner" role="status" aria-live="polite" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg shadow-xl border text-xs font-bold transition-opacity"></div>
 
-  <!-- VIEW 1: PAINEL INICIAL (VITRINE ESTILO IV) -->
+  <!-- VIEW 1: PAINEL INICIAL -->
   <main id="viewPanel" class="space-y-4">
     <section class="iv-card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3" style="border-color: var(--border-main);">
@@ -169,7 +170,7 @@
           <h2 class="text-sm md:text-base font-extrabold">Painel Fundamentalista — Destaques do Ranking IV</h2>
           <p style="color: var(--text-muted);" class="text-xs">Clique em qualquer ativo para abrir a ficha completa, bandas históricas e balanços trimestrais.</p>
         </div>
-        <button type="button" onclick="switchView('ranking')" class="text-xs font-bold text-blue-600 dark:text-amber-400 hover:underline">Ver todos os 100 BDRs →</button>
+        <button id="btnSeeAllRanking" type="button" class="text-xs font-bold text-blue-600 dark:text-amber-400 hover:underline">Ver todos os 100 BDRs →</button>
       </div>
       <div id="panelHighlightsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
     </section>
@@ -348,29 +349,29 @@
         <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
           <thead>
             <tr style="background-color: var(--tbl-head);" class="border-b border-slate-400 text-slate-950 font-extrabold select-none">
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv" title="Posição ordinal no Super Ranking IV (1º ao 100º)">#IV</th>
-              <th class="py-2 px-2 cursor-pointer" data-sort="ticker" title="Ticker do BDR negociado na B3">Ação</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc" title="Rank Financeiro: qualidade operacional e balanço da companhia (ROIC, ROE, margens, liquidez e dívida, sem cotação)">Rank<br>Financ</th>
-              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score" title="Score IV (0 a 100): nota composta de qualidade financeira, consistência e valuation">Rank<br>IV</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl" title="Cotação atual do BDR na B3 em reais (R$)">Cot.</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct" title="Variação percentual da cotação no mês (%)">Perc Oscil.</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl" title="Preço sobre Lucro (P/L): quantos anos de lucro líquido equivalem ao preço atual">P/L</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pvpa" title="Preço sobre Valor Patrimonial por BDR (P/VPA)">P/VPA</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="dy" title="Dividend Yield: dividendos dos últimos 12 meses divididos pela cotação (%)">D/Y</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="payout" title="Payout: percentual do lucro líquido distribuído como dividendos (%)">PayOut</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roic" title="Retorno sobre o Capital Investido (ROIC) da companhia (%)">ROIC</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roe" title="Retorno sobre o Patrimônio Líquido (ROE) da companhia (%)">ROE</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgBrut" title="Margem Bruta: lucro bruto dividido pela receita líquida (%)">Mrg<br>Brut</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgLiq" title="Margem Líquida: lucro líquido dividido pela receita líquida (%)">Mrg<br>Liq</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="liqCor" title="Liquidez Corrente: ativo circulante dividido pelo passivo circulante">Liq.<br>Cor</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="divPatr" title="Dívida Bruta/Líquida sobre Patrimônio Líquido (valores negativos indicam caixa líquido)">Div/<br>Patr</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="lucro12mNum" title="Variação percentual do lucro líquido nos últimos 12 meses">Lucro 12Meses</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="negDiaNum" title="Liquidez média diária negociada">Neg.<br>Dia</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="freeFloatNum" title="Free Float: percentual das ações em livre circulação no mercado (%)">Free<br>float</th>
-              <th class="py-2 px-2 cursor-pointer text-right" data-sort="patrLiqNum" title="Patrimônio Líquido estimado em reais (R$)">Patr Liq</th>
-              <th class="py-2 px-2 cursor-pointer text-center" data-sort="gov" title="Bolsa ou segmento de listagem/governança da matriz">Gov.</th>
-              <th class="py-2 px-2 cursor-pointer text-center" data-sort="fav" title="Favoritar ou ordenar pelos seus BDRs favoritos">♥</th>
-              <th class="py-2 px-2 text-center" title="Clique na linha para abrir a ficha completa e os gráficos históricos">Graf.</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankIv">#IV</th>
+              <th class="py-2 px-2 cursor-pointer" data-sort="ticker">Ação</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="rankFinanc">Rank<br>Financ</th>
+              <th class="py-2 px-2 cursor-pointer text-center" style="background-color: var(--tbl-head-hi);" data-sort="score">Rank<br>IV</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="priceBrl">Cot.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="monthPct">Perc Oscil.</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pl">P/L</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="pvpa">P/VPA</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="dy">D/Y</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="payout">PayOut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roic">ROIC</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="roe">ROE</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgBrut">Mrg<br>Brut</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="mrgLiq">Mrg<br>Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="liqCor">Liq.<br>Cor</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="divPatr">Div/<br>Patr</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="lucro12mNum">Lucro 12Meses</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="negDiaNum">Neg.<br>Dia</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="freeFloatNum">Free<br>float</th>
+              <th class="py-2 px-2 cursor-pointer text-right" data-sort="patrLiqNum">Patr Liq</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="gov">Gov.</th>
+              <th class="py-2 px-2 cursor-pointer text-center" data-sort="fav">♥</th>
+              <th class="py-2 px-2 text-center">Graf.</th>
             </tr>
           </thead>
           <tbody id="rankingTableBody" class="divide-y" style="border-color: var(--border-main);"></tbody>
@@ -483,12 +484,21 @@
       el.textContent = message;
       el.className = `fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg shadow-xl border text-xs font-bold transition-opacity ${styles[type] || styles.info}`;
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("hidden");
-      }, 3200);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    // Tabela de paridade carregada de ./data/bdrs_static_base.json (sem array embutido no HTML)
+    // Seed mínimo de contingência caso ./data/bdrs_static_base.json não exista no deploy
+    const EMERGENCY_SEED_ROWS = [
+      ["NVDC34","NVDA","NVIDIA CORPORATION","Tecnologia / Semicondutores","NASDAQ",48,18.15,18.00,19.50,11.00,24.00,-4.2,34.5,24.1,0.12,2.5,58.0,62.0,74.5,52.0,4.1,-0.1,"+85%","R$ 120M","99%","R$ 300B","NASDAQ",1,1,92],
+      ["GOGL34","GOOGL","ALPHABET INC","Tecnologia / Internet","NASDAQ",20,108.40,107.00,110.00,82.00,118.00,3.1,22.4,6.2,0.55,8.0,24.5,29.1,58.2,26.4,2.1,-0.2,"+28%","R$ 65M","88%","R$ 1,5T","NASDAQ",2,2,88],
+      ["MSFT34","MSFT","MICROSOFT CORPORATION","Tecnologia / Software","NASDAQ",32,84.20,83.50,85.60,68.00,92.00,1.8,31.2,11.4,0.78,24.0,28.4,35.6,69.8,35.2,1.8,0.1,"+16%","R$ 72M","99%","R$ 1,4T","NASDAQ",3,3,86],
+      ["M1TA34","META","META PLATFORMS INC","Tecnologia / Mídia Social","NASDAQ",30,116.50,114.00,118.00,85.00,126.00,5.4,24.8,8.1,0.34,8.5,26.1,33.4,81.2,34.8,2.6,0.0,"+42%","R$ 55M","86%","R$ 850B","NASDAQ",4,4,85],
+      ["AAPL34","AAPL","APPLE INC","Tecnologia / Hardware","NASDAQ",15,76.80,75.90,77.90,58.00,84.00,2.2,30.5,41.0,0.48,14.5,38.0,95.0,46.1,24.0,1.0,1.4,"+9%","R$ 95M","99%","R$ 350B","NASDAQ",5,5,82],
+      ["AMZO34","AMZN","AMAZON.COM INC","Consumo / E-Commerce","NASDAQ",20,62.30,61.50,63.80,45.00,69.00,4.0,36.2,7.8,0.0,0.0,14.2,21.5,48.9,9.6,1.1,0.3,"+55%","R$ 60M","89%","R$ 1,2T","NASDAQ",6,6,79],
+      ["AVGO34","AVGO","BROADCOM INC","Tecnologia / Semicondutores","NASDAQ",10,118.00,115.00,120.00,72.00,128.00,6.8,39.0,14.5,1.25,45.0,18.5,27.0,64.0,19.0,1.3,0.9,"+35%","R$ 38M","96%","R$ 420B","NASDAQ",7,7,77],
+      ["TSLA34","TSLA","TESLA INC","Automotivo / Energia","NASDAQ",30,72.10,70.00,74.00,42.00,90.00,-2.5,68.0,11.2,0.0,0.0,12.8,18.2,17.9,11.5,1.9,0.1,"-18%","R$ 80M","87%","R$ 380B","NASDAQ",8,8,65]
+    ];
+
     let BDR_PARITY_TABLE = {};
     const BDR_DATABASE = {};
 
@@ -547,7 +557,6 @@
     function computeIvRanking(db) {
       const list = Object.values(db);
       if (!list.length) return;
-
       const cfg = IV_RANK_CONFIG;
 
       const rawScored = list.map(a => {
@@ -678,9 +687,7 @@
     function renderFinancStars(rankFinanc, total = 100) {
       const pct = 1 - ((rankFinanc - 1) / Math.max(1, total - 1));
       const filled = pct >= 0.80 ? 5 : (pct >= 0.60 ? 4 : (pct >= 0.40 ? 3 : (pct >= 0.20 ? 2 : 1)));
-      const gold = "★".repeat(filled);
-      const empty = "★".repeat(5 - filled);
-      return `<span class="text-[10px] tracking-tighter ml-1"><span class="text-amber-400">${gold}</span><span class="text-slate-300 dark:text-slate-600">${empty}</span></span>`;
+      return `<span class="text-[10px] tracking-tighter ml-1"><span class="text-amber-400">${"★".repeat(filled)}</span><span class="text-slate-300 dark:text-slate-600">${"★".repeat(5 - filled)}</span></span>`;
     }
 
     function buildAsset(row) {
@@ -710,13 +717,8 @@
         freeFloat, freeFloatNum: parseMetricNumber(freeFloat),
         patrLiq, patrLiqNum: parseMetricNumber(patrLiq),
         gov, rankFinanc, rankIv, score, lpa, vpa,
-        lpaRef: lpa,
-        vpaRef: vpa,
-        div12mRef,
-        lastSyncTs: 0,
-        sourceLabel: "Base Estática",
-        fundamentalsSource: "Base Estática",
-        multiplesRealtime: false
+        lpaRef: lpa, vpaRef: vpa, div12mRef,
+        lastSyncTs: 0, sourceLabel: "Base Estática", fundamentalsSource: "Base Estática", multiplesRealtime: false
       };
     }
 
@@ -726,23 +728,9 @@
       const parityRef = BDR_PARITY_TABLE[ticker];
       const usTicker = String(item.usTicker || parityRef?.usTicker || ticker.replace(/\d+$/, "")).toUpperCase();
       const parity = toValidNum(item.parity) ?? toValidNum(parityRef?.parity) ?? 1;
-      const priceBrl = toValidNum(item.priceBrl) ?? toValidNum(item.preco) ?? 0;
-      const pl = toValidNum(item.pl) ?? 0;
-      const pvpa = toValidNum(item.pvpa) ?? 0;
-      const dy = toValidNum(item.dy) ?? 0;
-      const payout = toValidNum(item.payout) ?? 0;
-      const roic = toValidNum(item.roic) ?? 0;
-      const roe = toValidNum(item.roe) ?? 0;
-      const mrgBrut = toValidNum(item.mrgBrut) ?? toValidNum(item.margBruta) ?? 0;
-      const mrgLiq = toValidNum(item.mrgLiq) ?? toValidNum(item.margLiq) ?? 0;
-      const liqCor = toValidNum(item.liqCor) ?? toValidNum(item.liqCorr) ?? 0;
-      const divPatr = toValidNum(item.divPatr) ?? toValidNum(item.divBrutaPl) ?? 0;
-      const lucro12m = item.lucro12m ?? "0%";
-      const negDia = item.negDia ?? "—";
-      const freeFloat = item.freeFloat ?? "—";
-      const patrLiq = item.patrLiq ?? "—";
+      const priceBrl = toValidNum(item.priceBrl) ?? toValidNum(item.preco) ?? 10;
 
-      const row = [
+      return buildAsset([
         ticker, usTicker,
         item.name || ticker,
         item.sector || "BDR / Mercado Global",
@@ -751,62 +739,63 @@
         priceBrl,
         toValidNum(item.dayLow) ?? priceBrl,
         toValidNum(item.dayHigh) ?? priceBrl,
-        toValidNum(item.min52w) ?? priceBrl,
-        toValidNum(item.max52w) ?? priceBrl,
+        toValidNum(item.min52w) ?? priceBrl * 0.8,
+        toValidNum(item.max52w) ?? priceBrl * 1.2,
         toValidNum(item.monthPct) ?? 0,
-        pl, pvpa, dy, payout, roic, roe, mrgBrut, mrgLiq, liqCor, divPatr,
-        lucro12m, negDia, freeFloat, patrLiq,
+        toValidNum(item.pl) ?? 0,
+        toValidNum(item.pvpa) ?? 0,
+        toValidNum(item.dy) ?? 0,
+        toValidNum(item.payout) ?? 0,
+        toValidNum(item.roic) ?? 0,
+        toValidNum(item.roe) ?? 0,
+        toValidNum(item.mrgBrut) ?? toValidNum(item.margBruta) ?? 0,
+        toValidNum(item.mrgLiq) ?? toValidNum(item.margLiq) ?? 0,
+        toValidNum(item.liqCor) ?? toValidNum(item.liqCorr) ?? 0,
+        toValidNum(item.divPatr) ?? toValidNum(item.divBrutaPl) ?? 0,
+        item.lucro12m ?? "0%",
+        item.negDia ?? "—",
+        item.freeFloat ?? "—",
+        item.patrLiq ?? "—",
         item.gov || item.exchange || "NYSE",
         toValidNum(item.rankFinanc) ?? 99,
         toValidNum(item.rankIv) ?? 99,
         toValidNum(item.score) ?? 50
-      ];
-      return buildAsset(row);
+      ]);
     }
 
     async function loadStaticBase() {
+      let loadedFromFile = false;
       try {
         const res = await fetch("./data/bdrs_static_base.json", { cache: "no-cache" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-
-        if (payload && typeof payload.parityTable === "object" && payload.parityTable !== null) {
-          BDR_PARITY_TABLE = { ...BDR_PARITY_TABLE, ...payload.parityTable };
-        }
-
-        const list = Array.isArray(payload)
-          ? payload
-          : (Array.isArray(payload?.rows)
-            ? payload.rows
-            : (Array.isArray(payload?.bdrs)
-              ? payload.bdrs
-              : (Array.isArray(payload?.items) ? payload.items : [])));
-
-        list.forEach(entry => {
-          if (Array.isArray(entry)) {
-            const asset = buildAsset(entry);
-            if (asset?.ticker) BDR_DATABASE[asset.ticker] = asset;
-          } else if (entry && typeof entry === "object") {
-            const asset = normalizeAssetObject(entry);
-            if (asset?.ticker) BDR_DATABASE[asset.ticker] = asset;
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload && typeof payload.parityTable === "object" && payload.parityTable !== null) {
+            BDR_PARITY_TABLE = { ...BDR_PARITY_TABLE, ...payload.parityTable };
           }
-        });
+          const list = Array.isArray(payload)
+            ? payload
+            : (Array.isArray(payload?.rows)
+              ? payload.rows
+              : (Array.isArray(payload?.bdrs)
+                ? payload.bdrs
+                : (Array.isArray(payload?.items) ? payload.items : [])));
 
-        // Caso o bdrs_static_base.json contenha apenas parityTable, inicializa entradas mínimas para não quebrar o painel
-        if (Object.keys(BDR_DATABASE).length === 0 && Object.keys(BDR_PARITY_TABLE).length > 0) {
-          Object.entries(BDR_PARITY_TABLE).forEach(([ticker, info]) => {
-            const asset = normalizeAssetObject({
-              ticker,
-              usTicker: info?.usTicker,
-              parity: info?.parity,
-              name: info?.usTicker || ticker
-            });
-            if (asset) BDR_DATABASE[ticker] = asset;
+          list.forEach(entry => {
+            const asset = Array.isArray(entry) ? buildAsset(entry) : (entry && typeof entry === "object" ? normalizeAssetObject(entry) : null);
+            if (asset?.ticker) {
+              BDR_DATABASE[asset.ticker] = asset;
+              loadedFromFile = true;
+            }
           });
         }
-      } catch (err) {
-        console.error("Erro ao carregar ./data/bdrs_static_base.json:", err);
-        showToast("Falha ao carregar ./data/bdrs_static_base.json.", "error");
+      } catch (_) {}
+
+      if (!loadedFromFile && Object.keys(BDR_DATABASE).length === 0) {
+        EMERGENCY_SEED_ROWS.forEach(row => {
+          const asset = buildAsset(row);
+          if (asset?.ticker) BDR_DATABASE[asset.ticker] = asset;
+        });
+        showToast("bdrs_static_base.json não encontrado; usando base de contingência.", "warn");
       }
     }
 
@@ -1006,7 +995,7 @@
           const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
           if (badge) badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • ${totalUpdated} BDR(s) sincronizados (${nowStr})`;
         } else if (!hitRateLimit && badge) {
-          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base Estática (${Object.keys(BDR_DATABASE).length} BDRs)`;
+          badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • Base local (${Object.keys(BDR_DATABASE).length} BDRs)`;
         }
 
         document.getElementById("fxHeaderLabel").textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
@@ -1091,10 +1080,7 @@
     }
 
     async function renderAsset(asset) {
-      if (!asset || !asset.ticker) {
-        showToast("Ativo inválido ou não encontrado na base.", "error");
-        return;
-      }
+      if (!asset || !asset.ticker) return;
       currentAsset = asset;
       document.getElementById("tickerInput").value = asset.ticker;
       updateFavHeaderButton();
@@ -1221,7 +1207,7 @@
         <div style="color: var(--text-muted); border-color: var(--border-main);" class="mt-3 pt-2.5 border-t text-[11px] flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span><strong class="text-cyan-700 dark:text-cyan-300">Tempo Real:</strong> Cotação, câmbio ou múltiplo recalculado na hora com dados de mercado.</span>
           <span><strong class="text-emerald-700 dark:text-emerald-300">Atualizado:</strong> Dado fundamentalista carregado mais recente.</span>
-          <span><strong class="text-slate-700 dark:text-slate-300">Base:</strong> Dado fundamentalista de referência, conforme os balanços/revisões (usado quando o arquivo externo não está disponível).</span>
+          <span><strong class="text-slate-700 dark:text-slate-300">Base:</strong> Dado fundamentalista de referência.</span>
           <span><strong class="text-amber-700 dark:text-amber-300">Estimativa:</strong> Indicador derivado ou aproximado por fórmula/premissa do modelo.</span>
         </div>
       `;
@@ -1282,14 +1268,7 @@
 
         const refAnchor = Number(Math.max(minFloor, val).toFixed(2));
         const refSeries = years.map(() => refAnchor);
-        return {
-          highSeries: mainSeries,
-          lowSeries: midSeries,
-          refSeries,
-          minVal: Number(Math.min(...midSeries, ...mainSeries, refAnchor).toFixed(2)),
-          maxVal: Number(Math.max(...mainSeries, refAnchor).toFixed(2)),
-          refAnchor
-        };
+        return { highSeries: mainSeries, lowSeries: midSeries, refSeries };
       };
 
       const makeQuarterlyBars = (baseVal, slope = 0.02, amp = 0.18, allowCyclicalSign = false) => {
@@ -1377,7 +1356,6 @@
       }
 
       const unitTag = hasReal ? " (US$ Mi • Matriz)" : " (Ref.)";
-
       const quarterlySpecs = [
         { type: "bar", title: `Receita Líquida${unitTag}`, datasets: [{ label: "Receita", data: revSeries, backgroundColor: "#7fb3d5", borderColor: "#5499c7", borderWidth: 1 }] },
         {
@@ -1417,8 +1395,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => {
               const curVal = idx === 0 ? asset.priceBrl : idx === 1 ? asset.pl : idx === 2 ? asset.pvpa : asset.dy;
-              const isDy = idx === 3;
-              const metaLabel = isDy ? `atual: ${formatBr(curVal)}%` : `atual: ${formatBr(curVal)}`;
+              const metaLabel = idx === 3 ? `atual: ${formatBr(curVal)}%` : `atual: ${formatBr(curVal)}`;
               return `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
                 <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(t)} (${metaLabel})</div>
@@ -1452,12 +1429,12 @@
         </div>
       `;
 
-      const classicOptions = (labels, forceZeroMin = false) => ({
+      const classicOptions = (forceZeroMin = false) => ({
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { labels, ticks: { color: "#1e293b", font: { size: 9 }, maxRotation: 90, minRotation: 0 }, grid: { color: "#cbd5e1" } },
+          x: { ticks: { color: "#1e293b", font: { size: 9 }, maxRotation: 90, minRotation: 0 }, grid: { color: "#cbd5e1" } },
           y: { ...(forceZeroMin ? { min: 0 } : {}), ticks: { color: "#1e293b", font: { size: 10 } }, grid: { color: "#475569" } }
         }
       });
@@ -1478,14 +1455,10 @@
             ]
           },
           options: {
-            ...classicOptions(years, true),
+            ...classicOptions(true),
             plugins: {
               legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${formatBr(ctx.parsed.y)}${idx === 3 ? "%" : ""}`
-                }
-              }
+              tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatBr(ctx.parsed.y)}${idx === 3 ? "%" : ""}` } }
             }
           }
         });
@@ -1496,7 +1469,7 @@
         charts[`annual_${idx}`] = new Chart(document.getElementById(`annual_${idx}`).getContext("2d"), {
           type: "line",
           data: { labels: years, datasets: [{ data: s.data, borderColor: s.color, borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }] },
-          options: classicOptions(years, true)
+          options: classicOptions(true)
         });
       });
 
@@ -1505,7 +1478,7 @@
         charts[`qtr_${idx}`] = new Chart(document.getElementById(`qtr_${idx}`).getContext("2d"), {
           type: s.type,
           data: { labels: quarters, datasets: s.datasets.map(ds => ({ ...ds, tension: s.type === "line" ? 0 : undefined })) },
-          options: classicOptions(quarters, !s.datasets.some(ds => Array.isArray(ds.data) && ds.data.some(v => v !== null && v < 0)))
+          options: classicOptions(!s.datasets.some(ds => Array.isArray(ds.data) && ds.data.some(v => v !== null && v < 0)))
         });
       });
     }
@@ -1522,9 +1495,7 @@
 
     function getFilteredSortedRanking() {
       const term = (document.getElementById("rankingSearch").value || "").trim().toUpperCase();
-      const allAssets = Object.values(BDR_DATABASE);
-
-      return allAssets
+      return Object.values(BDR_DATABASE)
         .filter(a => (!onlyFavorites || favoritesSet.has(a.ticker)))
         .filter(a => !term || a.ticker.includes(term) || a.name.toUpperCase().includes(term) || a.sector.toUpperCase().includes(term))
         .sort((a, b) => {
@@ -1656,7 +1627,7 @@
       const key = String(ticker || "").trim().toUpperCase();
       const asset = BDR_DATABASE[key];
       if (!asset) {
-        showToast(`Ticker "${key || ticker}" não encontrado na base de 100 BDRs.`, "error");
+        showToast(`Ticker "${key || ticker}" não encontrado na base.`, "error");
         return;
       }
       switchView("individual");
@@ -1690,43 +1661,16 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      applyTheme(savedTheme === "dark");
-
+    function bindStaticListeners() {
       document.getElementById("btnThemeToggle").addEventListener("click", () => {
         applyTheme(!document.body.classList.contains("dark-mode"));
       });
-
-      await loadStaticBase();
-
-      if (cachedLocalQuotes) {
-        Object.entries(cachedLocalQuotes).forEach(([tk, q]) => {
-          if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || cachedLocalTs || 0);
-        });
-      }
-      computeIvRanking(BDR_DATABASE);
-
-      const allTickers = Object.keys(BDR_DATABASE);
-      ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"].forEach((id, i) => {
-        const sel = document.getElementById(id);
-        const defaults = ["NVDC34", "GOGL34", "MSFT34", "JPMC34"];
-        sel.innerHTML = allTickers.map(tk => `<option value="${escapeHtml(tk)}" ${tk === (defaults[i] || allTickers[i]) ? "selected" : ""}>${escapeHtml(tk)}</option>`).join("");
-        sel.addEventListener("change", renderCompareTable);
-      });
-
-      const shortcuts = ["GOGL34", "MSFT34", "NVDC34", "M1TA34", "MUTC34", "TSMC34", "AMZO34", "AVGO34", "AAPL34", "TSLA34"];
-      const bar = document.getElementById("shortcutsBar");
-      shortcuts.forEach(tk => {
-        if (!BDR_DATABASE[tk]) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.ticker = tk;
-        btn.textContent = tk;
-        btn.className = "pill-btn text-[11px] font-bold px-2 py-0.5 rounded";
-        btn.addEventListener("click", () => openTickerFromRanking(tk));
-        bar.appendChild(btn);
-      });
+      document.getElementById("btnSeeAllRanking").addEventListener("click", () => switchView("ranking"));
+      document.getElementById("navPanel").addEventListener("click", () => switchView("panel"));
+      document.getElementById("navIndividual").addEventListener("click", () => switchView("individual"));
+      document.getElementById("navRanking").addEventListener("click", () => switchView("ranking"));
+      document.getElementById("navCompare").addEventListener("click", () => switchView("compare"));
+      document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
 
       const input = document.getElementById("tickerInput");
       const acBox = document.getElementById("autocompleteBox");
@@ -1767,12 +1711,6 @@
         else showToast(`Ticker "${tk}" não encontrado na base.`, "warn");
       });
       input.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("btnAnalyze").click(); });
-
-      document.getElementById("navPanel").addEventListener("click", () => switchView("panel"));
-      document.getElementById("navIndividual").addEventListener("click", () => switchView("individual"));
-      document.getElementById("navRanking").addEventListener("click", () => switchView("ranking"));
-      document.getElementById("navCompare").addEventListener("click", () => switchView("compare"));
-      document.getElementById("navAlerts").addEventListener("click", () => switchView("alerts"));
 
       document.getElementById("btnFavCurrent").addEventListener("click", e => currentAsset && window.toggleFavorite(e, currentAsset.ticker));
 
@@ -1842,6 +1780,41 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeParityModal();
       });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+      bindStaticListeners();
+
+      await loadStaticBase();
+
+      if (cachedLocalQuotes) {
+        Object.entries(cachedLocalQuotes).forEach(([tk, q]) => {
+          if (BDR_DATABASE[tk]) applyLiveQuote(BDR_DATABASE[tk], q, q.ts || cachedLocalTs || 0);
+        });
+      }
+      computeIvRanking(BDR_DATABASE);
+
+      const allTickers = Object.keys(BDR_DATABASE);
+      ["cmpSel1", "cmpSel2", "cmpSel3", "cmpSel4"].forEach((id, i) => {
+        const sel = document.getElementById(id);
+        const defaults = ["NVDC34", "GOGL34", "MSFT34", "JPMC34"];
+        sel.innerHTML = allTickers.map(tk => `<option value="${escapeHtml(tk)}" ${tk === (defaults[i] || allTickers[i]) ? "selected" : ""}>${escapeHtml(tk)}</option>`).join("");
+        sel.addEventListener("change", renderCompareTable);
+      });
+
+      const shortcuts = ["GOGL34", "MSFT34", "NVDC34", "M1TA34", "MUTC34", "TSMC34", "AMZO34", "AVGO34", "AAPL34", "TSLA34"];
+      const bar = document.getElementById("shortcutsBar");
+      shortcuts.forEach(tk => {
+        if (!BDR_DATABASE[tk]) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.ticker = tk;
+        btn.textContent = tk;
+        btn.className = "pill-btn text-[11px] font-bold px-2 py-0.5 rounded";
+        btn.addEventListener("click", () => openTickerFromRanking(tk));
+        bar.appendChild(btn);
+      });
 
       refreshAllViews();
 
@@ -1875,7 +1848,6 @@
                 const prevDivLiqPl = target.divLiqPl;
                 const prevLucro12m = target.lucro12m;
 
-                Object.assign(target, item);
                 const jParity = toValidNum(item.parity);
                 target.parity = (jParity !== null && jParity > 0) ? jParity : (BDR_PARITY_TABLE[item.ticker]?.parity || prevParity);
 
