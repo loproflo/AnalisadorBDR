@@ -1847,8 +1847,14 @@
               if (fxLabel) fxLabel.textContent = `USD R$ ${formatBr(liveFxUsdBrl)}`;
             }
             rawItems.forEach((item) => {
-              if (item && item.ticker && BDR_DATABASE[item.ticker]) {
-                const target = BDR_DATABASE[item.ticker];
+              if (item && item.ticker) {
+                const tkKey = String(item.ticker).trim().toUpperCase();
+                if (!BDR_DATABASE[tkKey]) {
+                  const created = normalizeAssetObject({ ...item, ticker: tkKey });
+                  if (created) BDR_DATABASE[tkKey] = created;
+                }
+                if (!BDR_DATABASE[tkKey]) return;
+                const target = BDR_DATABASE[tkKey];
                 const prevPrice = target.priceBrl;
                 const prevPl = target.pl;
                 const prevPvpa = target.pvpa;
@@ -1865,7 +1871,7 @@
                 const prevLucro12m = target.lucro12m;
 
                 const jParity = toValidNum(item.parity);
-                target.parity = (jParity !== null && jParity > 0) ? jParity : (BDR_PARITY_TABLE[item.ticker]?.parity || prevParity);
+                target.parity = (jParity !== null && jParity > 0) ? jParity : (BDR_PARITY_TABLE[tkKey]?.parity || prevParity);
 
                 const jPrice = toValidNum(item.preco) ?? toValidNum(item.priceBrl);
                 target.priceBrl = (jPrice !== null && jPrice > 0) ? jPrice : prevPrice;
@@ -1959,7 +1965,8 @@
             }
             const badge = document.getElementById("syncStatusBadge");
             if (badge) {
-              badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • JSON atualizado (${rawItems.length} BDRs)`;
+              const totalDb = Object.keys(BDR_DATABASE).length;
+              badge.textContent = `Dólar: R$ ${formatBr(liveFxUsdBrl)} • JSON atualizado (${totalDb} BDRs)`;
             }
           }
         }
