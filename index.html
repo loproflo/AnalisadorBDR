@@ -1915,6 +1915,22 @@
                 target.lucro12m = item.lucro12m || prevLucro12m;
                 target.lucro12mNum = parseMetricNumber(target.lucro12m);
 
+                if (item.negDia !== undefined && item.negDia !== null && String(item.negDia).trim() !== "" && String(item.negDia).trim() !== "—") {
+                  target.negDia = String(item.negDia).trim();
+                  target.negDiaNum = parseMetricNumber(target.negDia);
+                }
+                if (item.freeFloat !== undefined && item.freeFloat !== null && String(item.freeFloat).trim() !== "" && String(item.freeFloat).trim() !== "—") {
+                  target.freeFloat = String(item.freeFloat).trim();
+                  target.freeFloatNum = parseMetricNumber(target.freeFloat);
+                }
+                if (item.patrLiq !== undefined && item.patrLiq !== null && String(item.patrLiq).trim() !== "" && String(item.patrLiq).trim() !== "—") {
+                  target.patrLiq = String(item.patrLiq).trim();
+                  target.patrLiqNum = parseMetricNumber(target.patrLiq);
+                }
+                if (item.monthPct !== undefined && item.monthPct !== null && Number.isFinite(Number(item.monthPct))) {
+                  target.monthPct = Number(item.monthPct);
+                }
+
                 target.usPrice = Number(((target.priceBrl * target.parity) / liveFxUsdBrl).toFixed(2));
 
                 const jLpa = toValidNum(item.lpaRef);
