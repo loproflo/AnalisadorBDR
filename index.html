@@ -1782,7 +1782,23 @@
       });
     }
 
-    document.addEventListener("DOMContentLoaded", async () => {
+(function installDiagnostics() {
+  const showFatal = (msg) => {
+    const badge = document.getElementById("syncStatusBadge");
+    if (badge) {
+      badge.textContent = `ERRO JS: ${msg}`;
+      badge.className = "text-[11px] px-3 py-1 rounded-full bg-rose-950 border border-rose-500 text-rose-200 font-bold";
+    }
+  };
+  window.addEventListener("error", (e) => {
+    showFatal(`${e.message} (${e.filename?.split("/").pop() || "inline"}:${e.lineno})`);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    showFatal(String(e.reason?.message || e.reason || "Promise rejeitada"));
+  });
+})();    
+
+document.addEventListener("DOMContentLoaded", async () => {
       applyTheme(localStorage.getItem(THEME_KEY) === "dark");
       bindStaticListeners();
 
