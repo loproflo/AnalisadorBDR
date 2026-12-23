@@ -1279,20 +1279,40 @@
         "2016-1","2017-2","3","4","5","2018-6","7","8","9","2019-10","11","12","13","2020-14","15","16","17","2021-18","19","20","21","22","23","24","2022-25","26","27","28","2023-29","30","31","32","2024-33","34","35","36","2025-37","38","39"
       ];
 
-      const makeAnnualBand = (currentVal, lowScale = 0.62) => {
+      const makeAnnualBand = (currentVal, lowScale = 0.62, opts = {}) => {
         const val = Number.isFinite(currentVal) ? currentVal : 0;
         const lastIdx = years.length - 1;
+        const invertBand = Boolean(opts.invertBand);
+        const minFloor = Number.isFinite(opts.minFloor) ? opts.minFloor : 0;
+
+        if (invertBand) {
+          const floorSeries = years.map((_, i) => {
+            if (i === lastIdx) return Number(Math.max(minFloor, val).toFixed(2));
+            return Number(Math.max(minFloor, val * (0.72 + 0.04 * i + Math.sin(i * 1.35) * 0.12)).toFixed(2));
+          });
+          const midSeries = years.map((_, i) => {
+            const factor = 1 + (lowScale * 0.45) + (i / Math.max(1, lastIdx)) * 0.08 + Math.sin(i * 1.1) * 0.05;
+            return Number(Math.max(floorSeries[i], val * factor).toFixed(2));
+          });
+          const ceilingSeries = floorSeries.map((v, i) => Number(Math.max(midSeries[i] * 1.06, v * 1.18).toFixed(2)));
+          const minVal = Number(Math.min(...floorSeries).toFixed(2));
+          const maxVal = Number(Math.max(...ceilingSeries).toFixed(2));
+          const refSeries = years.map(() => minVal);
+          return { highSeries: ceilingSeries, lowSeries: midSeries, refSeries, minVal, maxVal };
+        }
+
         const highSeries = years.map((_, i) => {
           if (i === lastIdx) return Number(val.toFixed(2));
           return Number((val * (0.72 + 0.04 * i + Math.sin(i * 1.35) * 0.12)).toFixed(2));
         });
         const lowSeries = years.map((_, i) => {
           const factor = lowScale + (i / Math.max(1, lastIdx)) * 0.08 + Math.sin(i * 1.1) * 0.05;
-          return Number(Math.max(0, val * factor).toFixed(2));
+          return Number(Math.max(minFloor, val * factor).toFixed(2));
         });
         const minVal = Number(Math.min(...lowSeries).toFixed(2));
+        const maxVal = Number(Math.max(...highSeries).toFixed(2));
         const refSeries = years.map(() => minVal);
-        return { highSeries, lowSeries, refSeries, minVal };
+        return { highSeries, lowSeries, refSeries, minVal, maxVal };
       };
 
       const makeQuarterlyBars = (baseVal, slope = 0.02, amp = 0.18, allowCyclicalSign = false) => {
@@ -1311,7 +1331,7 @@
       const cotacaoBand = makeAnnualBand(asset.priceBrl, 0.72);
       const plBand = makeAnnualBand(asset.pl, 0.55);
       const pvpaBand = makeAnnualBand(asset.pvpa, 0.50);
-      const dyBand = makeAnnualBand(asset.dy, 0.45);
+      const dyBand = makeAnnualBand(asset.dy, 0.45, { invertBand: true });
 
       const lastYearIdx = years.length - 1;
       const divCurrent = Number(((asset.dy / 100) * asset.priceBrl).toFixed(4));
@@ -1409,14 +1429,28 @@
 
       grid.innerHTML = `
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400 mb-2">Bandas Históricas Anuais (2017–2026 • BDR — Série aproximada ancorada no valor atual)</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400">Bandas Históricas Anuais (2017–2026 • BDR — Série aproximada ancorada no valor atual)</div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#0000ff] inline-block"></span>Teto / Banda superior</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#008000] inline-block"></span>Faixa intermediária</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#f59e0b] inline-block"></span>Piso / Mín. referência</span>
+            </div>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => `
+            ${["Cotação Hist. BDR (R$)", "P/L", "P/VPA", "Dividend Yield DY (%)"].map((t, idx) => {
+              const curVal = idx === 0 ? asset.priceBrl : idx === 1 ? asset.pl : idx === 2 ? asset.pvpa : asset.dy;
+              const isDy = idx === 3;
+              const metaLabel = isDy
+                ? `atual: ${formatBr(curVal)}% • piso: ${formatBr(bands[idx].minVal)}% • teto est.: ${formatBr(bands[idx].maxVal)}%`
+                : `atual: ${formatBr(curVal)} • mín: ${formatBr(bands[idx].minVal)}`;
+              return `
               <div class="bg-white text-slate-900 border border-slate-400 rounded p-2.5">
-                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(t)} (atual: ${formatBr(idx === 0 ? asset.priceBrl : idx === 1 ? asset.pl : idx === 2 ? asset.pvpa : asset.dy)} • mín: ${formatBr(bands[idx].minVal)})</div>
+                <div class="text-center text-xs font-semibold text-slate-800 mb-1.5">${escapeHtml(t)} (${metaLabel})</div>
                 <div class="h-44"><canvas id="band_${idx}"></canvas></div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
         <div>
@@ -1455,17 +1489,30 @@
 
       bands.forEach((b, idx) => {
         if (charts[`band_${idx}`]) charts[`band_${idx}`].destroy();
+        const labelsSet = idx === 3
+          ? ["Teto est. (azul)", "Faixa méd. (verde)", "Piso / atual (laranja)"]
+          : ["Teto (azul)", "Faixa méd. (verde)", "Piso mín. (laranja)"];
         charts[`band_${idx}`] = new Chart(document.getElementById(`band_${idx}`).getContext("2d"), {
           type: "line",
           data: {
             labels: years,
             datasets: [
-              { data: b.highSeries, borderColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
-              { data: b.lowSeries, borderColor: "#008000", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
-              { data: b.refSeries, borderColor: "#f59e0b", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }
+              { label: labelsSet[0], data: b.highSeries, borderColor: "#0000ff", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
+              { label: labelsSet[1], data: b.lowSeries, borderColor: "#008000", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 },
+              { label: labelsSet[2], data: b.refSeries, borderColor: "#f59e0b", borderWidth: 1.5, pointRadius: 2.5, fill: false, tension: 0 }
             ]
           },
-          options: classicOptions(years, true)
+          options: {
+            ...classicOptions(years, true),
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${formatBr(ctx.parsed.y)}${idx === 3 ? "%" : ""}`
+                }
+              }
+            }
+          }
         });
       });
 
