@@ -3,106 +3,213 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnalisadorBDR — Painel Histórico &amp; Paridade</title>
+  <title>AnalisadorBDR — Painel Fundamentalista &amp; Paridade</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --border: #d8dee9;
-      --text: #0f172a;
-      --muted: #475569;
-      --blue: #1d4ed8;
-      --green: #15803d;
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-2: #18223d;
+      --border: #27355a;
+      --text: #e6edf7;
+      --muted: #9fb0cc;
+      --blue: #3b82f6;
+      --green: #22c55e;
       --orange: #f97316;
-      --accent: #0f172a;
+      --cyan: #38bdf8;
+      --accent: #2563eb;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
     .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-    .brand span { font-size: 0.82rem; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input, button { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; background: var(--surface); color: var(--text); }
-    button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; font-weight: 600; }
-    button.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
-    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-    .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi .value { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
-    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .legend-note { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-    .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
-    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .chart-title { text-align: center; font-size: 0.96rem; font-weight: 600; margin: 0 0 8px; color: var(--text); }
-    .chart-wrap { position: relative; height: 255px; }
-    .section-title { margin: 28px 0 12px; font-size: 1.02rem; font-weight: 700; }
-    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; cursor: pointer; user-select: none; font-weight: 600; }
-    tr:hover td { background: #f8fafc; }
-    tr.active td { background: #eef2ff; }
-    .status { font-size: 0.8rem; color: var(--muted); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; background: #e2e8f0; color: #0f172a; }
-    .badge.warn { background: #fef3c7; color: #92400e; }
+    .brand h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand span { font-size: 0.8rem; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+    }
+    button { background: var(--accent); border-color: var(--accent); font-weight: 600; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--text); }
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 20px;
+      background: #0e1528;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .shortcuts .chip {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .shortcuts .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    main { max-width: 1460px; margin: 0 auto; padding: 18px 20px 56px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+    }
+    .kpi .k-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 1.15rem; font-weight: 700; margin-top: 3px; }
+    .kpi .k-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .legend-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      align-items: center;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .group-title {
+      margin: 22px 0 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .charts-grid-16 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1200px) { .charts-grid-16 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .charts-grid-16 { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .chart-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text);
+    }
+    .chart-canvas-wrap { position: relative; height: 195px; }
+    .table-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: var(--panel-2); cursor: pointer; user-select: none; position: sticky; top: 0; }
+    tr:hover td { background: rgba(59, 130, 246, 0.08); }
+    tr.selected td { background: rgba(37, 99, 235, 0.22); }
+    .pill { padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; background: var(--panel-2); border: 1px solid var(--border); }
+    .status-msg { font-size: 0.78rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>AnalisadorBDR</h1>
-      <span>analisadorbdr.pages.dev · data/bdrs_data.json + Patamar Atual</span>
+      <span>Painel Clássico · 16 Gráficos (11 Linhas + 5 Barras)</span>
     </div>
-    <div class="controls">
-      <input id="tickerInput" type="text" value="NVDC34" maxlength="10" placeholder="Ex.: NVDC34" />
-      <select id="presetSelect" aria-label="Atalhos de BDRs">
-        <option value="NVDC34">NVDC34 (NVIDIA)</option>
-        <option value="GOGL34">GOGL34 (Alphabet)</option>
-        <option value="MSFT34">MSFT34 (Microsoft)</option>
-        <option value="AAPL34">AAPL34 (Apple)</option>
-        <option value="AMZO34">AMZO34 (Amazon)</option>
-        <option value="AVGO34">AVGO34 (Broadcom)</option>
-        <option value="TSLA34">TSLA34 (Tesla)</option>
-        <option value="M1TA34">M1TA34 (Meta)</option>
-      </select>
-      <button id="loadBtn" type="button">Analisar</button>
-      <button id="refBtn" class="secondary" type="button">Base JSON</button>
-      <span id="statusText" class="status">Pronto</span>
+    <div class="toolbar">
+      <input id="tickerSearch" type="text" value="NVDC34" maxlength="12" placeholder="Ticker (ex.: NVDC34)" />
+      <input id="customShortcutInput" type="text" maxlength="12" placeholder="+ Atalho" style="width:92px" />
+      <button id="addShortcutBtn" class="ghost" type="button">Salvar Atalho</button>
+      <button id="analyzeBtn" type="button">Analisar</button>
+      <button id="baseJsonBtn" class="ghost" type="button">Base JSON</button>
+      <span id="statusMsg" class="status-msg">Pronto</span>
     </div>
   </header>
 
-  <main>
-    <section class="summary-bar" id="kpiBar"></section>
+  <div class="shortcuts" id="shortcutsBar"></div>
 
-    <div class="legend-note">
-      <span><i class="dot" style="background: var(--blue);"></i><strong>Azul:</strong> Máxima (janela/projeção)</span>
-      <span><i class="dot" style="background: var(--green);"></i><strong>Verde:</strong> Mínima (janela/projeção)</span>
-      <span><i class="dot" style="background: var(--orange);"></i><strong>Laranja:</strong> Valor atual (linha horizontal constante)</span>
-      <span id="metaBadge" class="badge">Aguardando origem</span>
+  <main>
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <div class="legend-bar">
+      <span><i class="dot" style="background: var(--blue);"></i>Máxima anual</span>
+      <span><i class="dot" style="background: var(--green);"></i>Mínima anual</span>
+      <span><i class="dot" style="background: var(--orange);"></i>Patamar atual</span>
+      <span id="seriesBadge" class="pill">annualHistory</span>
     </div>
 
-    <section class="charts-grid" id="chartsGrid"></section>
+    <div class="group-title">
+      <span>Séries Históricas &amp; Indicadores (11 Linhas + 5 Barras)</span>
+      <span class="status-msg" id="activeTickerCaption">NVDC34</span>
+    </div>
+    <section class="charts-grid-16" id="chartsGrid16"></section>
 
-    <h2 class="section-title">Ranking de BDRs (<span id="rankingCount">0</span> ativos · clique nos cabeçalhos para ordenar)</h2>
-    <div class="table-wrap">
+    <div class="group-title">
+      <span>Ranking de BDRs (<span id="rankingTotal">0</span>)</span>
+      <input id="filterInput" type="text" placeholder="Filtrar ticker, empresa ou setor..." style="width:260px" />
+    </div>
+    <div class="table-card">
       <table id="rankingTable">
         <thead>
           <tr>
             <th data-key="ticker">Ticker</th>
             <th data-key="nome">Empresa</th>
+            <th data-key="setor">Setor</th>
             <th data-key="preco">Cotação (R$)</th>
-            <th data-key="pe">P/L Ref.</th>
-            <th data-key="pb">P/VPA Ref.</th>
-            <th data-key="dy">DY Ref. (%)</th>
+            <th data-key="pe">P/L</th>
+            <th data-key="pb">P/VPA</th>
+            <th data-key="dy">DY (%)</th>
             <th data-key="roe">ROE (%)</th>
+            <th data-key="roic">ROIC/ROA (%)</th>
             <th data-key="margLiq">Marg. Líq. (%)</th>
+            <th data-key="margEbit">Marg. EBIT (%)</th>
             <th data-key="liqCorr">Liq. Corr.</th>
-            <th data-key="divBrutaPl">Dív./PL</th>
+            <th data-key="payout">Payout (%)</th>
+            <th data-key="divBrutaPl">Dív. Bruta/PL</th>
+            <th data-key="divLiqPl">Dív. Líq./PL</th>
+            <th data-key="lucro12mBi">Lucro 12m (Bi)</th>
             <th data-key="parity">Paridade</th>
             <th data-key="quoteStatus">Status</th>
           </tr>
@@ -114,263 +221,280 @@
 
   <script>
     const YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-    const METRICS = [
-      { key: "preco",  label: "Cotação Hist. Não Ajustada", decimals: 2, step: 20 },
-      { key: "pe",     label: "P/L",                          decimals: 2, step: 15 },
-      { key: "pb",     label: "P/VPA",                        decimals: 2, step: 5  },
-      { key: "dy",     label: "Dividend Yield DY",            decimals: 2, step: 2  },
-      { key: "roe",    label: "ROE",                          decimals: 1, step: 15 },
-      { key: "payout", label: "Payout",                       decimals: 1, step: 25 }
+    const DEFAULT_SHORTCUTS = ["NVDC34", "GOGL34", "MSFT34", "AAPL34", "AMZO34", "AVGO34", "TSLA34", "M1TA34", "TSMC34", "BERK34"];
+
+    // 16 gráficos: 11 linhas + 5 barras (estrutura clássica)
+    const CHART_DEFS = [
+      { id: "c_preco",    type: "line", title: "Cotação Hist. Não Ajustada", key: "preco",    dec: 2 },
+      { id: "c_pe",       type: "line", title: "P/L",                          key: "pe",       dec: 2 },
+      { id: "c_pb",       type: "line", title: "P/VPA",                        key: "pb",       dec: 2 },
+      { id: "c_dy",       type: "line", title: "Dividend Yield DY (%)",        key: "dy",       dec: 2 },
+      { id: "c_roe",      type: "line", title: "ROE (%)",                      key: "roe",      dec: 1 },
+      { id: "c_roic",     type: "line", title: "ROIC / ROA Proxy (%)",         key: "roic",     dec: 1 },
+      { id: "c_marg_liq", type: "line", title: "Margem Líquida (%)",           key: "margLiq",  dec: 1 },
+      { id: "c_marg_eb",  type: "line", title: "Margem EBIT (%)",              key: "margEbit", dec: 1 },
+      { id: "c_liq_corr", type: "line", title: "Liquidez Corrente",            key: "liqCorr",  dec: 2 },
+      { id: "c_payout",   type: "line", title: "Payout (%)",                   key: "payout",   dec: 1 },
+      { id: "c_div_pl",   type: "line", title: "Dívida Bruta / PL",            key: "divBrutaPl", dec: 2 },
+      { id: "b_lucro",    type: "bar",  title: "Lucro 12m (Bi USD)",           key: "lucro12mBi", dec: 2 },
+      { id: "b_div_liq",  type: "bar",  title: "Dívida Líquida / PL",          key: "divLiqPl", dec: 2 },
+      { id: "b_paridade", type: "bar",  title: "Paridade (Razão BDR)",         key: "parity",   dec: 0 },
+      { id: "b_faixa52",  type: "bar",  title: "Amplitude 52 Semanas (R$)",    key: "amp52",    dec: 2 },
+      { id: "b_conf",     type: "bar",  title: "Confiança Dados (0–1)",        key: "conf",     dec: 2 }
     ];
 
-    let BDR_MAP = {};
+    let BDRS = {};
     let USD_BRL = null;
     let UPDATED_AT = null;
-    let currentTicker = "NVDC34";
-    let sortState = { key: "ticker", asc: true };
-    const chartInstances = {};
+    let activeTicker = "NVDC34";
+    let shortcuts = JSON.parse(localStorage.getItem("analisador_shortcuts") || "null") || DEFAULT_SHORTCUTS;
+    let sortCfg = { key: "ticker", asc: true };
+    const charts = {};
 
-    function fmtNum(val, decimals = 2) {
-      if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
-      return Number(val).toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    }
+    const fmt = (v, d = 2) => (v === null || v === undefined || Number.isNaN(Number(v)))
+      ? "—" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-    function computeMetrics(entry, overridePrice = null) {
-      const preco = overridePrice ?? entry.preco ?? 0;
-      const pe = (preco > 0 && entry.lpaRef > 0) ? preco / entry.lpaRef : null;
-      const pb = (preco > 0 && entry.vpaRef > 0) ? preco / entry.vpaRef : null;
-      const dy = (preco > 0 && entry.div12mRef >= 0) ? (entry.div12mRef / preco) * 100 : null;
+    function computeEntryMetrics(e, overridePrice = null) {
+      const preco = overridePrice ?? e.preco ?? null;
+      const pe = (preco && e.lpaRef > 0) ? preco / e.lpaRef : null;
+      const pb = (preco && e.vpaRef > 0) ? preco / e.vpaRef : null;
+      const dy = (preco && e.div12mRef >= 0) ? (e.div12mRef / preco) * 100 : null;
+      const amp52 = (e.max52w !== undefined && e.min52w !== undefined) ? Math.max(0, e.max52w - e.min52w) : null;
       return {
-        preco,
-        pe,
-        pb,
-        dy,
-        roe: entry.roe ?? null,
-        payout: entry.payout ?? null,
-        margLiq: entry.margLiq ?? null,
-        liqCorr: entry.liqCorr ?? null,
-        divBrutaPl: entry.divBrutaPl ?? entry.divPatr ?? null
+        preco, pe, pb, dy, amp52,
+        roe: e.roe ?? null,
+        roic: e.roic ?? null,
+        margLiq: e.margLiq ?? null,
+        margEbit: e.margEbit ?? null,
+        liqCorr: e.liqCorr ?? null,
+        payout: e.payout ?? null,
+        divBrutaPl: e.divBrutaPl ?? e.divPatr ?? null,
+        divLiqPl: e.divLiqPl ?? null,
+        lucro12mBi: e.lucro12mBi ?? null,
+        parity: e.parity ?? 1,
+        conf: e.dataConfidence ?? null
       };
     }
 
-    function buildRangeSeries(entry, computed, liveQuote = null) {
-      const { preco, pe, pb, dy, roe, payout } = computed;
-      const min52 = liveQuote?.min52w ?? entry.min52w ?? (preco ? preco * 0.72 : 0);
-      const max52 = liveQuote?.max52w ?? entry.max52w ?? (preco ? preco * 1.25 : 1);
-      const ratioMin = preco > 0 ? Math.max(0.25, min52 / preco) : 0.72;
-      const ratioMax = preco > 0 ? Math.max(ratioMin + 0.05, max52 / preco) : 1.25;
-
-      const makeBand = (cur, spreadMin = 0.76, spreadMax = 1.22) => {
-        if (cur === null || cur === undefined || Number.isNaN(Number(cur))) {
-          return { current: 0, max: YEARS.map(() => 0), min: YEARS.map(() => 0), isApprox: true };
-        }
-        const max = YEARS.map((_, i) => {
-          const wave = 0.92 + ((i * 3) % 4) * 0.07;
-          const v = i === YEARS.length - 1 ? cur * Math.max(1.02, ratioMax) : cur * spreadMax * wave;
-          return +v.toFixed(2);
-        });
-        const min = max.map((m, i) => {
-          const wave = 0.88 + ((i + 1) % 3) * 0.06;
-          const v = i === YEARS.length - 1 ? cur * Math.min(0.98, ratioMin) : m * spreadMin * wave;
-          return +Math.max(0, v).toFixed(2);
-        });
-        return { current: +Number(cur).toFixed(2), max, min, isApprox: true };
-      };
-
-      return {
-        preco:  { current: +Number(preco || 0).toFixed(2), max: YEARS.map((_, i) => +(max52 * (0.86 + ((i * 2) % 4) * 0.05)).toFixed(2)), min: YEARS.map((_, i) => +(min52 * (0.84 + ((i + 1) % 3) * 0.06)).toFixed(2)), isApprox: true },
-        pe:     makeBand(pe ?? 0, 0.72, 1.28),
-        pb:     makeBand(pb ?? 0, 0.74, 1.25),
-        dy:     makeBand(dy ?? 0, 0.65, 1.35),
-        roe:    makeBand(roe ?? 0, 0.78, 1.18),
-        payout: makeBand(payout ?? 0, 0.70, 1.30)
-      };
+    function renderShortcuts() {
+      const bar = document.getElementById("shortcutsBar");
+      bar.innerHTML = shortcuts.map((tk) =>
+        `<span class="chip ${tk === activeTicker ? "active" : ""}" data-tk="${tk}">${tk}</span>`
+      ).join("");
+      bar.querySelectorAll(".chip").forEach((el) =>
+        el.addEventListener("click", () => selectTicker(el.dataset.tk, false))
+      );
     }
 
-    async function loadBdrsDataJson() {
+    async function loadData() {
       try {
-        const res = await fetch("/data/bdrs_data.json", { cache: "no-store" });
-        if (res.ok) {
-          const payload = await res.json();
-          const list = Array.isArray(payload.bdrs) ? payload.bdrs : [];
-          BDR_MAP = Object.fromEntries(list.map((item) => [item.ticker, item]));
-          USD_BRL = payload.usdBrl ?? null;
-          UPDATED_AT = payload.updatedAt ?? null;
-          return true;
+        const r = await fetch("/data/bdrs_data.json", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          const list = Array.isArray(j.bdrs) ? j.bdrs : [];
+          BDRS = Object.fromEntries(list.map((x) => [x.ticker, x]));
+          USD_BRL = j.usdBrl ?? null;
+          UPDATED_AT = j.updatedAt ?? null;
+          return;
         }
       } catch {}
-      BDR_MAP = {
-        NVDC34: { ticker: "NVDC34", nome: "NVIDIA CORPORATION", preco: 46.93, min52w: 32, max52w: 62, lpaRef: 1.49, vpaRef: 4.75, div12mRef: 0.42, roe: 44, payout: 18, parity: 48, quoteStatus: "fallback_local" }
-      };
-      return false;
+      BDRS = { NVDC34: { ticker: "NVDC34", nome: "NVIDIA CORPORATION", setor: "Tecnologia", preco: 46.93, parity: 48, annualHistory: {} } };
     }
 
-    function renderCharts(series) {
-      const grid = document.getElementById("chartsGrid");
+    function buildChartData(def, entry, metrics) {
+      const hist = entry.annualHistory || {};
+      const yearsStr = YEARS.map(String);
+
+      if (def.type === "bar") {
+        const baseVal = metrics[def.key] ?? 0;
+        const seriesVals = yearsStr.map((y, idx) => {
+          const h = hist[y];
+          if (def.key === "amp52" && h && typeof h.max === "number" && typeof h.min === "number") {
+            return +(h.max - h.min).toFixed(2);
+          }
+          return idx === yearsStr.length - 1 ? baseVal : (h?.close ?? null);
+        });
+        return {
+          labels: YEARS,
+          datasets: [{
+            label: def.title,
+            data: seriesVals,
+            backgroundColor: "rgba(59, 130, 246, 0.72)",
+            borderColor: "#3b82f6",
+            borderWidth: 1
+          }]
+        };
+      }
+
+      const maxArr = yearsStr.map((y) => {
+        const h = hist[y];
+        if (!h) return null;
+        if (def.key === "preco") return typeof h.max === "number" ? h.max : null;
+        return typeof h[`${def.key}Max`] === "number" ? h[`${def.key}Max`] : (typeof h[def.key] === "number" ? h[def.key] : null);
+      });
+      const minArr = yearsStr.map((y) => {
+        const h = hist[y];
+        if (!h) return null;
+        if (def.key === "preco") return typeof h.min === "number" ? h.min : null;
+        return typeof h[`${def.key}Min`] === "number" ? h[`${def.key}Min`] : (typeof h[def.key] === "number" ? h[def.key] : null);
+      });
+      const curVal = metrics[def.key];
+      const curArr = typeof curVal === "number" ? YEARS.map(() => curVal) : YEARS.map(() => null);
+
+      return {
+        labels: YEARS,
+        datasets: [
+          { label: "Máxima", data: maxArr, borderColor: "#3b82f6", borderWidth: 1.8, pointRadius: 2, spanGaps: true },
+          { label: "Mínima", data: minArr, borderColor: "#22c55e", borderWidth: 1.8, pointRadius: 2, spanGaps: true },
+          { label: "Atual",  data: curArr, borderColor: "#f97316", borderWidth: 2,   pointRadius: 0, spanGaps: true }
+        ]
+      };
+    }
+
+    function render16Charts(entry, metrics) {
+      const grid = document.getElementById("chartsGrid16");
       if (!grid.children.length) {
-        METRICS.forEach((m) => {
-          const card = document.createElement("article");
-          card.className = "chart-card";
-          card.innerHTML = `<h3 class="chart-title" id="title-${m.key}"></h3><div class="chart-wrap"><canvas id="canvas-${m.key}"></canvas></div>`;
-          grid.appendChild(card);
+        CHART_DEFS.forEach((def) => {
+          const box = document.createElement("article");
+          box.className = "chart-box";
+          box.innerHTML = `<h3 id="h-${def.id}">${def.title}</h3><div class="chart-canvas-wrap"><canvas id="${def.id}"></canvas></div>`;
+          grid.appendChild(box);
         });
       }
 
-      METRICS.forEach((metric) => {
-        const s = series[metric.key];
-        document.getElementById(`title-${metric.key}`).textContent =
-          `${metric.label} (52w/aprox) ${fmtNum(s.current, metric.decimals)}`;
-
-        const maxVal = Math.max(s.current, ...s.max, ...s.min, 1);
-        const yMax = +(maxVal * 1.15).toFixed(2);
-        const ctx = document.getElementById(`canvas-${metric.key}`).getContext("2d");
-        if (chartInstances[metric.key]) chartInstances[metric.key].destroy();
-
-        chartInstances[metric.key] = new Chart(ctx, {
-          type: "line",
-          data: {
-            labels: YEARS,
-            datasets: [
-              { label: "Máxima", data: s.max, borderColor: "#1d4ed8", backgroundColor: "#1d4ed8", borderWidth: 2, pointRadius: 3, tension: 0.1 },
-              { label: "Mínima", data: s.min, borderColor: "#15803d", backgroundColor: "#15803d", borderWidth: 2, pointRadius: 3, tension: 0.1 },
-              { label: "Valor Atual", data: YEARS.map(() => s.current), borderColor: "#f97316", backgroundColor: "#f97316", borderWidth: 2.2, pointRadius: 3, tension: 0 }
-            ]
-          },
+      CHART_DEFS.forEach((def) => {
+        const cur = metrics[def.key];
+        document.getElementById(`h-${def.id}`).textContent = `${def.title} · ${fmt(cur, def.dec)}`;
+        const ctx = document.getElementById(def.id).getContext("2d");
+        if (charts[def.id]) charts[def.id].destroy();
+        charts[def.id] = new Chart(ctx, {
+          type: def.type,
+          data: buildChartData(def, entry, metrics),
           options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
-            plugins: {
-              legend: { display: false },
-              tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${fmtNum(item.parsed.y, metric.decimals)}` } }
-            },
+            plugins: { legend: { display: false } },
             scales: {
-              x: { grid: { color: "#e2e8f0" } },
-              y: { min: 0, max: yMax, grid: { color: "#cbd5e1" } }
+              x: { ticks: { color: "#9fb0cc", font: { size: 10 } }, grid: { color: "#1e2b4a" } },
+              y: { ticks: { color: "#9fb0cc", font: { size: 10 } }, grid: { color: "#1e2b4a" } }
             }
           }
         });
       });
     }
 
-    function renderKPIs(entry, computed, parityDiff, metaLabel) {
-      document.getElementById("kpiBar").innerHTML = `
-        <div class="kpi"><div class="label">Ativo</div><div class="value">${entry.ticker}</div><div class="sub">${entry.nome || "BDR"}</div></div>
-        <div class="kpi"><div class="label">Cotação Atual</div><div class="value">R$ ${fmtNum(computed.preco, 2)}</div><div class="sub">USD/BRL: ${fmtNum(USD_BRL, 4)}</div></div>
-        <div class="kpi"><div class="label">P/L Ref.</div><div class="value">${fmtNum(computed.pe, 2)}</div><div class="sub">Paridade: ${parityDiff !== null ? `${parityDiff >= 0 ? "+" : ""}${fmtNum(parityDiff, 2)}%` : "—"}</div></div>
-        <div class="kpi"><div class="label">P/VPA Ref.</div><div class="value">${fmtNum(computed.pb, 2)}</div><div class="sub">52s: ${fmtNum(entry.min52w, 2)}–${fmtNum(entry.max52w, 2)}</div></div>
-        <div class="kpi"><div class="label">DY Ref.</div><div class="value">${fmtNum(computed.dy, 2)}%</div><div class="sub">${metaLabel}</div></div>
+    function renderKPIs(entry, m, parityDiff) {
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="k-label">Ativo</div><div class="k-val">${entry.ticker}</div><div class="k-sub">${entry.nome || ""}</div></div>
+        <div class="kpi"><div class="k-label">Cotação B3</div><div class="k-val">R$ ${fmt(m.preco, 2)}</div><div class="k-sub">USD/BRL ${fmt(USD_BRL, 4)}</div></div>
+        <div class="kpi"><div class="k-label">P/L · P/VPA</div><div class="k-val">${fmt(m.pe, 2)} · ${fmt(m.pb, 2)}</div><div class="k-sub">Paridade ${parityDiff !== null ? `${fmt(parityDiff, 2)}%` : "—"}</div></div>
+        <div class="kpi"><div class="k-label">DY · ROE</div><div class="k-val">${fmt(m.dy, 2)}% · ${fmt(m.roe, 1)}%</div><div class="k-sub">Payout ${fmt(m.payout, 1)}%</div></div>
+        <div class="kpi"><div class="k-label">Liquidez · Dív/PL</div><div class="k-val">${fmt(m.liqCorr, 2)} · ${fmt(m.divBrutaPl, 2)}</div><div class="k-sub">Lucro 12m ${fmt(m.lucro12mBi, 2)} Bi</div></div>
       `;
     }
 
     function renderRanking() {
-      const tbody = document.querySelector("#rankingTable tbody");
-      const entries = Object.values(BDR_MAP);
-      document.getElementById("rankingCount").textContent = entries.length;
+      const q = (document.getElementById("filterInput").value || "").trim().toLowerCase();
+      const rows = Object.values(BDRS)
+        .map((e) => ({ entry: e, m: computeEntryMetrics(e) }))
+        .filter(({ entry, m }) => !q || `${entry.ticker} ${entry.nome || ""} ${entry.setor || ""}`.toLowerCase().includes(q));
 
-      const rows = entries.map((e) => {
-        const c = computeMetrics(e);
-        return {
-          ticker: e.ticker,
-          nome: e.nome || "",
-          preco: c.preco ?? -1,
-          pe: c.pe ?? -1,
-          pb: c.pb ?? -1,
-          dy: c.dy ?? -1,
-          roe: c.roe ?? -1,
-          margLiq: c.margLiq ?? -1,
-          liqCorr: c.liqCorr ?? -1,
-          divBrutaPl: c.divBrutaPl ?? -1,
-          parity: e.parity ?? 1,
-          quoteStatus: e.quoteStatus || "json"
-        };
-      });
+      document.getElementById("rankingTotal").textContent = rows.length;
 
       rows.sort((a, b) => {
-        const va = a[sortState.key];
-        const vb = b[sortState.key];
-        if (typeof va === "string") return sortState.asc ? va.localeCompare(vb) : vb.localeCompare(va);
-        return sortState.asc ? va - vb : vb - va;
+        const k = sortCfg.key;
+        const va = k in a.entry ? a.entry[k] : a.m[k];
+        const vb = k in b.entry ? b.entry[k] : b.m[k];
+        if (typeof va === "string" || typeof vb === "string") {
+          return sortCfg.asc ? String(va || "").localeCompare(String(vb || "")) : String(vb || "").localeCompare(String(va || ""));
+        }
+        return sortCfg.asc ? (va ?? -Infinity) - (vb ?? -Infinity) : (vb ?? -Infinity) - (va ?? -Infinity);
       });
 
-      tbody.innerHTML = rows.map((r) => `
-        <tr data-ticker="${r.ticker}" class="${r.ticker === currentTicker ? "active" : ""}">
-          <td><strong>${r.ticker}</strong></td>
-          <td>${r.nome}</td>
-          <td>${fmtNum(r.preco, 2)}</td>
-          <td>${fmtNum(r.pe, 2)}</td>
-          <td>${fmtNum(r.pb, 2)}</td>
-          <td>${fmtNum(r.dy, 2)}</td>
-          <td>${fmtNum(r.roe, 1)}</td>
-          <td>${fmtNum(r.margLiq, 1)}</td>
-          <td>${fmtNum(r.liqCorr, 2)}</td>
-          <td>${fmtNum(r.divBrutaPl, 2)}</td>
-          <td>1:${r.parity}</td>
-          <td>${r.quoteStatus}</td>
+      const tbody = document.querySelector("#rankingTable tbody");
+      tbody.innerHTML = rows.map(({ entry, m }) => `
+        <tr data-tk="${entry.ticker}" class="${entry.ticker === activeTicker ? "selected" : ""}">
+          <td><strong>${entry.ticker}</strong></td>
+          <td>${entry.nome || ""}</td>
+          <td>${entry.setor || ""}</td>
+          <td>${fmt(m.preco, 2)}</td>
+          <td>${fmt(m.pe, 2)}</td>
+          <td>${fmt(m.pb, 2)}</td>
+          <td>${fmt(m.dy, 2)}</td>
+          <td>${fmt(m.roe, 1)}</td>
+          <td>${fmt(m.roic, 1)}</td>
+          <td>${fmt(m.margLiq, 1)}</td>
+          <td>${fmt(m.margEbit, 1)}</td>
+          <td>${fmt(m.liqCorr, 2)}</td>
+          <td>${fmt(m.payout, 1)}</td>
+          <td>${fmt(m.divBrutaPl, 2)}</td>
+          <td>${fmt(m.divLiqPl, 2)}</td>
+          <td>${fmt(m.lucro12mBi, 2)}</td>
+          <td>1:${entry.parity ?? 1}</td>
+          <td>${entry.quoteStatus || "json"}</td>
         </tr>
       `).join("");
 
-      tbody.querySelectorAll("tr").forEach((tr) => tr.addEventListener("click", () => selectTicker(tr.dataset.ticker, false)));
+      tbody.querySelectorAll("tr").forEach((tr) => tr.addEventListener("click", () => selectTicker(tr.dataset.tk, false)));
     }
 
-    async function selectTicker(rawTicker, forceJsonOnly = false) {
-      const ticker = (rawTicker || "NVDC34").trim().toUpperCase();
-      const entry = BDR_MAP[ticker] || BDR_MAP.NVDC34;
-      currentTicker = entry.ticker;
-      document.getElementById("tickerInput").value = currentTicker;
-
-      const statusEl = document.getElementById("statusText");
-      const badgeEl = document.getElementById("metaBadge");
-      statusEl.textContent = `Carregando ${currentTicker}...`;
+    async function selectTicker(raw, forceJson = false) {
+      const tk = (raw || "NVDC34").trim().toUpperCase();
+      const entry = BDRS[tk] || BDRS.NVDC34;
+      activeTicker = entry.ticker;
+      document.getElementById("tickerSearch").value = activeTicker;
+      document.getElementById("activeTickerCaption").textContent = `${activeTicker} — ${entry.nome || ""}`;
+      renderShortcuts();
 
       let livePrice = null;
       let parityDiff = null;
-      let liveQuote = null;
-      let sourceLabel = "data/bdrs_data.json";
-      let isApprox = true;
-
-      if (!forceJsonOnly) {
+      let src = "data/bdrs_data.json";
+      if (!forceJson) {
         try {
-          const res = await fetch(`/api/quotes?ticker=${encodeURIComponent(currentTicker)}`, { cache: "no-store" });
-          if (res.ok) {
-            const q = await res.json();
-            if (q && typeof q.parityDiff === "number") parityDiff = q.parityDiff;
-            if (q?.series?.price?.current) livePrice = q.series.price.current;
-            if (q?.meta) {
-              liveQuote = q.meta;
-              sourceLabel = `API (${q.meta.source || "quotes"})`;
-            }
+          const r = await fetch(`/api/quotes?ticker=${encodeURIComponent(activeTicker)}`, { cache: "no-store" });
+          if (r.ok) {
+            const j = await r.json();
+            if (typeof j.parityDiff === "number") parityDiff = j.parityDiff;
+            if (j?.series?.price?.current) livePrice = j.series.price.current;
+            src = `API (${j?.meta?.source || "quotes"})`;
           }
         } catch {}
       }
 
-      const computed = computeMetrics(entry, livePrice);
-      const series = buildRangeSeries(entry, computed, liveQuote);
-      const updatedTxt = UPDATED_AT ? `base ${UPDATED_AT.slice(0, 10)}` : "base local";
+      const metrics = computeEntryMetrics(entry, livePrice);
+      const histCount = entry.annualHistory ? Object.keys(entry.annualHistory).length : 0;
+      document.getElementById("seriesBadge").textContent = `annualHistory: ${histCount} anos`;
+      document.getElementById("statusMsg").textContent = `${src}${UPDATED_AT ? ` · ${UPDATED_AT.slice(0, 10)}` : ""}`;
 
-      statusEl.textContent = `${sourceLabel} · ${updatedTxt}`;
-      badgeEl.textContent = isApprox ? "Faixa 2017–2026 aproximada a partir de 52s/ref." : "Histórico anual";
-      badgeEl.className = "badge warn";
-
-      renderKPIs(entry, computed, parityDiff, sourceLabel);
-      renderCharts(series);
+      renderKPIs(entry, metrics, parityDiff);
+      render16Charts(entry, metrics);
       renderRanking();
     }
 
-    document.getElementById("loadBtn").addEventListener("click", () => selectTicker(document.getElementById("tickerInput").value, false));
-    document.getElementById("presetSelect").addEventListener("change", (e) => selectTicker(e.target.value, false));
-    document.getElementById("refBtn").addEventListener("click", () => selectTicker(currentTicker, true));
-    document.querySelectorAll("#rankingTable th").forEach((th) => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.key;
-        sortState = { key, asc: sortState.key === key ? !sortState.asc : false };
-        renderRanking();
-      });
+    document.getElementById("analyzeBtn").addEventListener("click", () => selectTicker(document.getElementById("tickerSearch").value, false));
+    document.getElementById("baseJsonBtn").addEventListener("click", () => selectTicker(activeTicker, true));
+    document.getElementById("filterInput").addEventListener("input", renderRanking);
+    document.getElementById("addShortcutBtn").addEventListener("click", () => {
+      const tk = (document.getElementById("customShortcutInput").value || "").trim().toUpperCase();
+      if (!tk) return;
+      if (!shortcuts.includes(tk)) {
+        shortcuts.push(tk);
+        localStorage.setItem("analisador_shortcuts", JSON.stringify(shortcuts));
+        renderShortcuts();
+      }
+      document.getElementById("customShortcutInput").value = "";
+      selectTicker(tk, false);
     });
+    document.querySelectorAll("#rankingTable th").forEach((th) => th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      sortCfg = { key, asc: sortCfg.key === key ? !sortCfg.asc : false };
+      renderRanking();
+    }));
 
     (async () => {
-      await loadBdrsDataJson();
-      renderRanking();
+      await loadData();
+      renderShortcuts();
       await selectTicker("NVDC34", false);
     })();
   </script>
